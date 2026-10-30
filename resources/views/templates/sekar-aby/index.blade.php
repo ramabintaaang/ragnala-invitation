@@ -327,16 +327,15 @@
 
         /* ── Detail Content Top Video & Canopy (Invitato Exact) ──────────── */
         .sekar-motion-overlay {
-            position: sticky;
+            position: absolute;
             top: 0;
             left: 0;
             right: 0;
             width: 100%;
-            height: 80vh;
+            height: 45vh;
             pointer-events: none;
             background-image: linear-gradient(to bottom, #f5e4cf, transparent 120%);
             z-index: 85;
-            margin-bottom: -80vh;
         }
 
         .sekar-motion-container {
@@ -420,14 +419,14 @@
         }
 
         .sekar-detail-canopy {
-            position: sticky;
+            position: absolute;
             top: 0;
             left: 0;
             right: 0;
             margin: 0 auto;
             width: min(100%, 500px);
             height: 0;
-            z-index: 95;
+            z-index: 86;
             pointer-events: none;
         }
 
@@ -959,27 +958,27 @@
             position: relative;
         }
         .intro-guest-box {
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
         .intro-guest-label {
             font-family: 'Cambo', serif;
-            font-size: 16px;
-            color: #8e8f51;
+            font-size: 15px;
+            color: #636345;
             margin-bottom: 4px;
             line-height: 24px;
         }
         .intro-guest-name {
             font-family: 'Cambo', serif;
-            font-size: 16px;
-            font-weight: 600;
-            color: #8e8f51;
-            line-height: 24px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #272421;
+            line-height: 26px;
         }
         .intro-couple-names {
             font-family: 'Hatolie', serif;
-            font-size: 26px;
+            font-size: 28px;
             color: #cfaa64;
-            line-height: 33px;
+            line-height: 36px;
             margin-bottom: 6px;
         }
         .intro-date-text {
@@ -1578,11 +1577,11 @@
     {{-- ── RIGHT SIDE INVITATION CONTAINER ────────────────────────────── --}}
     <div class="sekar-main-container" id="mainContainer">
 
-        {{-- ── 1. FIXED/STICKY TOP GRADIENT OVERLAY (Invitato Exact) ────── --}}
-        <div class="sekar-motion-overlay"></div>
-
-        {{-- ── 2. SCENIC MOTION VIDEO BANNER (Invitato Exact) ──────────── --}}
+        {{-- ── SCENIC MOTION VIDEO BANNER (Invitato Exact) ────────────── --}}
         <div class="sekar-motion-container" id="sekarMotionBanner">
+            {{-- Soft Top Gradient Overlay --}}
+            <div class="sekar-motion-overlay"></div>
+
             <video id="motionVideo"
                    poster="/templates/sekar-aby/thumbnail-motion.webp"
                    autoplay
@@ -1594,24 +1593,24 @@
                 <img src="/templates/sekar-aby/thumbnail-motion.webp" alt="Wedding Motion Landscape" class="sekar-motion-fallback">
             </video>
 
+            {{-- Top Floral Canopy Arch (over video only, scrolls away with video) --}}
+            <div class="sekar-detail-canopy">
+                <div class="gate-top-frame-inner">
+                    <div class="gtf-h3-l"><img src="/templates/sekar-aby/header-3.webp" class="animation__flower flower-item" alt="Flower"></div>
+                    <div class="gtf-h3-r"><img src="/templates/sekar-aby/header-3.webp" class="animation__flower-invert flower-item" alt="Flower"></div>
+                    <div class="gtf-h2-l"><img src="/templates/sekar-aby/header-2.webp" class="animation__flower flower-item" alt="Flower"></div>
+                    <div class="gtf-h2-r"><img src="/templates/sekar-aby/header-2.webp" class="animation__flower-invert flower-item" alt="Flower"></div>
+                    <div class="gtf-h1-l"><img src="/templates/sekar-aby/header-1.webp" class="animation__flower flower-item" alt="Flower"></div>
+                    <div class="gtf-h1-r"><img src="/templates/sekar-aby/header-1.webp" class="animation__flower-invert flower-item" alt="Flower"></div>
+                    <div class="gtf-h4-l"><img src="/templates/sekar-aby/header-4.webp" class="animation__flower flower-item" alt="Flower"></div>
+                    <div class="gtf-h4-r"><img src="/templates/sekar-aby/header-4.webp" class="animation__flower-invert flower-item" alt="Flower"></div>
+                </div>
+            </div>
+
             {{-- Floating Scroll / Skip Hint --}}
             <div class="sekar-motion-scroll-indicator" onclick="scrollToIntro()" title="Lanjut ke Undangan">
                 <span class="sekar-motion-scroll-text">Buka Konten</span>
                 <svg class="sekar-motion-scroll-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 13l5 5 5-5M7 6l5 5 5-5"/></svg>
-            </div>
-        </div>
-
-        {{-- ── 3. TOP STICKY CANOPY ARCH (Invitato Exact) ───────────────── --}}
-        <div class="sekar-detail-canopy">
-            <div class="gate-top-frame-inner">
-                <div class="gtf-h3-l"><img src="/templates/sekar-aby/header-3.webp" class="animation__flower flower-item" alt="Flower"></div>
-                <div class="gtf-h3-r"><img src="/templates/sekar-aby/header-3.webp" class="animation__flower-invert flower-item" alt="Flower"></div>
-                <div class="gtf-h2-l"><img src="/templates/sekar-aby/header-2.webp" class="animation__flower flower-item" alt="Flower"></div>
-                <div class="gtf-h2-r"><img src="/templates/sekar-aby/header-2.webp" class="animation__flower-invert flower-item" alt="Flower"></div>
-                <div class="gtf-h1-l"><img src="/templates/sekar-aby/header-1.webp" class="animation__flower flower-item" alt="Flower"></div>
-                <div class="gtf-h1-r"><img src="/templates/sekar-aby/header-1.webp" class="animation__flower-invert flower-item" alt="Flower"></div>
-                <div class="gtf-h4-l"><img src="/templates/sekar-aby/header-4.webp" class="animation__flower flower-item" alt="Flower"></div>
-                <div class="gtf-h4-r"><img src="/templates/sekar-aby/header-4.webp" class="animation__flower-invert flower-item" alt="Flower"></div>
             </div>
         </div>
 
@@ -2195,7 +2194,9 @@
     function autoScrollToIntro() {
         const container = document.getElementById('mainContainer');
         const currentScroll = container ? container.scrollTop : (window.pageYOffset || document.documentElement.scrollTop);
-        if (currentScroll < 120) {
+        const intro = document.getElementById('introSection');
+        const threshold = intro ? (intro.offsetTop - 50) : 200;
+        if (currentScroll < threshold) {
             scrollToIntro();
         }
     }
@@ -2207,13 +2208,13 @@
         if (!intro) return;
 
         if (container && (container.scrollHeight > container.clientHeight)) {
-            // Scroll ke posisi 380px agar section "Kepada Bapak/Ibu/Saudara/i" berada persis di tengah layar secara estetis
+            // Scroll penuh melewati banner video ke awal section "Kepada Bapak/Ibu/Saudara/i"
             container.scrollTo({
-                top: 380,
+                top: intro.offsetTop,
                 behavior: 'smooth'
             });
         } else {
-            intro.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            intro.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     }
 
