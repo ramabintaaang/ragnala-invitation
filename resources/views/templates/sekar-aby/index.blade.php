@@ -101,6 +101,10 @@
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
         }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
         @keyframes fadeInUp {
             from { opacity: 0; transform: translateY(24px); }
             to { opacity: 1; transform: translateY(0); }
@@ -243,8 +247,8 @@
             z-index: 9999;
             background: #fff7ed url('/templates/sekar-aby/bg-asset.webp') center center / cover no-repeat;
             overflow: hidden;
-            transition: transform 1s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.8s ease;
-            will-change: transform, opacity;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.35s, visibility 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.35s;
+            will-change: opacity, visibility;
         }
 
         @media (min-width: 992px) {
@@ -256,8 +260,8 @@
         }
 
         .sekar-gate.opened {
-            transform: translateY(-105%);
             opacity: 0;
+            visibility: hidden;
             pointer-events: none;
         }
 
@@ -286,6 +290,11 @@
             z-index: 1;
             width: min(100vw, 500px);
             pointer-events: none;
+            transition: opacity 0.75s ease 0.1s;
+            will-change: opacity;
+        }
+        .sekar-gate.opened .gate-castle-img {
+            opacity: 0;
         }
 
         /* Top Floral Canopy Frame (810x1440 coordinate space scaled to 500px) */
@@ -299,6 +308,12 @@
             height: 0;
             z-index: 90;
             pointer-events: none;
+            transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.65s ease;
+            will-change: transform, opacity;
+        }
+        .sekar-gate.opened .gate-top-frame {
+            transform: translateY(-120%);
+            opacity: 0;
         }
         .gate-top-frame-inner {
             position: absolute;
@@ -361,6 +376,11 @@
             height: 100%;
             z-index: 3;
             pointer-events: none;
+            transition: opacity 0.4s ease;
+            will-change: opacity;
+        }
+        .sekar-gate.opened .gate-birds-wrap {
+            opacity: 0;
         }
         .gbird {
             position: absolute;
@@ -382,6 +402,12 @@
             z-index: 3;
             width: min(15vw, 70px);
             pointer-events: none;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease;
+            will-change: transform, opacity;
+        }
+        .sekar-gate.opened .gate-mid-flower-l {
+            transform: translateX(-60px);
+            opacity: 0;
         }
         .gate-mid-flower-r {
             object-fit: contain;
@@ -391,6 +417,12 @@
             z-index: 3;
             width: min(15vw, 70px);
             pointer-events: none;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease;
+            will-change: transform, opacity;
+        }
+        .sekar-gate.opened .gate-mid-flower-r {
+            transform: translateX(60px);
+            opacity: 0;
         }
         .gate-mid-leaf-r {
             object-fit: contain;
@@ -400,6 +432,12 @@
             z-index: 2;
             width: min(23vw, 110px);
             pointer-events: none;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease;
+            will-change: transform, opacity;
+        }
+        .sekar-gate.opened .gate-mid-leaf-r {
+            transform: translateX(60px);
+            opacity: 0;
         }
         .gate-mid-leaf-l {
             object-fit: contain;
@@ -409,6 +447,12 @@
             z-index: 2;
             width: min(23vw, 110px);
             pointer-events: none;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease;
+            will-change: transform, opacity;
+        }
+        .sekar-gate.opened .gate-mid-leaf-l {
+            transform: translateX(-60px);
+            opacity: 0;
         }
         .gate-mid-janur-l {
             object-fit: contain;
@@ -418,6 +462,12 @@
             z-index: 2;
             width: min(45vw, 230px);
             pointer-events: none;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease;
+            will-change: transform, opacity;
+        }
+        .sekar-gate.opened .gate-mid-janur-l {
+            transform: translateX(-60px);
+            opacity: 0;
         }
         .gate-mid-janur-r {
             object-fit: contain;
@@ -427,6 +477,12 @@
             z-index: 2;
             width: min(45vw, 230px);
             pointer-events: none;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease;
+            will-change: transform, opacity;
+        }
+        .sekar-gate.opened .gate-mid-janur-r {
+            transform: translateX(60px);
+            opacity: 0;
         }
 
         /* Titles & Button Container */
@@ -441,6 +497,12 @@
             justify-content: center;
             z-index: 5;
             pointer-events: none;
+            transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease;
+            will-change: transform, opacity;
+        }
+        .sekar-gate.opened .gate-titles-wrap {
+            transform: translateY(-35px);
+            opacity: 0;
         }
         .gate-title-sublabel {
             font-family: 'Cambo', serif;
@@ -467,6 +529,12 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            transition: transform 0.45s ease, opacity 0.35s ease;
+            will-change: transform, opacity;
+        }
+        .sekar-gate.opened .gate-btn-container {
+            transform: scale(0.85);
+            opacity: 0;
         }
         .gate-open-pill-btn {
             background-image: linear-gradient(to right, rgb(142, 143, 81), rgb(152, 149, 126));
@@ -481,10 +549,28 @@
             cursor: pointer;
             animation: pulse 1.2s ease infinite;
             transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 38px;
+            min-width: 140px;
         }
         .gate-open-pill-btn:hover {
             transform: scale(1.05);
             filter: brightness(1.06);
+        }
+        .gate-open-pill-btn.loading {
+            animation: none !important;
+            opacity: 0.9;
+        }
+        .gate-btn-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            display: inline-block;
+            animation: spinSlow 0.65s linear infinite;
         }
 
         /* Bottom Floral Garden (810x1440 coordinate space scaled to 500px) */
@@ -498,6 +584,12 @@
             height: 0;
             z-index: 90;
             pointer-events: none;
+            transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.65s ease;
+            will-change: transform, opacity;
+        }
+        .sekar-gate.opened .gate-bottom-frame {
+            transform: translateY(120%);
+            opacity: 0;
         }
         .gate-bottom-frame-inner {
             position: absolute;
@@ -1216,10 +1308,10 @@
             bottom: 24px;
             right: 20px;
             z-index: 90;
-            width: 46px;
-            height: 46px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
-            background: #272421;
+            background: rgba(39, 36, 33, 0.9);
             border: 2px solid var(--color-gold);
             display: flex;
             align-items: center;
@@ -1227,7 +1319,13 @@
             color: var(--color-gold-light);
             cursor: pointer;
             box-shadow: 0 4px 16px rgba(0,0,0,0.3);
-            transition: transform 0.2s;
+            transition: transform 0.3s ease, opacity 0.4s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .music-widget.visible {
+            opacity: 1;
+            pointer-events: auto;
         }
         @media (min-width: 992px) {
             .music-widget {
@@ -1734,7 +1832,10 @@
     </div>
 
     <div class="gate-btn-container">
-        <button type="button" class="gate-open-pill-btn" onclick="openInvitation()">Buka Undangan</button>
+        <button type="button" class="gate-open-pill-btn" id="gateOpenBtn" onclick="openInvitation()">
+            <span class="gate-btn-text">Buka Undangan</span>
+            <span class="gate-btn-spinner" style="display: none;"></span>
+        </button>
     </div>
 
     {{-- 7. Bottom Floral Garden (all 17 footer flowers in exact Invitato layout) --}}
@@ -1791,18 +1892,40 @@
 
     // ── Open Invitation Gate ───────────────────────────────────────────
     function openInvitation() {
-        const gate = document.getElementById('openingGate');
-        gate.classList.add('opened');
-        // Aktifkan scroll setelah gate hilang (1 detik)
-        setTimeout(() => {
-            document.body.classList.remove('gate-visible');
-            // Trigger reveal untuk section pertama
-            document.querySelectorAll('.reveal').forEach(el => {
-                const rect = el.getBoundingClientRect();
-                if (rect.top < window.innerHeight) el.classList.add('visible');
-            });
-        }, 900);
+        const btn = document.getElementById('gateOpenBtn');
+        if (btn) {
+            btn.classList.add('loading');
+            const txt = btn.querySelector('.gate-btn-text');
+            const spn = btn.querySelector('.gate-btn-spinner');
+            if (txt) txt.style.display = 'none';
+            if (spn) spn.style.display = 'inline-block';
+            btn.style.pointerEvents = 'none';
+        }
+
         playAudio();
+
+        // Delay 220ms like Invitato for spinner feedback, then smoothly part the gate
+        setTimeout(() => {
+            const gate = document.getElementById('openingGate');
+            if (gate) gate.classList.add('opened');
+
+            // Show floating music widget
+            setTimeout(() => {
+                const widget = document.getElementById('musicWidget');
+                if (widget) widget.classList.add('visible');
+            }, 450);
+
+            // Unlock body scroll and trigger staggered reveal for Section 1
+            setTimeout(() => {
+                document.body.classList.remove('gate-visible');
+                document.querySelectorAll('.reveal').forEach((el, index) => {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top < window.innerHeight + 150) {
+                        setTimeout(() => el.classList.add('visible'), index * 120);
+                    }
+                });
+            }, 800);
+        }, 220);
     }
 
     // ── Audio Player ──────────────────────────────────────────────────
