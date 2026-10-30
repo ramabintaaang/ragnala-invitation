@@ -75,6 +75,11 @@
             50% { transform: rotate(-46.1deg); }
             100% { transform: rotate(-52.1deg); }
         }
+        @keyframes flowerAnimationCoverBottomLeft {
+            0% { transform: scaleX(-1) rotate(24.2deg); }
+            50% { transform: scaleX(-1) rotate(26.2deg); }
+            100% { transform: scaleX(-1) rotate(30.2deg); }
+        }
         @keyframes flowerAnimation {
             0% { transform: rotate(0deg); }
             50% { transform: rotate(4deg); }
@@ -85,6 +90,90 @@
             50% { transform: rotate(-4deg); }
             100% { transform: rotate(2deg); }
         }
+        @keyframes flowerAnimationFlipped {
+            0% { transform: scaleX(-1) rotate(0deg); }
+            50% { transform: scaleX(-1) rotate(4deg); }
+            100% { transform: scaleX(-1) rotate(-2deg); }
+        }
+
+        /* ── Continuous Swaying Animations (Invitato Exact) ────────────── */
+        .animation__flower {
+            animation: 4s ease-in-out -4s infinite alternate none running flowerAnimation;
+            transform-origin: 50% 25%;
+            will-change: transform;
+        }
+        .animation__flower-invert {
+            animation: 4s ease-in-out -4s infinite alternate none running flowerAnimationInvert;
+            transform-origin: 50% 25%;
+            will-change: transform;
+        }
+        .animation__flower-flipped {
+            animation: 4s ease-in-out -4s infinite alternate none running flowerAnimationFlipped;
+            transform-origin: 50% 25%;
+            will-change: transform;
+        }
+        .animation__flower-cover-left {
+            animation: 4s ease-in-out -4s infinite alternate none running flowerAnimationCoverLeft;
+            transform-origin: 50% 50%;
+            will-change: transform;
+        }
+        .animation__flower-cover-right {
+            animation: 4s ease-in-out -4s infinite alternate none running flowerAnimationCoverRight;
+            transform-origin: 50% 50%;
+            will-change: transform;
+        }
+        .animation__flower-cover-bottom-left {
+            animation: 4s ease-in-out -4s infinite alternate none running flowerAnimationCoverBottomLeft;
+            transform-origin: 20% 80%;
+            will-change: transform;
+        }
+        .animation__flower-secondary {
+            animation: 5s ease-in-out -4s infinite alternate none running MoveUpDown;
+            will-change: transform;
+        }
+
+        /* ── Gate Entrance Reveal Animations (Initial Load) ────────────── */
+        @keyframes gateCanopyReveal {
+            0% { opacity: 0; transform: translate3d(0, -60px, 0); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @keyframes gateGardenReveal {
+            0% { opacity: 0; transform: translate3d(0, 60px, 0); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @keyframes janurRevealLeft {
+            0% {
+                opacity: 0;
+                transform: translate3d(-35px, 50px, 0) scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+        @keyframes janurRevealRight {
+            0% {
+                opacity: 0;
+                transform: translate3d(35px, 50px, 0) scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+        @keyframes midOrnamentRevealL {
+            0% { opacity: 0; transform: translate3d(-20px, 0, 0); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @keyframes midOrnamentRevealR {
+            0% { opacity: 0; transform: translate3d(20px, 0, 0); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @keyframes castleReveal {
+            0% { opacity: 0; transform: scale(1.03); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
         @keyframes flyCross {
             0% { opacity: 0; transform: translate(0, 0) scale(0.8); }
             10% { opacity: 0.9; }
@@ -290,6 +379,7 @@
             z-index: 1;
             width: min(100vw, 500px);
             pointer-events: none;
+            animation: castleReveal 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
             transition: opacity 0.75s ease 0.1s;
             will-change: opacity;
         }
@@ -308,11 +398,12 @@
             height: 0;
             z-index: 90;
             pointer-events: none;
+            animation: gateCanopyReveal 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
             transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.65s ease;
             will-change: transform, opacity;
         }
         .sekar-gate.opened .gate-top-frame {
-            transform: translateY(-120%);
+            transform: translateY(-120%) !important;
             opacity: 0;
         }
         .gate-top-frame-inner {
@@ -395,93 +486,95 @@
 
         /* Mid Floral & Janur Ornaments */
         .gate-mid-flower-l {
-            object-fit: contain;
             position: absolute;
             top: 25vh;
             left: 0;
             z-index: 3;
             width: min(15vw, 70px);
             pointer-events: none;
+            animation: midOrnamentRevealL 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
             transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease;
             will-change: transform, opacity;
         }
         .sekar-gate.opened .gate-mid-flower-l {
-            transform: translateX(-60px);
+            transform: translateX(-70px) !important;
             opacity: 0;
         }
         .gate-mid-flower-r {
-            object-fit: contain;
             position: absolute;
             top: 25vh;
             right: 0;
             z-index: 3;
             width: min(15vw, 70px);
             pointer-events: none;
+            animation: midOrnamentRevealR 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
             transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease;
             will-change: transform, opacity;
         }
         .sekar-gate.opened .gate-mid-flower-r {
-            transform: translateX(60px);
+            transform: translateX(70px) !important;
             opacity: 0;
         }
         .gate-mid-leaf-r {
-            object-fit: contain;
             position: absolute;
             top: 23vh;
             right: 20px;
             z-index: 2;
             width: min(23vw, 110px);
             pointer-events: none;
+            animation: midOrnamentRevealR 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
             transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease;
             will-change: transform, opacity;
         }
         .sekar-gate.opened .gate-mid-leaf-r {
-            transform: translateX(60px);
+            transform: translateX(70px) !important;
             opacity: 0;
         }
         .gate-mid-leaf-l {
-            object-fit: contain;
             position: absolute;
             top: 23vh;
             left: 20px;
             z-index: 2;
             width: min(23vw, 110px);
             pointer-events: none;
+            animation: midOrnamentRevealL 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
             transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease;
             will-change: transform, opacity;
         }
         .sekar-gate.opened .gate-mid-leaf-l {
-            transform: translateX(-60px);
+            transform: translateX(-70px) !important;
             opacity: 0;
         }
         .gate-mid-janur-l {
-            object-fit: contain;
             position: absolute;
             bottom: 15vh;
-            left: calc(min(45vw, 230px) * -0.15);
+            left: -25px;
             z-index: 2;
-            width: min(45vw, 230px);
+            width: min(45vw, 220px);
+            height: min(60vw, 290px);
             pointer-events: none;
+            animation: janurRevealLeft 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
             transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease;
             will-change: transform, opacity;
         }
         .sekar-gate.opened .gate-mid-janur-l {
-            transform: translateX(-60px);
+            transform: translateX(-80px) !important;
             opacity: 0;
         }
         .gate-mid-janur-r {
-            object-fit: contain;
             position: absolute;
             bottom: 15vh;
-            right: calc(min(45vw, 230px) * -0.15);
+            right: -25px;
             z-index: 2;
-            width: min(45vw, 230px);
+            width: min(45vw, 220px);
+            height: min(60vw, 290px);
             pointer-events: none;
+            animation: janurRevealRight 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
             transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease;
             will-change: transform, opacity;
         }
         .sekar-gate.opened .gate-mid-janur-r {
-            transform: translateX(60px);
+            transform: translateX(80px) !important;
             opacity: 0;
         }
 
@@ -497,11 +590,12 @@
             justify-content: center;
             z-index: 5;
             pointer-events: none;
+            animation: fadeInUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.7s both;
             transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease;
             will-change: transform, opacity;
         }
         .sekar-gate.opened .gate-titles-wrap {
-            transform: translateY(-35px);
+            transform: translateY(-35px) !important;
             opacity: 0;
         }
         .gate-title-sublabel {
@@ -529,11 +623,12 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            animation: fadeInUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 1.0s both;
             transition: transform 0.45s ease, opacity 0.35s ease;
             will-change: transform, opacity;
         }
         .sekar-gate.opened .gate-btn-container {
-            transform: scale(0.85);
+            transform: scale(0.85) !important;
             opacity: 0;
         }
         .gate-open-pill-btn {
@@ -584,11 +679,12 @@
             height: 0;
             z-index: 90;
             pointer-events: none;
+            animation: gateGardenReveal 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
             transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.65s ease;
             will-change: transform, opacity;
         }
         .sekar-gate.opened .gate-bottom-frame {
-            transform: translateY(120%);
+            transform: translateY(120%) !important;
             opacity: 0;
         }
         .gate-bottom-frame-inner {
@@ -1818,12 +1914,24 @@
     <img src="/templates/sekar-aby/bg-header-1.webp" class="gate-castle-img" alt="Wedding Castle">
 
     {{-- 5. Mid-level Florals & Janur Ornaments --}}
-    <img src="/templates/sekar-aby/header-6.webp" class="animation__flower gate-mid-flower-l" alt="Flower Left">
-    <img src="/templates/sekar-aby/header-6.webp" class="animation__flower-flipped gate-mid-flower-r" alt="Flower Right">
-    <img src="/templates/sekar-aby/header-7.webp" class="animation__flower-cover-right gate-mid-leaf-r" alt="Leaf Right">
-    <img src="/templates/sekar-aby/header-7.webp" class="animation__flower-cover-left gate-mid-leaf-l" alt="Leaf Left">
-    <img src="/templates/sekar-aby/asset-janur-left.webp" class="animation__flower gate-mid-janur-l" alt="Janur Left">
-    <img src="/templates/sekar-aby/asset-janur-right.webp" class="animation__flower-invert gate-mid-janur-r" alt="Janur Right">
+    <div class="gate-mid-flower-l">
+        <img src="/templates/sekar-aby/header-6.webp" class="animation__flower flower-item" alt="Flower Left">
+    </div>
+    <div class="gate-mid-flower-r">
+        <img src="/templates/sekar-aby/header-6.webp" class="animation__flower-flipped flower-item" alt="Flower Right">
+    </div>
+    <div class="gate-mid-leaf-l">
+        <img src="/templates/sekar-aby/header-7.webp" class="animation__flower-cover-left flower-item" alt="Leaf Left">
+    </div>
+    <div class="gate-mid-leaf-r">
+        <img src="/templates/sekar-aby/header-7.webp" class="animation__flower-cover-right flower-item" alt="Leaf Right">
+    </div>
+    <div class="gate-mid-janur-l">
+        <img src="/templates/sekar-aby/asset-janur-left.webp" class="animation__flower flower-item" alt="Janur Left">
+    </div>
+    <div class="gate-mid-janur-r">
+        <img src="/templates/sekar-aby/asset-janur-right.webp" class="animation__flower-invert flower-item" alt="Janur Right">
+    </div>
 
     {{-- 6. Gate Titles & Buka Undangan Button --}}
     <div class="gate-titles-wrap">
