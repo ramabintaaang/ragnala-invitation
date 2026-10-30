@@ -122,43 +122,43 @@ class DatabaseSeeder extends Seeder
             );
 
             // Mempelai (Couple)
-            \App\Models\BrideGroom::firstOrCreate(
-                ['invitation_id' => $invitation->id, 'gender' => 'male'],
+            \App\Models\BrideGroom::updateOrCreate(
+                ['invitation_id' => $invitation->id, 'gender' => 'female'],
                 [
-                    'call_name'   => 'Aby',
-                    'full_name'   => 'Abyan Pradipta, S.Kom.',
-                    'order_text'  => 'Putra Pertama dari',
-                    'father_name' => 'Bambang Sudarmono',
-                    'mother_name' => 'Sri Wahyuni',
-                    'instagram'   => 'abyan.pradipta',
+                    'call_name'   => 'Sekar',
+                    'full_name'   => 'Sekar Ayu S.H., M.H.',
+                    'order_text'  => 'Putri dari',
+                    'father_name' => 'Hartono Kusuma',
+                    'mother_name' => 'Endang Lestari',
+                    'instagram'   => 'sekar.ayuningrum',
                     'order_index' => 1,
                 ]
             );
 
-            \App\Models\BrideGroom::firstOrCreate(
-                ['invitation_id' => $invitation->id, 'gender' => 'female'],
+            \App\Models\BrideGroom::updateOrCreate(
+                ['invitation_id' => $invitation->id, 'gender' => 'male'],
                 [
-                    'call_name'   => 'Sekar',
-                    'full_name'   => 'Sekar Ayu Ningrum, S.Ds.',
-                    'order_text'  => 'Putri Kedua dari',
-                    'father_name' => 'Hartono Kusuma',
-                    'mother_name' => 'Endang Lestari',
-                    'instagram'   => 'sekar.ayuningrum',
+                    'call_name'   => 'Aby',
+                    'full_name'   => 'Abimanyu Putra S.H., M.H.',
+                    'order_text'  => 'Putra dari',
+                    'father_name' => 'Bambang Sudarmono',
+                    'mother_name' => 'Sri Wahyuni',
+                    'instagram'   => 'abyan.pradipta',
                     'order_index' => 2,
                 ]
             );
 
             // Events
-            \App\Models\Event::firstOrCreate(
+            \App\Models\Event::updateOrCreate(
                 ['invitation_id' => $invitation->id, 'title' => 'Akad Nikah'],
                 [
                     'event_type'       => 'ceremony',
-                    'event_date'       => now()->addMonths(2)->format('Y-m-d'),
-                    'start_time'       => '08:00:00',
+                    'event_date'       => '2026-12-20',
+                    'start_time'       => '09:00:00',
                     'end_time'         => '10:00:00',
                     'timezone'         => 'WIB',
-                    'location_name'    => 'Masjid Agung Jawa Tengah',
-                    'location_address' => 'Jl. Gajah Raya, Sambirejo, Kec. Gayamsari, Kota Semarang',
+                    'location_name'    => 'Park Hyatt Jakarta',
+                    'location_address' => 'Jl. Kebon Sirih No.17-19, Kb. Sirih, Kec. Menteng, Jakarta Pusat',
                     'google_maps_url'  => 'https://maps.google.com',
                     'dresscode'        => 'Nuansa Putih / Tradisional',
                     'is_main_event'    => true,
@@ -166,16 +166,16 @@ class DatabaseSeeder extends Seeder
                 ]
             );
 
-            \App\Models\Event::firstOrCreate(
+            \App\Models\Event::updateOrCreate(
                 ['invitation_id' => $invitation->id, 'title' => 'Resepsi Pernikahan'],
                 [
                     'event_type'       => 'reception',
-                    'event_date'       => now()->addMonths(2)->format('Y-m-d'),
+                    'event_date'       => '2026-12-20',
                     'start_time'       => '11:00:00',
-                    'end_time'         => '14:00:00',
+                    'end_time'         => '13:00:00',
                     'timezone'         => 'WIB',
-                    'location_name'    => 'Grand Ballroom Hotel Ciputra Semarang',
-                    'location_address' => 'Simpang Lima, Jl. KH Ahmad Dahlan No.2, Semarang',
+                    'location_name'    => 'Park Hyatt Jakarta',
+                    'location_address' => 'Jl. Kebon Sirih No.17-19, Kb. Sirih, Kec. Menteng, Jakarta Pusat',
                     'google_maps_url'  => 'https://maps.google.com',
                     'dresscode'        => 'Batik / Formal Nuansa Earth Tone',
                     'is_main_event'    => false,

@@ -1,905 +1,1952 @@
 <!DOCTYPE html>
-<html lang="{{ $invitation->primary_lang ?? 'id' }}">
+<html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-    <title>{{ $invitation->title }} — Berkah Bahagia</title>
-    <meta name="description" content="Undangan pernikahan {{ $couple->pluck('full_name')->join(' & ') }} — {{ $invitation->title }}">
-    <meta property="og:title" content="{{ $invitation->title }}">
-    <meta property="og:type" content="website">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{{ $invitation->title ?? 'The Wedding of Sekar & Aby' }}</title>
+    <meta name="description" content="Undangan Pernikahan Digital {{ $invitation->title ?? 'Sekar & Aby' }}">
+
+    {{-- Favicon --}}
+    <link rel="icon" type="image/webp" href="/templates/sekar-aby/bg-header-1.webp">
 
     {{-- Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cambo&family=Cormorant+Upright:wght@300;400;500;600;700&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
+        @font-face {
+            font-family: 'Hatolie';
+            src: url('/templates/sekar-aby/Hatolie.otf') format('opentype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
         :root {
-            --cream:   #f5efe4;
-            --warm:    #e8d5b7;
-            --gold:    #b8905a;
-            --gold-l:  #d4b483;
-            --gold-d:  #8b6b3c;
-            --brown:   #4a3520;
-            --brown-l: #7a5c36;
-            --text:    #3a2a18;
-            --text-2:  #6b5240;
-            --white:   #ffffff;
-            --phone-w: min(440px, 100vw);
-        }
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body {
-            height: 100%;
-            font-family: 'Montserrat', sans-serif;
-            background: #1a1208;
-            color: var(--text);
-            overflow-x: hidden;
+            --color-bg-paper: #f7f5ef;
+            --color-cream: #faf8f5;
+            --color-dark: #272421;
+            --color-dark-muted: #59534c;
+            --color-gold: #ab8e5c;
+            --color-gold-dark: #8c7347;
+            --color-gold-light: #d8c29d;
+            --color-border: rgba(171, 142, 92, 0.25);
+            --font-script: 'Hatolie', cursive;
+            --font-serif: 'Cambo', 'Cormorant Upright', Georgia, serif;
+            --font-serif-upright: 'Cormorant Upright', serif;
+            --font-sans: 'Montserrat', 'Poppins', sans-serif;
         }
 
-        /* ── DESKTOP WRAPPER ─────────────────── */
-        .page-shell {
-            min-height: 100vh;
-            display: flex;
-            align-items: flex-start;
-            justify-content: center;
+        * {
+            margin: 0;
             padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        @media (min-width: 768px) {
-            .page-shell {
-                padding: 40px 20px;
-                background: radial-gradient(ellipse at 20% 80%, rgba(184,144,90,.15) 0%, transparent 60%),
-                            radial-gradient(ellipse at 80% 20%, rgba(212,180,131,.1) 0%, transparent 60%),
-                            linear-gradient(135deg, #0d0a06, #1a1208);
-                align-items: flex-start;
-            }
-        }
-
-        /* ── PHONE FRAME ─────────────────────── */
-        .phone-frame {
-            width: var(--phone-w);
-            background: var(--cream);
-            min-height: 100vh;
-            position: relative;
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: #12100e;
+            font-family: var(--font-sans);
+            color: var(--color-dark);
             overflow: hidden;
-            box-shadow: 0 0 120px rgba(184,144,90,.3);
         }
 
-        @media (min-width: 768px) {
-            .phone-frame {
-                min-height: auto;
-                border-radius: 40px;
-                box-shadow: 0 30px 100px rgba(0,0,0,.5), 0 0 60px rgba(184,144,90,.2), inset 0 0 0 1px rgba(212,180,131,.3);
+        /* ── Animations ─────────────────────────────────────────────────── */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        @keyframes MoveUpDown {
+            0% { transform: translate3d(0, 0, 0); }
+            50% { transform: translate3d(0, 10px, 0); }
+            100% { transform: translate3d(0, 0, 0); }
+        }
+        @keyframes flowerAnimationCoverLeft {
+            0% { transform: scaleX(-1) rotate(-50.1deg); }
+            50% { transform: scaleX(-1) rotate(-46.1deg); }
+            100% { transform: scaleX(-1) rotate(-52.1deg); }
+        }
+        @keyframes flowerAnimationCoverRight {
+            0% { transform: rotate(-50.1deg); }
+            50% { transform: rotate(-46.1deg); }
+            100% { transform: rotate(-52.1deg); }
+        }
+        @keyframes flowerAnimation {
+            0% { transform: rotate(0deg); }
+            50% { transform: rotate(4deg); }
+            100% { transform: rotate(-2deg); }
+        }
+        @keyframes flowerAnimationInvert {
+            0% { transform: rotate(0deg); }
+            50% { transform: rotate(-4deg); }
+            100% { transform: rotate(2deg); }
+        }
+        @keyframes flyCross {
+            0% { opacity: 0; transform: translate(0, 0) scale(0.8); }
+            10% { opacity: 0.9; }
+            45% { opacity: 0.9; }
+            55% { opacity: 0; transform: translate(320px, 60px) scale(1); }
+            100% { opacity: 0; transform: translate(320px, 60px) scale(1); }
+        }
+        @keyframes birdBob {
+            0% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-4px) rotate(3deg); }
+            100% { transform: translateY(0) rotate(-3deg); }
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Split Layout Shell ─────────────────────────────────────────── */
+        .sekar-layout {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #12100e;
+        }
+
+        /* Desktop Left Side View */
+        .sekar-desktop-left {
+            display: none;
+            position: relative;
+            flex: 1;
+            height: 100%;
+            background: url('/templates/sekar-aby/prewedding-desktop.jpg') center center / cover no-repeat;
+            overflow: hidden;
+        }
+
+        @media (min-width: 992px) {
+            .sekar-desktop-left {
+                display: flex;
+                flex-direction: column;
+                justify-content: flex-end;
+                padding: 60px;
             }
         }
 
-        /* ── OPENING GATE ────────────────────── */
-        #opening-gate {
-            position: fixed;
-            inset: 0;
-            z-index: 1000;
-            background: var(--brown);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 40px 30px;
-            transition: opacity .8s ease, transform .8s ease;
-        }
-        #opening-gate.closed { opacity: 0; transform: translateY(-4px); pointer-events: none; }
-
-        .gate-ornament {
-            width: 80px; height: 80px;
-            border: 1px solid var(--gold-l);
-            border-radius: 50%;
-            display: grid;
-            place-items: center;
-            margin-bottom: 24px;
-            position: relative;
-        }
-        .gate-ornament::before {
-            content: '';
+        .sekar-desktop-overlay {
             position: absolute;
-            inset: -8px;
-            border-radius: 50%;
-            border: 1px solid rgba(212,180,131,.3);
+            inset: 0;
+            background: linear-gradient(180deg, rgba(18,16,14,0.15) 0%, rgba(18,16,14,0.65) 60%, rgba(18,16,14,0.92) 100%);
+            z-index: 1;
         }
-        .gate-ornament svg { width: 36px; height: 36px; fill: var(--gold-l); }
 
-        .gate-to { font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-l); opacity: .8; margin-bottom: 10px; }
-        .gate-guest { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-style: italic; color: var(--cream); text-align: center; margin-bottom: 6px; }
-        .gate-subtitle { font-size: .7rem; letter-spacing: .15em; text-transform: uppercase; color: var(--gold-l); opacity: .6; margin-bottom: 40px; text-align: center; }
-        .gate-line { width: 1px; height: 40px; background: linear-gradient(to bottom, transparent, var(--gold-l)); margin: 0 auto 40px; }
-        .gate-from { font-size: .65rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-l); opacity: .7; margin-bottom: 8px; text-align: center; }
-        .gate-names { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 600; color: var(--cream); text-align: center; margin-bottom: 36px; line-height: 1.3; }
+        .sekar-desktop-content {
+            position: relative;
+            z-index: 2;
+            max-width: 580px;
+            color: #fff;
+        }
 
-        .open-btn {
-            padding: 13px 36px;
-            border: 1px solid var(--gold-l);
-            background: transparent;
-            color: var(--gold-l);
-            font-family: 'Montserrat', sans-serif;
-            font-size: .78rem;
-            font-weight: 500;
-            letter-spacing: .18em;
+        .sekar-desktop-label {
+            font-family: var(--font-serif);
+            font-size: 0.85rem;
+            letter-spacing: 0.25em;
             text-transform: uppercase;
-            cursor: pointer;
-            border-radius: 2px;
-            transition: all .3s;
-            position: relative;
-            overflow: hidden;
-        }
-        .open-btn::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: var(--gold-l);
-            transform: translateX(-100%);
-            transition: transform .3s ease;
-            z-index: -1;
-        }
-        .open-btn:hover { color: var(--brown); }
-        .open-btn:hover::before { transform: translateX(0); }
-
-        /* ── SECTIONS ────────────────────────── */
-        section { width: 100%; }
-
-        /* ── HERO ────────────────────────────── */
-        .hero {
-            min-height: 100svh;
-            background: linear-gradient(to bottom, var(--brown) 0%, #2d1f0a 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 60px 30px 80px;
-            position: relative;
-            overflow: hidden;
-        }
-        .hero-deco-top {
-            position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-            width: 200px; height: 200px;
-            background: radial-gradient(circle, rgba(212,180,131,.15) 0%, transparent 70%);
-        }
-        .hero-label { font-size: .62rem; letter-spacing: .25em; text-transform: uppercase; color: var(--gold-l); opacity: .8; margin-bottom: 20px; }
-        .hero-names {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: clamp(2.4rem, 10vw, 3.5rem);
-            font-weight: 300;
-            color: var(--cream);
-            line-height: 1.15;
+            color: rgba(255,255,255,0.85);
             margin-bottom: 12px;
         }
-        .hero-names em { display: block; font-style: italic; color: var(--gold-l); }
-        .hero-amp { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--gold-l); margin: 4px 0; display: block; }
-        .hero-date { font-size: .7rem; letter-spacing: .2em; color: var(--warm); margin-top: 20px; text-transform: uppercase; opacity: .8; }
-        .hero-scroll-hint {
-            position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
-            display: flex; flex-direction: column; align-items: center; gap: 6px;
-            font-size: .6rem; letter-spacing: .15em; text-transform: uppercase; color: var(--gold-l); opacity: .6;
-        }
-        .scroll-arrow {
-            width: 20px; height: 20px;
-            border-right: 1px solid var(--gold-l);
-            border-bottom: 1px solid var(--gold-l);
-            transform: rotate(45deg);
-            animation: bounce .8s ease-in-out infinite alternate;
-        }
-        @keyframes bounce { from { transform: rotate(45deg) translateY(0); } to { transform: rotate(45deg) translateY(4px); } }
 
-        /* ── ORNAMENT DIVIDER ────────────────── */
-        .divider {
-            display: flex; align-items: center; gap: 12px;
-            padding: 0 30px;
-            margin: 8px 0;
+        .sekar-desktop-title {
+            font-family: 'Hatolie', var(--font-serif);
+            font-size: clamp(2.8rem, 4.2vw, 3.8rem);
+            line-height: 1.1;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+            color: #fff7ed;
+            margin-bottom: 20px;
+            text-transform: none;
         }
-        .divider-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--gold-l), transparent); opacity: .5; }
-        .divider span { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--gold-l); opacity: .7; }
 
-        /* ── QUOTE SECTION ───────────────────── */
-        .quote-section {
-            background: var(--cream);
-            padding: 60px 36px;
-            text-align: center;
-        }
-        .quote-text {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 1.2rem;
+        .sekar-desktop-quote {
+            font-family: var(--font-serif);
             font-style: italic;
-            color: var(--text);
-            line-height: 1.8;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: rgba(255,255,255,0.85);
             margin-bottom: 12px;
         }
-        .quote-source { font-size: .68rem; letter-spacing: .15em; text-transform: uppercase; color: var(--gold-d); opacity: .8; }
 
-        /* ── COUPLE SECTION ──────────────────── */
-        .couple-section {
-            background: linear-gradient(to bottom, var(--cream), #f0e4ce);
-            padding: 60px 30px;
-            text-align: center;
+        .sekar-desktop-source {
+            font-family: var(--font-serif);
+            font-size: 0.9rem;
+            letter-spacing: 0.05em;
+            color: var(--color-gold-light);
         }
-        .section-label {
-            font-size: .62rem; letter-spacing: .25em; text-transform: uppercase;
-            color: var(--gold-d); opacity: .8; margin-bottom: 8px;
+
+        .sekar-desktop-controls {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            z-index: 5;
+            display: flex;
+            gap: 12px;
         }
-        .section-title {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 2rem; font-weight: 300; color: var(--brown);
-            margin-bottom: 40px;
-        }
-        .person-card { margin-bottom: 36px; }
-        .person-photo {
-            width: 120px; height: 120px;
+
+        .sekar-ctrl-btn {
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
-            background: var(--warm);
-            margin: 0 auto 16px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .sekar-ctrl-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Right Side Scroll Container */
+        .sekar-main-container {
+            width: 100%;
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+            background: #f7f5ef url('/templates/sekar-aby/bg-asset.webp') repeat center center;
+            background-size: 450px auto;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            scroll-behavior: smooth;
+        }
+
+        @media (min-width: 992px) {
+            .sekar-main-container {
+                width: 500px;
+                min-width: 500px;
+                max-width: 500px;
+            }
+        }
+
+        /* ── Fullscreen Cover Gate (Invitato Exact) ────────────────────── */
+        .sekar-gate {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            min-height: 100vh;
+            z-index: 9999;
+            background: #fff7ed url('/templates/sekar-aby/bg-asset.webp') center center / cover no-repeat;
             overflow: hidden;
-            border: 2px solid var(--gold-l);
-            box-shadow: 0 4px 20px rgba(139,107,60,.2);
-            display: grid; place-items: center;
+            transition: transform 1s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.8s ease;
+            will-change: transform, opacity;
         }
-        .person-photo img { width: 100%; height: 100%; object-fit: cover; }
-        .person-photo-placeholder {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 2.5rem; color: var(--gold-d); opacity: .5;
+
+        @media (min-width: 992px) {
+            .sekar-gate {
+                left: auto;
+                right: 0;
+                width: 500px;
+            }
         }
-        .person-role { font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-d); margin-bottom: 6px; }
-        .person-name { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 600; color: var(--brown); margin-bottom: 4px; }
-        .person-full { font-size: .78rem; color: var(--text-2); margin-bottom: 6px; }
-        .person-parents { font-size: .72rem; color: var(--text-2); line-height: 1.6; font-style: italic; }
-        .ampersand-big {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 3rem; font-style: italic;
-            color: var(--gold-l);
+
+        .sekar-gate.opened {
+            transform: translateY(-105%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        body.gate-visible {
+            overflow: hidden !important;
+        }
+
+        /* Top Gradient Overlay */
+        .gate-gradient-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50vh;
+            background-image: linear-gradient(to bottom, #fff7ed, transparent 120%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Castle / Landscape Illustration */
+        .gate-castle-img {
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            width: min(100vw, 500px);
+            pointer-events: none;
+        }
+
+        /* Top Floral Canopy Frame (810x1440 coordinate space scaled to 500px) */
+        .gate-top-frame {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            margin: 0 auto;
+            width: min(100%, 500px);
+            height: 0;
+            z-index: 90;
+            pointer-events: none;
+        }
+        .gate-top-frame-inner {
+            position: absolute;
+            width: 810px;
+            height: 1440px;
+            transform: scale(0.61728395);
+            transform-origin: top left;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .gtf-h3-l {
+            position: absolute; left: 0; top: 0; width: 590px; height: 348px;
+            transform: matrix(0.427119, 0, 0, 0.426724, 66.064481, -0.00002);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gtf-h3-r {
+            position: absolute; left: 0; top: 0; width: 590px; height: 348px;
+            transform: matrix(1, 0, 0, 1, 473, 0) matrix(-0.427119, 0, 0, 0.426724, 253.034935, -0.00002);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gtf-h2-l {
+            position: absolute; left: 0; top: 0; width: 509px; height: 877px;
+            transform: matrix(0.40668, 0, 0, 0.406214, -14.432368, -31.608387);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gtf-h2-r {
+            position: absolute; left: 0; top: 0; width: 509px; height: 877px;
+            transform: matrix(1, 0, 0, 1, 603, 0) matrix(-0.40668, 0, 0, 0.406214, 206.824695, -31.608387);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gtf-h1-l {
+            position: absolute; left: 0; top: 0; width: 219px; height: 182px;
+            transform: matrix(0.407534, 0, 0, 0.407967, -0.660696, 12.711262);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gtf-h1-r {
+            position: absolute; left: 0; top: 0; width: 219px; height: 182px;
+            transform: matrix(1, 0, 0, 1, 720, 12) matrix(-0.407534, 0, 0, 0.407967, 89.997721, 0.711262);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gtf-h4-l {
+            position: absolute; left: 0; top: 0; width: 415px; height: 405px;
+            transform: matrix(0.36506, 0, 0, 0.364815, 95.829027, 87.147248);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gtf-h4-r {
+            position: absolute; left: 0; top: 0; width: 415px; height: 405px;
+            transform: matrix(1, 0, 0, 1, 554, 87) matrix(-0.36506, 0, 0, 0.364815, 152.489644, 0.147248);
+            transform-origin: top left; pointer-events: none;
+        }
+
+        /* Flying Birds */
+        .gate-birds-wrap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none;
+        }
+        .gbird {
+            position: absolute;
+            left: -50px;
+            animation: flyCross 13s ease-in-out infinite;
+            will-change: transform, opacity;
+        }
+        .gbird img {
+            object-fit: contain;
+            will-change: transform;
+        }
+
+        /* Mid Floral & Janur Ornaments */
+        .gate-mid-flower-l {
+            object-fit: contain;
+            position: absolute;
+            top: 25vh;
+            left: 0;
+            z-index: 3;
+            width: min(15vw, 70px);
+            pointer-events: none;
+        }
+        .gate-mid-flower-r {
+            object-fit: contain;
+            position: absolute;
+            top: 25vh;
+            right: 0;
+            z-index: 3;
+            width: min(15vw, 70px);
+            pointer-events: none;
+        }
+        .gate-mid-leaf-r {
+            object-fit: contain;
+            position: absolute;
+            top: 23vh;
+            right: 20px;
+            z-index: 2;
+            width: min(23vw, 110px);
+            pointer-events: none;
+        }
+        .gate-mid-leaf-l {
+            object-fit: contain;
+            position: absolute;
+            top: 23vh;
+            left: 20px;
+            z-index: 2;
+            width: min(23vw, 110px);
+            pointer-events: none;
+        }
+        .gate-mid-janur-l {
+            object-fit: contain;
+            position: absolute;
+            bottom: 15vh;
+            left: calc(min(45vw, 230px) * -0.15);
+            z-index: 2;
+            width: min(45vw, 230px);
+            pointer-events: none;
+        }
+        .gate-mid-janur-r {
+            object-fit: contain;
+            position: absolute;
+            bottom: 15vh;
+            right: calc(min(45vw, 230px) * -0.15);
+            z-index: 2;
+            width: min(45vw, 230px);
+            pointer-events: none;
+        }
+
+        /* Titles & Button Container */
+        .gate-titles-wrap {
+            position: absolute;
+            top: 20vh;
             text-align: center;
-            margin: 20px 0;
-            opacity: .7;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            pointer-events: none;
+        }
+        .gate-title-sublabel {
+            font-family: 'Cambo', serif;
+            font-size: 16px;
+            font-weight: 400;
+            color: #636345;
+            margin-bottom: 4px;
+            letter-spacing: 0.15em;
+        }
+        .gate-title-names {
+            font-family: 'Hatolie', serif;
+            font-size: 24px;
+            font-weight: 400;
+            color: #cfaa64;
+            margin-top: 4px;
+            letter-spacing: 0.05em;
         }
 
-        /* ── EVENT SECTION ───────────────────── */
-        .event-section {
-            background: var(--brown);
-            padding: 60px 30px;
+        .gate-btn-container {
+            width: 100%;
+            position: absolute;
+            bottom: 22vh;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .gate-open-pill-btn {
+            background-image: linear-gradient(to right, rgb(142, 143, 81), rgb(152, 149, 126));
+            color: #ffffff;
+            border: none;
+            border-radius: 18px;
+            padding: 10px 24px;
+            font-family: 'Cambo', serif;
+            font-size: 14px;
+            font-weight: 400;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            animation: pulse 1.2s ease infinite;
+            transition: all 0.2s ease;
+        }
+        .gate-open-pill-btn:hover {
+            transform: scale(1.05);
+            filter: brightness(1.06);
+        }
+
+        /* Bottom Floral Garden (810x1440 coordinate space scaled to 500px) */
+        .gate-bottom-frame {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            margin: 0 auto;
+            width: min(100%, 500px);
+            height: 0;
+            z-index: 90;
+            pointer-events: none;
+        }
+        .gate-bottom-frame-inner {
+            position: absolute;
+            width: 810px;
+            height: 1440px;
+            transform: scale(0.61728395);
+            transform-origin: bottom left;
+            bottom: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .gbf-3 {
+            position: absolute; left: 0; top: 0; width: 596px; height: 487px;
+            transform: matrix(0.317114, 0, 0, 0.317248, 25.60319, 1202.734781);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gbf-11 {
+            position: absolute; left: 0; top: 0; width: 368px; height: 323px;
+            transform: matrix(0.505435, 0, 0, 0.50387, 69.225943, 1306.792595);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gbf-7 {
+            position: absolute; left: 0; top: 0; width: 341px; height: 327px;
+            transform: matrix(0.184447, -0.243809, 0.243273, 0.184041, 140.185715, 1318.162046);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gbf-10 {
+            position: absolute; left: 0; top: 0; width: 230px; height: 240px;
+            transform: matrix(0.446739, 0, 0, 0.446875, 120.192533, 1305.371235);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gbf-8 {
+            position: absolute; left: 0; top: 0; width: 513px; height: 506px;
+            transform: matrix(0.442982, 0, 0, 0.443182, 222.980711, 1264.238774);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gbf-9 {
+            position: absolute; left: 0; top: 0; width: 344px; height: 262px;
+            transform: matrix(0.490552, 0, 0, 0.489504, 328.15168, 1199.412524);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gbf-10-inv {
+            position: absolute; left: 0; top: 0; width: 230px; height: 240px;
+            transform: matrix(0.557609, 0, 0, 0.559375, 412.575198, 1254.267519);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gbf-11-inv {
+            position: absolute; left: 0; top: 0; width: 368px; height: 322px;
+            transform: matrix(0.531929, 0, 0, 0.531056, 392.436577, 1302.726673);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gbf-13-inv {
+            position: absolute; left: 0; top: 0; width: 684px; height: 822px;
+            transform: matrix(0.452851, 0, 0, 0.452555, 576.28432, 1176.263355);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gbf-12-inv {
+            position: absolute; left: 0; top: 0; width: 346px; height: 355px;
+            transform: matrix(0.492052, 0, 0, 0.492253, 542.862283, 1328.011161);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gbf-17-inv {
+            position: absolute; left: 0; top: 0; width: 315px; height: 361px;
+            transform: matrix(0.383333, 0, 0, 0.382271, 706.493165, 1107.152812);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gbf-15-inv {
+            position: absolute; left: 0; top: 0; width: 557px; height: 512px;
+            transform: matrix(0.342011, 0, 0, 0.341309, 635.887883, 1117.721595);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gbf-14-inv {
+            position: absolute; left: 0; top: 0; width: 188px; height: 210px;
+            transform: matrix(0.726064, 0, 0, 0.725, 685.103455, 1205.170195);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gbf-16-inv {
+            position: absolute; left: 0; top: 0; width: 300px; height: 216px;
+            transform: matrix(0.38, 0, 0, 0.378472, 542.862283, 1127.705289);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gbf-1 {
+            position: absolute; left: 0; top: 0; width: 327px; height: 341px;
+            transform: matrix(0.499067, 0.215427, -0.216171, 0.50079, 14.366374, 1089.282483);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gbf-2 {
+            position: absolute; left: 0; top: 0; width: 338px; height: 661px;
+            transform: matrix(0.328402, 0, 0, 0.327912, -15.186015, 1192.187445);
+            transform-origin: top left; pointer-events: none;
+        }
+        .gbf-4 {
+            position: absolute; left: 0; top: 0; width: 259px; height: 212px;
+            transform: matrix(0.625483, 0, 0, 0.626179, -21.579941, 1322.107257);
+            transform-origin: top left; pointer-events: none;
+        }
+
+        .flower-item {
+            object-fit: contain;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ── Content Sections ────────────────────────────────────────────── */
+        .content-section {
+            padding: 50px 24px;
+            position: relative;
             text-align: center;
         }
-        .event-section .section-label { color: var(--gold-l); }
-        .event-section .section-title { color: var(--cream); }
-        .event-card {
-            background: rgba(255,255,255,.05);
-            border: 1px solid rgba(212,180,131,.2);
-            border-radius: 12px;
-            padding: 28px 24px;
-            margin-bottom: 16px;
-        }
-        .event-name { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--gold-l); margin-bottom: 12px; }
-        .event-row { font-size: .78rem; color: var(--warm); margin-bottom: 6px; display: flex; align-items: flex-start; gap: 8px; justify-content: center; }
-        .event-icon { opacity: .6; flex-shrink: 0; margin-top: 1px; }
-        .map-btn {
-            display: inline-flex; align-items: center; gap: 6px;
-            margin-top: 14px; padding: 8px 18px;
-            border: 1px solid rgba(212,180,131,.3);
-            border-radius: 4px; text-decoration: none;
-            color: var(--gold-l); font-size: .68rem;
-            letter-spacing: .1em; text-transform: uppercase;
-            transition: all .2s;
-        }
-        .map-btn:hover { background: rgba(212,180,131,.1); }
 
-        /* ── COUNTDOWN ───────────────────────── */
-        .countdown-section {
-            background: linear-gradient(135deg, #2d1f0a, var(--brown));
-            padding: 50px 30px;
-            text-align: center;
+        /* ── Scroll Reveal Animations ────────────────────────────────────── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(32px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
         }
-        .countdown-grid { display: flex; justify-content: center; gap: 16px; margin-top: 28px; }
-        .countdown-item { text-align: center; min-width: 60px; }
-        .countdown-num {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 2.5rem; font-weight: 600; color: var(--cream); line-height: 1;
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
         }
-        .countdown-lbl { font-size: .58rem; letter-spacing: .15em; text-transform: uppercase; color: var(--gold-l); opacity: .7; margin-top: 4px; }
-        .countdown-sep { font-size: 1.5rem; color: var(--gold-l); opacity: .4; line-height: 2.5rem; }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
 
-        /* ── LOVE STORY ──────────────────────── */
-        .story-section { background: var(--cream); padding: 60px 30px; }
-        .story-item {
-            display: flex; gap: 20px; margin-bottom: 32px;
-        }
-        .story-year {
-            flex-shrink: 0; text-align: center; width: 60px;
-            font-family: 'Cormorant Garamond', serif;
-            font-size: .9rem; color: var(--gold-d); font-weight: 600;
-            padding-top: 2px;
-        }
-        .story-line { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 0; }
-        .story-dot {
-            width: 10px; height: 10px; border-radius: 50%;
-            background: var(--gold-l); border: 2px solid var(--warm);
-            flex-shrink: 0;
-        }
-        .story-track { width: 1px; flex: 1; background: linear-gradient(to bottom, var(--gold-l), transparent); opacity: .4; min-height: 40px; }
-        .story-content { flex: 1; }
-        .story-title { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--brown); margin-bottom: 6px; }
-        .story-text { font-size: .78rem; color: var(--text-2); line-height: 1.7; }
-
-        /* ── GALLERY ─────────────────────────── */
-        .gallery-section { background: #f0e4ce; padding: 60px 20px; }
-        .gallery-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            margin-top: 28px;
-        }
-        .gallery-item {
-            aspect-ratio: 1;
-            overflow: hidden;
-            border-radius: 4px;
-            background: var(--warm);
-        }
-        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
-        .gallery-item:hover img { transform: scale(1.05); }
-
-        /* ── WISHES ──────────────────────────── */
-        .wish-section { background: var(--cream); padding: 60px 24px; }
-        .wish-form { margin-bottom: 32px; }
-        .wish-input {
-            width: 100%; padding: 12px 16px;
-            background: white; border: 1px solid var(--warm);
-            border-radius: 8px; font-family: inherit; font-size: .84rem;
-            color: var(--text); outline: none; transition: border-color .2s;
-            margin-bottom: 10px;
-        }
-        .wish-input:focus { border-color: var(--gold-l); }
-        .wish-btn {
-            width: 100%; padding: 12px;
-            background: var(--brown); color: var(--cream);
-            border: none; border-radius: 6px; font-family: 'Montserrat', sans-serif;
-            font-size: .78rem; font-weight: 600; letter-spacing: .12em;
-            text-transform: uppercase; cursor: pointer; transition: background .2s;
-        }
-        .wish-btn:hover { background: var(--gold-d); }
-        .wish-cards { display: flex; flex-direction: column; gap: 12px; }
-        .wish-card {
-            background: white; border-radius: 10px; padding: 16px;
-            box-shadow: 0 2px 10px rgba(74,53,32,.08);
-        }
-        .wish-sender { font-size: .78rem; font-weight: 600; color: var(--brown); margin-bottom: 4px; }
-        .wish-msg { font-size: .8rem; color: var(--text-2); line-height: 1.6; font-style: italic; }
-
-        /* ── RSVP ────────────────────────────── */
-        .rsvp-section {
-            background: linear-gradient(to bottom, var(--brown), #1a0f05);
-            padding: 60px 28px;
-            text-align: center;
-        }
-        .rsvp-form { margin-top: 28px; text-align: left; }
-        .rsvp-label { display: block; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-l); margin-bottom: 6px; opacity: .8; }
-        .rsvp-input {
-            width: 100%; padding: 12px 16px; margin-bottom: 14px;
-            background: rgba(255,255,255,.06); border: 1px solid rgba(212,180,131,.2);
-            border-radius: 6px; font-family: inherit; font-size: .84rem; color: var(--cream);
-            outline: none; transition: border-color .2s;
-        }
-        .rsvp-input:focus { border-color: rgba(212,180,131,.5); }
-        .rsvp-radio-group { display: flex; gap: 10px; margin-bottom: 14px; }
-        .rsvp-radio-btn {
-            flex: 1; padding: 10px; border: 1px solid rgba(212,180,131,.2);
-            border-radius: 6px; font-size: .77rem; color: var(--warm); text-align: center;
-            cursor: pointer; transition: all .2s; background: transparent;
-            font-family: inherit;
-        }
-        .rsvp-radio-btn.selected { border-color: var(--gold-l); background: rgba(212,180,131,.15); color: var(--gold-l); }
-        .rsvp-submit {
-            width: 100%; padding: 13px;
-            background: var(--gold-l); color: var(--brown);
-            border: none; border-radius: 6px; font-family: 'Montserrat', sans-serif;
-            font-size: .78rem; font-weight: 700; letter-spacing: .12em;
-            text-transform: uppercase; cursor: pointer; transition: background .2s;
-        }
-        .rsvp-submit:hover { background: var(--gold-d); color: var(--cream); }
-
-        /* ── GIFTS ───────────────────────────── */
-        .gift-section {
-            background: #150f09;
-            padding: 60px 28px;
-            text-align: center;
-        }
-        .gift-card {
-            background: rgba(255,255,255,.04);
-            border: 1px solid rgba(212,180,131,.18);
-            border-radius: 12px;
-            padding: 24px 20px;
-            margin-top: 20px;
-            text-align: center;
-        }
-        .gift-bank {
-            font-family: 'Montserrat', sans-serif;
-            font-weight: 700;
-            font-size: .85rem;
-            color: var(--gold-l);
-            letter-spacing: .08em;
+        .section-label {
+            font-family: var(--font-serif-upright);
+            font-size: 0.82rem;
+            letter-spacing: 0.22em;
             text-transform: uppercase;
+            color: var(--color-gold-dark);
+            margin-bottom: 8px;
         }
-        .gift-number {
-            font-size: 1.15rem;
-            font-family: 'Montserrat', sans-serif;
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: 1.95rem;
+            color: #272421;
+            margin-bottom: 24px;
+            line-height: 1.2;
+        }
+
+        .section-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin: 20px auto 30px;
+            max-width: 220px;
+        }
+        .divider-bar {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+        }
+        .divider-icon {
+            font-size: 0.9rem;
+            color: var(--color-gold);
+        }
+
+        /* ── Hero / Intro Section ────────────────────────────────────────── */
+        .intro-section {
+            padding: 50px 20px 40px;
+            text-align: center;
+            position: relative;
+        }
+        .intro-guest-box {
+            margin-bottom: 24px;
+        }
+        .intro-guest-label {
+            font-family: 'Cambo', serif;
+            font-size: 15px;
+            color: #636345;
+            margin-bottom: 4px;
+        }
+        .intro-guest-name {
+            font-family: 'Cambo', serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #272421;
+        }
+        .intro-couple-names {
+            font-family: 'Hatolie', serif;
+            font-size: 2.8rem;
+            color: #272421;
+            line-height: 1.1;
+            margin-bottom: 6px;
+        }
+        .intro-date-text {
+            font-family: 'Cambo', serif;
+            font-size: 14px;
+            letter-spacing: 0.05em;
+            color: #636345;
+            margin-bottom: 24px;
+        }
+        .intro-frame-wrap {
+            position: relative;
+            max-width: 380px;
+            margin: 0 auto;
+        }
+        .intro-frame-img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .intro-frame-quote {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 78%;
+            font-family: 'Cambo', serif;
+            font-style: italic;
+            font-size: 0.86rem;
+            line-height: 1.6;
+            color: #3b3631;
+            text-align: center;
+        }
+        .intro-frame-source {
+            margin-top: 10px;
+            font-style: normal;
             font-weight: 600;
-            color: var(--cream);
-            margin: 10px 0;
-            letter-spacing: .1em;
+            color: var(--color-gold-dark);
+            font-size: 0.82rem;
         }
-        .gift-holder {
-            font-size: .8rem;
-            color: var(--warm);
-            opacity: .85;
-            margin-bottom: 16px;
+
+        /* ── Couple Section ──────────────────────────────────────────────── */
+        .couple-card {
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            padding: 34px 24px;
+            margin-bottom: 26px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+            position: relative;
         }
-        .gift-copy-btn {
+
+        .couple-frame-wrap {
+            position: relative;
+            width: 190px;
+            height: 230px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .couple-photo {
+            width: 140px;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 60px 60px 10px 10px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+        }
+        .couple-frame-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: url('/templates/sekar-aby/frame-couple.webp') center center / contain no-repeat;
+        }
+
+        .couple-callname {
+            font-family: var(--font-script);
+            font-size: 3.2rem;
+            color: #231f1c;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .couple-fullname {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #2c2724;
+            margin-bottom: 8px;
+        }
+
+        .couple-desc {
+            font-size: 0.82rem;
+            color: var(--color-dark-muted);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .couple-ig {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 8px 18px;
-            background: rgba(212,180,131,.12);
-            border: 1px solid rgba(212,180,131,.3);
+            padding: 6px 16px;
             border-radius: 20px;
-            color: var(--gold-l);
-            font-size: .72rem;
-            font-family: 'Montserrat', sans-serif;
-            cursor: pointer;
-            transition: all .2s;
+            background: rgba(171, 142, 92, 0.12);
+            color: var(--color-gold-dark);
+            font-size: 0.76rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
         }
-        .gift-copy-btn:hover {
-            background: var(--gold-l);
-            color: var(--brown);
+        .couple-ig:hover {
+            background: var(--color-gold);
+            color: #fff;
         }
 
-        /* ── FOOTER ──────────────────────────── */
-        .inv-footer {
-            background: #0d0906;
-            padding: 40px 30px;
+        .couple-ampersand {
+            font-family: var(--font-serif);
+            font-size: 2.8rem;
+            color: var(--color-gold);
+            margin: 10px 0 30px;
+            font-style: italic;
+        }
+
+        /* ── Love Story Timeline ─────────────────────────────────────────── */
+        .timeline-wrap {
+            position: relative;
+            padding: 20px 0;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+        .timeline-wrap::before {
+            content: '';
+            position: absolute;
+            left: 24px;
+            top: 20px;
+            bottom: 20px;
+            width: 2px;
+            background: linear-gradient(180deg, var(--color-gold-light), var(--color-gold), var(--color-gold-light));
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 56px;
+            margin-bottom: 28px;
+            text-align: left;
+        }
+        .timeline-dot {
+            position: absolute;
+            left: 17px;
+            top: 6px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid var(--color-gold);
+            box-shadow: 0 0 0 4px rgba(171, 142, 92, 0.15);
+        }
+        .timeline-year {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--color-gold-dark);
+            margin-bottom: 4px;
+        }
+        .timeline-title {
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            font-weight: 600;
+            color: #272421;
+            margin-bottom: 6px;
+        }
+        .timeline-story {
+            font-size: 0.82rem;
+            color: var(--color-dark-muted);
+            line-height: 1.6;
+        }
+
+        /* ── Countdown & Save The Date ──────────────────────────────────── */
+        .countdown-wrap {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 24px auto 30px;
+            max-width: 360px;
+        }
+        .cd-box {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 14px 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+        .cd-num {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #272421;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+        .cd-lbl {
+            font-size: 0.68rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--color-dark-muted);
+        }
+
+        .cal-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 24px;
+            background: #272421;
+            color: #fff;
+            border-radius: 25px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .cal-btn:hover {
+            background: var(--color-gold-dark);
+        }
+
+        /* ── Event Cards ─────────────────────────────────────────────────── */
+        .event-card {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            padding: 32px 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+            position: relative;
+            overflow: hidden;
+        }
+        .event-icon-badge {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .event-icon-badge img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .event-title {
+            font-family: var(--font-serif);
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #272421;
+            margin-bottom: 8px;
+        }
+        .event-detail-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.88rem;
+            color: var(--color-dark);
+            margin-bottom: 8px;
+        }
+        .event-venue {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--color-gold-dark);
+            margin: 12px 0 4px;
+        }
+        .event-address {
+            font-size: 0.8rem;
+            color: var(--color-dark-muted);
+            max-width: 320px;
+            margin: 0 auto 18px;
+            line-height: 1.5;
+        }
+        .maps-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 22px;
+            border-radius: 25px;
+            background: var(--color-gold);
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            transition: all 0.2s ease;
+        }
+        .maps-btn:hover {
+            background: var(--color-gold-dark);
+        }
+
+        /* ── Gallery Grid ────────────────────────────────────────────────── */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .gallery-item {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 3/4;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+            cursor: pointer;
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+
+        /* ── Wedding Gift ────────────────────────────────────────────────── */
+        .gift-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+        .gift-tab-btn {
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: 1px solid var(--color-border);
+            background: rgba(255,255,255,0.7);
+            color: var(--color-dark-muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .gift-tab-btn.active {
+            background: var(--color-gold);
+            color: #fff;
+            border-color: var(--color-gold);
+        }
+        .gift-card {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            padding: 24px 20px;
+            margin-bottom: 16px;
             text-align: center;
         }
-        .footer-brand { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--gold-l); margin-bottom: 4px; letter-spacing: .1em; }
-        .footer-sub { font-size: .62rem; color: rgba(212,180,131,.4); letter-spacing: .15em; text-transform: uppercase; }
-
-        /* ── MUSIC CONTROL ───────────────────── */
-        .music-fab {
-            position: fixed; bottom: 24px; right: 20px;
-            width: 48px; height: 48px; border-radius: 50%;
-            background: var(--brown); border: 1px solid rgba(212,180,131,.3);
-            display: grid; place-items: center;
-            cursor: pointer; z-index: 500;
-            box-shadow: 0 4px 20px rgba(0,0,0,.3);
-            transition: background .2s;
+        .gift-bank-title {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #272421;
+            margin-bottom: 6px;
         }
-        .music-fab:hover { background: var(--gold-d); }
-        .music-fab svg { width: 18px; height: 18px; fill: var(--gold-l); }
+        .gift-number {
+            font-family: var(--font-serif);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--color-gold-dark);
+            letter-spacing: 0.08em;
+            margin: 8px 0;
+        }
+        .gift-holder {
+            font-size: 0.8rem;
+            color: var(--color-dark-muted);
+            margin-bottom: 14px;
+        }
+        .copy-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 18px;
+            border-radius: 20px;
+            background: rgba(171, 142, 92, 0.12);
+            border: 1px solid rgba(171, 142, 92, 0.35);
+            color: var(--color-gold-dark);
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .copy-btn:hover {
+            background: var(--color-gold);
+            color: #fff;
+        }
 
-        /* ── ANIMATIONS ──────────────────────── */
-        .fade-up { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
-        .fade-up.visible { opacity: 1; transform: translateY(0); }
+        /* ── RSVP & Wishes ───────────────────────────────────────────────── */
+        .rsvp-form-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--color-border);
+            border-radius: 18px;
+            padding: 28px 22px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #272421;
+            margin-bottom: 6px;
+        }
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(171, 142, 92, 0.35);
+            background: #fff;
+            font-family: inherit;
+            font-size: 0.84rem;
+            color: #272421;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus, .form-textarea:focus {
+            border-color: var(--color-gold);
+        }
+        .form-submit-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 25px;
+            background: var(--color-gold);
+            color: #fff;
+            border: none;
+            font-family: var(--font-sans);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .form-submit-btn:hover {
+            background: var(--color-gold-dark);
+        }
+
+        .wishes-list {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .wish-item {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: left;
+        }
+        .wish-sender {
+            font-family: var(--font-serif);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--color-gold-dark);
+            margin-bottom: 4px;
+        }
+        .wish-msg {
+            font-size: 0.82rem;
+            color: #383430;
+            line-height: 1.5;
+        }
+
+        /* ── E-Ticket / QR Code ─────────────────────────────────────────── */
+        .ticket-card {
+            background: #fff;
+            border: 1px solid var(--color-border);
+            border-radius: 18px;
+            padding: 28px 20px;
+            max-width: 340px;
+            margin: 0 auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            position: relative;
+        }
+        .ticket-qr {
+            width: 160px;
+            height: 160px;
+            margin: 16px auto;
+            padding: 10px;
+            background: #fdfcf9;
+            border: 1px solid rgba(171, 142, 92, 0.25);
+            border-radius: 12px;
+        }
+        .ticket-qr img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* ── Footer ──────────────────────────────────────────────────────── */
+        .sekar-footer {
+            background: #1c1917;
+            color: #d6d3d1;
+            padding: 50px 24px;
+            text-align: center;
+        }
+        .footer-title {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            color: var(--color-gold-light);
+            margin-bottom: 6px;
+        }
+        .footer-music-credit {
+            font-size: 0.72rem;
+            color: #a8a29e;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .footer-brand {
+            font-size: 0.68rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+        }
+
+        /* ── Floating Music Widget ───────────────────────────────────────── */
+        .music-widget {
+            position: fixed;
+            bottom: 24px;
+            right: 20px;
+            z-index: 90;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: #272421;
+            border: 2px solid var(--color-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-gold-light);
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+        @media (min-width: 992px) {
+            .music-widget {
+                right: calc((100vw - 500px) / 2 + 20px);
+            }
+        }
+        .music-widget.playing svg {
+            animation: spinSlow 4s linear infinite;
+        }
     </style>
 </head>
 <body>
 
-{{-- ── OPENING GATE ─────────────────────────────────────────────────── --}}
-<div id="opening-gate">
-    <div class="gate-ornament">
-        <svg viewBox="0 0 24 24"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg>
+@php
+    $groom = $couple->where('gender', 'male')->first();
+    $bride = $couple->where('gender', 'female')->first();
+    $firstEvent = $events->first();
+    $secondEvent = $events->count() > 1 ? $events->skip(1)->first() : null;
+@endphp
+
+<div class="sekar-layout">
+
+    {{-- ── DESKTOP LEFT SIDE HERO ─────────────────────────────────────── --}}
+    <div class="sekar-desktop-left">
+        <div class="sekar-desktop-overlay"></div>
+        <div class="sekar-desktop-content">
+            <div class="sekar-desktop-label">THE WEDDING OF</div>
+            <h1 class="sekar-desktop-title">
+                {{ $bride?->call_name ?? 'Sekar' }} &amp; {{ $groom?->call_name ?? 'Aby' }}
+            </h1>
+            <div class="sekar-desktop-quote">
+                "{{ $invitation->quote_content ?? 'Di antara tanda-tanda (kebesaran)-Nya ialah bahwa Dia menciptakan pasangan-pasangan untukmu dari (jenis) dirimu sendiri agar kamu merasa tenteram kepadanya. Dia menjadikan di antaramu rasa cinta dan kasih sayang. Sesungguhnya pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir.' }}"
+            </div>
+            <div class="sekar-desktop-source">
+                {{ $invitation->quote_title ?? '(Q.S. Ar-Rum: 21)' }}
+            </div>
+        </div>
+        <div class="sekar-desktop-controls">
+            <div class="sekar-ctrl-btn" onclick="toggleAudio()" title="Musik">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+            </div>
+        </div>
     </div>
-    <div class="gate-to">Kepada Yth.</div>
-    @if($guest)
-    <div class="gate-guest">{{ $guest->name }}</div>
-    @else
-    <div class="gate-guest">Tamu Undangan</div>
-    @endif
-    <div class="gate-subtitle">Kami mengundang kehadiran Anda</div>
-    <div class="gate-line"></div>
-    <div class="gate-from">Dari</div>
-    <div class="gate-names">
-        @foreach($couple as $person)
-            {{ $person->call_name }}@if(!$loop->last) <span style="color:var(--gold-l);margin:0 6px;">&</span>@endif
-        @endforeach
-    </div>
-    <button class="open-btn" onclick="openInvitation()">
-        ♡ &nbsp; Buka Undangan &nbsp; ♡
-    </button>
-</div>
 
-{{-- ── PHONE FRAME ──────────────────────────────────────────────────── --}}
-<div class="page-shell">
-<div class="phone-frame" id="main-content" style="opacity:0;transition:opacity .8s ease;">
+    {{-- ── RIGHT SIDE INVITATION CONTAINER ────────────────────────────── --}}
+    <div class="sekar-main-container" id="mainContainer">
 
-    {{-- ── HERO ──────────────────────────────────────────────────────── --}}
-    <section class="hero">
-        <div class="hero-deco-top"></div>
-        <div class="hero-label">The Wedding of</div>
-        <div class="hero-names">
-            @php $groom = $couple->where('gender','male')->first(); $bride = $couple->where('gender','female')->first(); @endphp
-            <em>{{ $groom?->call_name ?? 'Pengantin Pria' }}</em>
-            <span class="hero-amp">&</span>
-            <em>{{ $bride?->call_name ?? 'Pengantin Wanita' }}</em>
-        </div>
-        @php $firstEvent = $events->first(); @endphp
-        @if($firstEvent)
-        <div class="hero-date">
-            {{ \Carbon\Carbon::parse($firstEvent->event_date)->translatedFormat('l, d F Y') }}
-        </div>
-        @endif
-        <div class="hero-scroll-hint">
-            <div class="scroll-arrow"></div>
-            <span>Scroll</span>
-        </div>
-    </section>
+        {{-- ── SECTION 1: HEADER & QUOTE ───────────────────────────────── --}}
+        <section class="intro-section reveal">
+            <div class="intro-guest-box">
+                <p class="intro-guest-label">Kepada Bapak/Ibu/Saudara/i,</p>
+                <p class="intro-guest-name">{{ $guest?->name ?? 'Tamu Undangan' }}</p>
+            </div>
 
-    {{-- ── QUOTE ─────────────────────────────────────────────────────── --}}
-    @if($invitation->quote_content)
-    <section class="quote-section fade-up">
-        <div class="divider"><div class="divider-line"></div><span>✦</span><div class="divider-line"></div></div>
-        <div class="quote-text" style="margin-top:20px;">"{{ $invitation->quote_content }}"</div>
-        @if($invitation->quote_title || $invitation->quote_source)
-        <div class="quote-source">{{ $invitation->quote_title }} {{ $invitation->quote_source ? '— ' . $invitation->quote_source : '' }}</div>
-        @endif
-    </section>
-    @endif
+            <div class="intro-couple-names">
+                {{ $bride?->call_name ?? 'Sekar' }} &amp; {{ $groom?->call_name ?? 'Aby' }}
+            </div>
+            <div class="intro-date-text">
+                {{ \Carbon\Carbon::parse($firstEvent?->event_date ?? '2026-12-20')->translatedFormat('l, d F Y') }}
+            </div>
 
-    {{-- ── COUPLE ────────────────────────────────────────────────────── --}}
-    <section class="couple-section fade-up">
-        <div class="section-label">Mempelai</div>
-        <div class="section-title">Kedua Pengantin</div>
+            <div class="intro-frame-wrap">
+                <img src="/templates/sekar-aby/frame-welcome.webp" class="intro-frame-img" alt="Frame Welcome">
+                <div class="intro-frame-quote">
+                    <p>"{{ $invitation->quote_content ?? 'Di antara tanda-tanda (kebesaran)-Nya ialah bahwa Dia menciptakan pasangan-pasangan untukmu dari (jenis) dirimu sendiri agar kamu merasa tenteram kepadanya. Dia menjadikan di antaramu rasa cinta dan kasih sayang. Sesungguhnya pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir.' }}"</p>
+                    <p class="intro-frame-source">{{ $invitation->quote_title ?? '(Q.S. Ar-Rum: 21)' }}</p>
+                </div>
+            </div>
+        </section>
 
-        @foreach($couple->sortBy('order_index') as $person)
-        <div class="person-card">
-            <div class="person-photo">
-                @if($person->photo_url)
-                <img src="{{ Storage::url($person->photo_url) }}" alt="{{ $person->call_name }}">
-                @else
-                <div class="person-photo-placeholder">♡</div>
+        {{-- ── SECTION 2: THE COUPLE ────────────────────────────────────── --}}
+        <section class="content-section">
+            <div class="section-label">Mempelai</div>
+            <h2 class="section-title">Kedua Pengantin</h2>
+            <div class="section-divider">
+                <div class="divider-bar"></div>
+                <div class="divider-icon">✦</div>
+                <div class="divider-bar"></div>
+            </div>
+
+            {{-- Bride --}}
+            <div class="couple-card">
+                <div class="couple-frame-wrap">
+                    <img src="{{ $bride && $bride->photo_url ? Storage::url($bride->photo_url) : '/templates/sekar-aby/bride.jpg' }}"
+                         class="couple-photo" alt="{{ $bride?->call_name ?? 'Sekar' }}">
+                    <div class="couple-frame-svg"></div>
+                </div>
+                <div class="couple-callname">{{ $bride?->call_name ?? 'Sekar' }}</div>
+                <div class="couple-fullname">{{ $bride?->full_name ?? 'Sekar Ayu Ningrum, S.Ds.' }}</div>
+                <div class="couple-desc">
+                    {{ $bride?->order_text ?? 'Putri Kedua dari' }}<br>
+                    <strong>Bapak {{ $bride?->father_name ?? 'Hartono Kusuma' }}</strong> &<br>
+                    <strong>Ibu {{ $bride?->mother_name ?? 'Endang Lestari' }}</strong>
+                </div>
+                @if($bride?->instagram)
+                <a href="https://instagram.com/{{ $bride->instagram }}" target="_blank" class="couple-ig">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    {{ '@' . $bride->instagram }}
+                </a>
                 @endif
             </div>
-            <div class="person-role">{{ $person->gender === 'male' ? 'Pengantin Pria' : 'Pengantin Wanita' }}</div>
-            <div class="person-name">{{ $person->call_name }}</div>
-            <div class="person-full">{{ $person->full_name }}</div>
-            @if($person->father_name || $person->mother_name)
-            <div class="person-parents">
-                Putra/Putri dari Bapak {{ $person->father_name }}<br>& Ibu {{ $person->mother_name }}
-            </div>
-            @endif
-            @if($person->order_text)
-            <div style="font-size:.7rem;color:var(--gold-d);margin-top:4px;">{{ $person->order_text }}</div>
-            @endif
-        </div>
-        @if(!$loop->last)<div class="ampersand-big">&</div>@endif
-        @endforeach
-    </section>
 
-    {{-- ── EVENTS ────────────────────────────────────────────────────── --}}
-    @if($events->isNotEmpty())
-    <section class="event-section fade-up">
-        <div class="section-label" style="color:var(--gold-l);">Acara</div>
-        <div class="section-title" style="color:var(--cream);">Waktu & Tempat</div>
-        @foreach($events as $event)
-        <div class="event-card">
-            <div class="event-name">{{ $event->title }}</div>
-            <div class="event-row">
-                <span class="event-icon">🗓</span>
-                <span>{{ \Carbon\Carbon::parse($event->event_date)->translatedFormat('l, d F Y') }}</span>
-            </div>
-            <div class="event-row">
-                <span class="event-icon">🕐</span>
-                <span>{{ \Carbon\Carbon::parse($event->start_time)->format('H:i') }}
-                    @if($event->end_time) – {{ \Carbon\Carbon::parse($event->end_time)->format('H:i') }} {{ $event->timezone ?? 'WIB' }} @endif
-                </span>
-            </div>
-            <div class="event-row">
-                <span class="event-icon">📍</span>
-                <span>{{ $event->location_name }}</span>
-            </div>
-            @if($event->location_address)
-            <div class="event-row" style="font-size:.72rem;opacity:.7;">
-                <span class="event-icon"></span>
-                <span>{{ $event->location_address }}</span>
-            </div>
-            @endif
-            @if($event->google_maps_url)
-            <a href="{{ $event->google_maps_url }}" target="_blank" class="map-btn">
-                🗺 Buka Maps
-            </a>
-            @endif
-        </div>
-        @endforeach
-    </section>
-    @endif
+            <div class="couple-ampersand">&</div>
 
-    {{-- ── COUNTDOWN ─────────────────────────────────────────────────── --}}
-    @if($firstEvent)
-    <section class="countdown-section fade-up" id="countdown-section">
-        <div class="section-label" style="color:var(--gold-l);">Menghitung hari</div>
-        <div class="section-title" style="color:var(--cream);font-size:1.5rem;">Hari Bahagia</div>
-        <div class="countdown-grid">
-            <div class="countdown-item"><div class="countdown-num" id="cd-days">—</div><div class="countdown-lbl">Hari</div></div>
-            <div class="countdown-sep">:</div>
-            <div class="countdown-item"><div class="countdown-num" id="cd-hours">—</div><div class="countdown-lbl">Jam</div></div>
-            <div class="countdown-sep">:</div>
-            <div class="countdown-item"><div class="countdown-num" id="cd-mins">—</div><div class="countdown-lbl">Menit</div></div>
-            <div class="countdown-sep">:</div>
-            <div class="countdown-item"><div class="countdown-num" id="cd-secs">—</div><div class="countdown-lbl">Detik</div></div>
-        </div>
-    </section>
-    @endif
+            {{-- Groom --}}
+            <div class="couple-card">
+                <div class="couple-frame-wrap">
+                    <img src="{{ $groom && $groom->photo_url ? Storage::url($groom->photo_url) : '/templates/sekar-aby/groom.jpg' }}"
+                         class="couple-photo" alt="{{ $groom?->call_name ?? 'Aby' }}">
+                    <div class="couple-frame-svg"></div>
+                </div>
+                <div class="couple-callname">{{ $groom?->call_name ?? 'Aby' }}</div>
+                <div class="couple-fullname">{{ $groom?->full_name ?? 'Abyan Pradipta, S.Kom.' }}</div>
+                <div class="couple-desc">
+                    {{ $groom?->order_text ?? 'Putra Pertama dari' }}<br>
+                    <strong>Bapak {{ $groom?->father_name ?? 'Bambang Sudarmono' }}</strong> &<br>
+                    <strong>Ibu {{ $groom?->mother_name ?? 'Sri Wahyuni' }}</strong>
+                </div>
+                @if($groom?->instagram)
+                <a href="https://instagram.com/{{ $groom->instagram }}" target="_blank" class="couple-ig">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    {{ '@' . $groom->instagram }}
+                </a>
+                @endif
+            </div>
+        </section>
 
-    {{-- ── LOVE STORY ────────────────────────────────────────────────── --}}
-    @if($stories->isNotEmpty())
-    <section class="story-section fade-up">
-        <div style="text-align:center;margin-bottom:36px;">
+        {{-- ── SECTION 3: LOVE STORY ────────────────────────────────────── --}}
+        <section class="content-section" style="background:rgba(255,255,255,0.4);">
             <div class="section-label">Perjalanan Cinta</div>
-            <div class="section-title">Our Story</div>
-        </div>
-        @foreach($stories as $story)
-        <div class="story-item">
-            <div class="story-year">{{ $story->year_date }}</div>
-            <div class="story-line">
-                <div class="story-dot"></div>
-                @if(!$loop->last)<div class="story-track"></div>@endif
-            </div>
-            <div class="story-content">
-                <div class="story-title">{{ $story->title }}</div>
-                <div class="story-text">{{ $story->story }}</div>
-            </div>
-        </div>
-        @endforeach
-    </section>
-    @endif
-
-    {{-- ── GALLERY ───────────────────────────────────────────────────── --}}
-    @if($galleries->where('media_type','image')->isNotEmpty())
-    <section class="gallery-section fade-up">
-        <div style="text-align:center;margin-bottom:4px;">
-            <div class="section-label">Galeri</div>
-            <div class="section-title">Momen Berharga</div>
-        </div>
-        <div class="gallery-grid">
-            @foreach($galleries->where('media_type','image') as $photo)
-            <div class="gallery-item">
-                <img src="{{ Storage::url($photo->media_url) }}" alt="{{ $photo->caption ?? 'Foto' }}" loading="lazy">
-            </div>
-            @endforeach
-        </div>
-    </section>
-    @endif
-
-    {{-- ── WISHES ────────────────────────────────────────────────────── --}}
-    <section class="wish-section fade-up">
-        <div style="text-align:center;margin-bottom:28px;">
-            <div class="section-label">Ucapan & Doa</div>
-            <div class="section-title">Kirim Ucapan</div>
-        </div>
-        <div class="wish-form">
-            <input type="text" class="wish-input" id="wish-name" placeholder="Nama Anda"
-                   value="{{ $guest?->name ?? '' }}">
-            <textarea class="wish-input" id="wish-msg" rows="3" placeholder="Tuliskan ucapan & doa untuk kedua mempelai..."></textarea>
-            <button class="wish-btn" onclick="submitWish()">♡ &nbsp; Kirim Ucapan</button>
-            <div id="wish-feedback" style="margin-top:10px;font-size:.78rem;text-align:center;color:var(--gold-d);display:none;"></div>
-        </div>
-
-        @if($wishes->isNotEmpty())
-        <div class="wish-cards">
-            @foreach($wishes as $wish)
-            <div class="wish-card">
-                <div class="wish-sender">{{ $wish->sender_name }}</div>
-                <div class="wish-msg">{{ $wish->message }}</div>
-            </div>
-            @endforeach
-        </div>
-        @endif
-    </section>
-
-    {{-- ── RSVP ──────────────────────────────────────────────────────── --}}
-    <section class="rsvp-section fade-up">
-        <div class="section-label" style="color:var(--gold-l);">Konfirmasi Kehadiran</div>
-        <div class="section-title" style="color:var(--cream);">RSVP</div>
-        <p style="font-size:.78rem;color:var(--warm);opacity:.8;">Mohon konfirmasikan kehadiran Anda agar kami dapat mempersiapkan yang terbaik.</p>
-
-        <div class="rsvp-form">
-            <label class="rsvp-label">Nama</label>
-            <input type="text" class="rsvp-input" id="rsvp-name" placeholder="Nama lengkap Anda"
-                   value="{{ $guest?->name ?? '' }}">
-
-            <label class="rsvp-label">Kehadiran</label>
-            <div class="rsvp-radio-group">
-                <button class="rsvp-radio-btn" id="btn-attend" onclick="selectAttend('attending')">✓ Hadir</button>
-                <button class="rsvp-radio-btn" id="btn-decline" onclick="selectAttend('not_attending')">✗ Tidak Hadir</button>
+            <h2 class="section-title">Our Love Story</h2>
+            <div class="section-divider">
+                <div class="divider-bar"></div>
+                <div class="divider-icon">♡</div>
+                <div class="divider-bar"></div>
             </div>
 
-            <label class="rsvp-label">Jumlah Tamu</label>
-            <input type="number" class="rsvp-input" id="rsvp-guests" min="1" max="{{ $guest?->max_seats ?? 10 }}" value="1">
-
-            <label class="rsvp-label">Catatan (Opsional)</label>
-            <input type="text" class="rsvp-input" id="rsvp-notes" placeholder="Alergi makanan, dll.">
-
-            <button class="rsvp-submit" onclick="submitRsvp()">Konfirmasi Kehadiran</button>
-            <div id="rsvp-feedback" style="margin-top:12px;font-size:.78rem;text-align:center;color:var(--gold-l);display:none;"></div>
-        </div>
-    </section>
-
-    {{-- ── WEDDING GIFT ──────────────────────────────────────────────── --}}
-    @if($gifts->isNotEmpty())
-    <section class="gift-section fade-up">
-        <div class="section-label" style="color:var(--gold-l);">Tanda Kasih</div>
-        <div class="section-title" style="color:var(--cream);">Wedding Gift</div>
-        <p style="font-size:.78rem;color:var(--warm);opacity:.8;margin-bottom:10px;">Doa restu Anda adalah karunia terindah bagi kami. Bagi Anda yang ingin memberikan tanda kasih, dapat melalui rekening berikut:</p>
-
-        @foreach($gifts as $gift)
-        <div class="gift-card">
-            <div class="gift-bank">{{ $gift->provider_name }}</div>
-            @if($gift->account_number)
-            <div class="gift-number">{{ $gift->account_number }}</div>
-            <div class="gift-holder">a.n. {{ $gift->account_holder }}</div>
-            <button class="gift-copy-btn" onclick="copyToClipboard('{{ $gift->account_number }}', this)">
-                📋 Salin Nomor Rekening
-            </button>
-            @elseif($gift->physical_address)
-            <div class="gift-holder" style="margin-top:10px;text-align:left;font-size:.8rem;">
-                <strong>Penerima:</strong> {{ $gift->receiver_name }}<br>
-                <strong>Alamat:</strong> {{ $gift->physical_address }}
+            <div class="timeline-wrap">
+                @if($stories->isNotEmpty())
+                    @foreach($stories as $story)
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-year">{{ $story->year_date }}</div>
+                        <div class="timeline-title">{{ $story->title }}</div>
+                        <div class="timeline-story">{{ $story->story }}</div>
+                    </div>
+                    @endforeach
+                @else
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-year">2019</div>
+                        <div class="timeline-title">Awal Bertemu</div>
+                        <div class="timeline-story">Pertama kali bertegur sapa di sebuah lokakarya desain di Semarang. Percakapan santai yang menjadi awal cerita indah ini.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-year">2022</div>
+                        <div class="timeline-title">Menjalin Komitmen</div>
+                        <div class="timeline-story">Setelah melewati suka duka masa studi dan merintis karir, kami berdua memutuskan melangkah bersama lebih serius.</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-year">2025</div>
+                        <div class="timeline-title">Hari Pertunangan</div>
+                        <div class="timeline-story">Di hadapan kedua keluarga besar, sebuah cincin tersemat sebagai tanda kesiapan kami membina mahligai rumah tangga.</div>
+                    </div>
+                @endif
             </div>
-            <button class="gift-copy-btn" onclick="copyToClipboard('{{ addslashes($gift->physical_address) }}', this)">
-                📋 Salin Alamat
-            </button>
+        </section>
+
+        {{-- ── SECTION 4: SAVE THE DATE & COUNTDOWN ─────────────────────── --}}
+        <section class="content-section">
+            <div style="width:80px;height:80px;margin:0 auto 12px;">
+                <img src="/templates/sekar-aby/chandelier.webp" alt="Chandelier" style="width:100%;height:100%;object-fit:contain;">
+            </div>
+            <div class="section-label">Menghitung Hari</div>
+            <h2 class="section-title">Save The Date</h2>
+
+            <div class="countdown-wrap" id="countdown">
+                <div class="cd-box"><div class="cd-num" id="cdDays">00</div><div class="cd-lbl">Hari</div></div>
+                <div class="cd-box"><div class="cd-num" id="cdHours">00</div><div class="cd-lbl">Jam</div></div>
+                <div class="cd-box"><div class="cd-num" id="cdMins">00</div><div class="cd-lbl">Menit</div></div>
+                <div class="cd-box"><div class="cd-num" id="cdSecs">00</div><div class="cd-lbl">Detik</div></div>
+            </div>
+
+            <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text={{ urlencode($invitation->title ?? 'The Wedding of Sekar & Aby') }}"
+               target="_blank" class="cal-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                Ingatkan Acara
+            </a>
+        </section>
+
+        {{-- ── SECTION 5: WAKTU & TEMPAT ACARA ───────────────────────────── --}}
+        <section class="content-section" style="background:rgba(255,255,255,0.45);">
+            <div class="section-label">Waktu & Tempat</div>
+            <h2 class="section-title">Rangkaian Acara</h2>
+            <div class="section-divider">
+                <div class="divider-bar"></div>
+                <div class="divider-icon">✦</div>
+                <div class="divider-bar"></div>
+            </div>
+
+            @if($events->isNotEmpty())
+                @foreach($events as $event)
+                <div class="event-card">
+                    <div class="event-icon-badge">
+                        <img src="{{ $loop->first ? '/templates/sekar-aby/icon-akad.webp' : '/templates/sekar-aby/icon-panggih.webp' }}" alt="Icon">
+                    </div>
+                    <div class="event-title">{{ $event->title }}</div>
+                    <div class="event-detail-row">
+                        <span>🗓</span>
+                        <span>{{ \Carbon\Carbon::parse($event->event_date)->translatedFormat('l, d F Y') }}</span>
+                    </div>
+                    <div class="event-detail-row">
+                        <span>🕐</span>
+                        <span>{{ \Carbon\Carbon::parse($event->start_time)->format('H:i') }} - {{ $event->end_time ? \Carbon\Carbon::parse($event->end_time)->format('H:i') : 'Selesai' }} {{ $event->timezone ?? 'WIB' }}</span>
+                    </div>
+                    <div class="event-venue">{{ $event->location_name }}</div>
+                    <div class="event-address">{{ $event->location_address }}</div>
+                    @if($event->google_maps_url)
+                    <a href="{{ $event->google_maps_url }}" target="_blank" class="maps-btn">
+                        🗺 Buka Google Maps
+                    </a>
+                    @endif
+                </div>
+                @endforeach
+            @else
+                <div class="event-card">
+                    <div class="event-icon-badge"><img src="/templates/sekar-aby/icon-akad.webp" alt="Akad"></div>
+                    <div class="event-title">Akad Nikah</div>
+                    <div class="event-detail-row"><span>🗓</span><span>Minggu, 20 Desember 2026</span></div>
+                    <div class="event-detail-row"><span>🕐</span><span>08.00 - 10.00 WIB</span></div>
+                    <div class="event-venue">Masjid Agung Jawa Tengah</div>
+                    <div class="event-address">Jl. Gajah Raya, Sambirejo, Kec. Gayamsari, Kota Semarang</div>
+                    <a href="https://maps.google.com" target="_blank" class="maps-btn">🗺 Buka Google Maps</a>
+                </div>
+                <div class="event-card">
+                    <div class="event-icon-badge"><img src="/templates/sekar-aby/icon-panggih.webp" alt="Resepsi"></div>
+                    <div class="event-title">Resepsi Pernikahan</div>
+                    <div class="event-detail-row"><span>🗓</span><span>Minggu, 20 Desember 2026</span></div>
+                    <div class="event-detail-row"><span>🕐</span><span>11.00 - 14.00 WIB</span></div>
+                    <div class="event-venue">Grand Ballroom Hotel Ciputra Semarang</div>
+                    <div class="event-address">Simpang Lima, Jl. KH Ahmad Dahlan No.2, Semarang</div>
+                    <a href="https://maps.google.com" target="_blank" class="maps-btn">🗺 Buka Google Maps</a>
+                </div>
             @endif
+        </section>
+
+        {{-- ── SECTION 6: GALERI FOTO ───────────────────────────────────── --}}
+        <section class="content-section">
+            <div class="section-label">Dokumentasi</div>
+            <h2 class="section-title">Galeri Momen</h2>
+            <div class="section-divider">
+                <div class="divider-bar"></div>
+                <div class="divider-icon">♡</div>
+                <div class="divider-bar"></div>
+            </div>
+
+            <div class="gallery-grid">
+                @if($galleries->where('media_type', 'image')->isNotEmpty())
+                    @foreach($galleries->where('media_type', 'image') as $img)
+                    <div class="gallery-item" onclick="openPhotoModal('{{ Storage::url($img->media_url) }}')">
+                        <img src="{{ Storage::url($img->media_url) }}" alt="Galeri">
+                    </div>
+                    @endforeach
+                @else
+                    <div class="gallery-item" onclick="openPhotoModal('/templates/sekar-aby/gallery-2.jpg')">
+                        <img src="/templates/sekar-aby/gallery-2.jpg" alt="Gallery 1">
+                    </div>
+                    <div class="gallery-item" onclick="openPhotoModal('/templates/sekar-aby/gallery-3.jpg')">
+                        <img src="/templates/sekar-aby/gallery-3.jpg" alt="Gallery 2">
+                    </div>
+                    <div class="gallery-item" onclick="openPhotoModal('/templates/sekar-aby/gallery-4.jpg')">
+                        <img src="/templates/sekar-aby/gallery-4.jpg" alt="Gallery 3">
+                    </div>
+                    <div class="gallery-item" onclick="openPhotoModal('/templates/sekar-aby/gallery-5.jpg')">
+                        <img src="/templates/sekar-aby/gallery-5.jpg" alt="Gallery 4">
+                    </div>
+                @endif
+            </div>
+        </section>
+
+        {{-- ── SECTION 7: WEDDING GIFT ──────────────────────────────────── --}}
+        <section class="content-section" style="background:rgba(255,255,255,0.4);">
+            <div class="section-label">Tanda Kasih</div>
+            <h2 class="section-title">Wedding Gift</h2>
+            <p style="font-size:0.82rem;color:var(--color-dark-muted);max-width:360px;margin:0 auto 20px;">
+                Doa restu Anda merupakan karunia terindah bagi kami. Bagi keluarga & sahabat yang ingin memberikan tanda kasih, dapat mengirimkan melalui:
+            </p>
+
+            <div class="gift-tabs">
+                <button type="button" class="gift-tab-btn active" id="tabBankBtn" onclick="switchGiftTab('bank')">Bank Transfer</button>
+                <button type="button" class="gift-tab-btn" id="tabPhysicalBtn" onclick="switchGiftTab('physical')">Kirim Kado Fisik</button>
+            </div>
+
+            {{-- Bank Transfer Content --}}
+            <div id="giftBankContent">
+                @if($gifts->where('gift_type', 'bank')->isNotEmpty())
+                    @foreach($gifts->where('gift_type', 'bank') as $g)
+                    <div class="gift-card">
+                        <div class="gift-bank-title">{{ $g->provider_name }}</div>
+                        <div class="gift-number">{{ $g->account_number }}</div>
+                        <div class="gift-holder">a.n. {{ $g->account_holder }}</div>
+                        <button type="button" class="copy-btn" onclick="copyText('{{ $g->account_number }}', this)">
+                            📋 Salin Nomor Rekening
+                        </button>
+                    </div>
+                    @endforeach
+                @else
+                    <div class="gift-card">
+                        <div class="gift-bank-title">Bank BCA</div>
+                        <div class="gift-number">1234567890</div>
+                        <div class="gift-holder">a.n. Abyan Pradipta</div>
+                        <button type="button" class="copy-btn" onclick="copyText('1234567890', this)">📋 Salin Nomor Rekening</button>
+                    </div>
+                    <div class="gift-card">
+                        <div class="gift-bank-title">Bank Mandiri</div>
+                        <div class="gift-number">9876543210123</div>
+                        <div class="gift-holder">a.n. Sekar Ayu Ningrum</div>
+                        <button type="button" class="copy-btn" onclick="copyText('9876543210123', this)">📋 Salin Nomor Rekening</button>
+                    </div>
+                @endif
+            </div>
+
+            {{-- Physical Gift Content --}}
+            <div id="giftPhysicalContent" style="display:none;">
+                <div class="gift-card">
+                    <div class="gift-bank-title">Alamat Pengiriman Kado</div>
+                    <p style="font-size:0.84rem;color:#333;margin:10px 0;line-height:1.6;">
+                        <strong>Penerima:</strong> Sekar & Aby<br>
+                        <strong>Alamat:</strong> Jl. Gajah Raya No. 18, Gayamsari, Semarang, Jawa Tengah 50161
+                    </p>
+                    <button type="button" class="copy-btn" onclick="copyText('Jl. Gajah Raya No. 18, Gayamsari, Semarang, Jawa Tengah 50161', this)">
+                        📋 Salin Alamat Pengiriman
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        {{-- ── SECTION 8: RSVP & WISHES ─────────────────────────────────── --}}
+        <section class="content-section">
+            <div class="section-label">Konfirmasi Kehadiran</div>
+            <h2 class="section-title">RSVP & Ucapan Doa</h2>
+            <div class="section-divider">
+                <div class="divider-bar"></div>
+                <div class="divider-icon">✦</div>
+                <div class="divider-bar"></div>
+            </div>
+
+            {{-- RSVP Form --}}
+            <div class="rsvp-form-card">
+                <div class="form-group">
+                    <label class="form-label">Nama Anda</label>
+                    <input type="text" class="form-input" id="rsvpName" value="{{ $guest?->name ?? '' }}" placeholder="Nama Lengkap">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Konfirmasi Kehadiran</label>
+                    <select class="form-select" id="rsvpAttendance">
+                        <option value="attending">✓ Saya Akan Hadir</option>
+                        <option value="not_attending">✗ Mohon Maaf, Tidak Bisa Hadir</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Jumlah Tamu</label>
+                    <input type="number" class="form-input" id="rsvpGuests" min="1" max="{{ $guest?->max_seats ?? 5 }}" value="1">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ucapan & Doa Restu</label>
+                    <textarea class="form-textarea" id="wishMsg" rows="3" placeholder="Tuliskan doa restu untuk kedua mempelai..."></textarea>
+                </div>
+                <button type="button" class="form-submit-btn" onclick="sendRsvpAndWish()">
+                    Kirim Konfirmasi & Ucapan
+                </button>
+                <div id="rsvpFeedback" style="display:none;margin-top:14px;font-size:0.8rem;text-align:center;color:var(--color-gold-dark);"></div>
+            </div>
+
+            {{-- Wishes Wall --}}
+            <div class="wishes-list" id="wishesList">
+                @if($wishes->isNotEmpty())
+                    @foreach($wishes as $w)
+                    <div class="wish-item">
+                        <div class="wish-sender">{{ $w->sender_name }}</div>
+                        <div class="wish-msg">{{ $w->message }}</div>
+                    </div>
+                    @endforeach
+                @else
+                    <div class="wish-item">
+                        <div class="wish-sender">Dimas & Keluarga</div>
+                        <div class="wish-msg">Barakallahu lakuma wa baraka alaikuma wa jama'a bainakuma fii khoir. Selamat berbahagia Sekar & Aby!</div>
+                    </div>
+                    <div class="wish-item">
+                        <div class="wish-sender">Sarah Amalia</div>
+                        <div class="wish-msg">MasyaAllah, lancar sampai hari H ya Sekar & Mas Aby! Semoga menjadi keluarga yang sakinah mawaddah warahmah. 🤍</div>
+                    </div>
+                @endif
+            </div>
+        </section>
+
+        {{-- ── SECTION 9: ACCESS CARD / E-TICKET ─────────────────────────── --}}
+        <section class="content-section" style="background:rgba(255,255,255,0.45);">
+            <div class="section-label">Kartu Undangan</div>
+            <h2 class="section-title">Kartu Akses Masuk</h2>
+
+            <div class="ticket-card">
+                <div style="font-family:var(--font-serif);font-size:1.15rem;font-weight:700;color:#272421;">
+                    {{ $groom?->call_name ?? 'Sekar' }} & {{ $bride?->call_name ?? 'Aby' }}
+                </div>
+                <div style="font-size:0.75rem;color:var(--color-dark-muted);margin:4px 0 14px;">
+                    {{ $firstEvent?->location_name ?? 'Grand Ballroom Hotel Ciputra' }}
+                </div>
+
+                <div class="ticket-qr">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data={{ urlencode($guest?->code ?? 'DUMMY-P0001') }}"
+                         alt="QR Code Tamu">
+                </div>
+
+                <div style="font-size:0.76rem;color:var(--color-dark-muted);">Tamu Terhormat:</div>
+                <div style="font-family:var(--font-serif);font-size:1.1rem;font-weight:700;color:var(--color-gold-dark);margin-bottom:6px;">
+                    {{ $guest?->name ?? 'Bpk. Budi Santoso & Rekan' }}
+                </div>
+                <div style="font-size:0.72rem;color:#78716c;letter-spacing:0.1em;">
+                    KODE: {{ $guest?->code ?? 'DUMMY-P0001' }}
+                </div>
+            </div>
+        </section>
+
+        {{-- ── FOOTER ──────────────────────────────────────────────────── --}}
+        <footer class="sekar-footer">
+            <div class="footer-title">Terima Kasih</div>
+            <p style="font-size:0.85rem;color:#a8a29e;margin-bottom:12px;">
+                Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.
+            </p>
+            <div class="footer-music-credit">
+                Song by: Lelo Ledung — KHP Kridhamardawa Karaton Ngayogyakarta Hadiningrat
+            </div>
+            <div class="footer-brand">
+                © {{ date('Y') }} Berkah Bahagia. All Rights Reserved.
+            </div>
+        </footer>
+
+    </div>{{-- /sekar-main-container --}}
+
+</div>{{-- /sekar-layout --}}
+
+{{-- ── GATE COVER: di luar layout, fixed ke viewport (Invitato Exact) ── --}}
+<div class="sekar-gate" id="openingGate">
+    {{-- 1. Flying Birds --}}
+    <div class="gate-birds-wrap">
+        <div class="gbird" style="top: 10%; animation-duration: 13s; animation-delay: 0.8s;">
+            <img src="/templates/sekar-aby/bird-cover-1.webp" class="animation__bird-bob" style="width: min(6vw, 30px); animation-duration: 0.7s; animation-delay: 0s;" alt="Bird">
         </div>
-        @endforeach
-    </section>
-    @endif
+        <div class="gbird" style="top: 17%; animation-duration: 13s; animation-delay: 2.2s;">
+            <img src="/templates/sekar-aby/bird-cover-3.webp" class="animation__bird-bob" style="width: min(7vw, 34px); animation-duration: 0.65s; animation-delay: -0.4s;" alt="Bird">
+        </div>
+        <div class="gbird" style="top: 24%; animation-duration: 13s; animation-delay: 4.5s;">
+            <img src="/templates/sekar-aby/bird-cover-2.webp" class="animation__bird-bob" style="width: min(8vw, 40px); animation-duration: 0.8s; animation-delay: -0.2s;" alt="Bird">
+        </div>
+        <div class="gbird" style="top: 6%; animation-duration: 13s; animation-delay: 6.5s;">
+            <img src="/templates/sekar-aby/bird-cover-1.webp" class="animation__bird-bob" style="width: min(5.5vw, 28px); animation-duration: 0.6s; animation-delay: -0.3s;" alt="Bird">
+        </div>
+        <div class="gbird" style="top: 32%; animation-duration: 13s; animation-delay: 8.5s;">
+            <img src="/templates/sekar-aby/bird-cover-4.webp" class="animation__bird-bob" style="width: min(5.2vw, 26px); animation-duration: 0.85s; animation-delay: -0.1s;" alt="Bird">
+        </div>
+        <div class="gbird" style="top: 40%; animation-duration: 13s; animation-delay: 10.5s;">
+            <img src="/templates/sekar-aby/bird-cover-2.webp" class="animation__bird-bob" style="width: min(6vw, 30px); animation-duration: 0.75s; animation-delay: -0.15s;" alt="Bird">
+        </div>
+        <div class="gbird" style="top: 46%; animation-duration: 13s; animation-delay: 12s;">
+            <img src="/templates/sekar-aby/bird-cover-3.webp" class="animation__bird-bob" style="width: min(5vw, 25px); animation-duration: 0.7s; animation-delay: -0.35s;" alt="Bird">
+        </div>
+    </div>
 
-    {{-- ── FOOTER ────────────────────────────────────────────────────── --}}
-    <footer class="inv-footer">
-        <div class="footer-brand">Berkah Bahagia</div>
-        <div class="footer-sub">Platform Undangan Digital</div>
-    </footer>
+    {{-- 2. Top Soft Gradient Overlay --}}
+    <div class="gate-gradient-top"></div>
 
-</div>{{-- /phone-frame --}}
-</div>{{-- /page-shell --}}
+    {{-- 3. Top Floral Frame (header-3, header-2, header-1, header-4) --}}
+    <div class="gate-top-frame">
+        <div class="gate-top-frame-inner">
+            <div class="gtf-h3-l"><img src="/templates/sekar-aby/header-3.webp" class="animation__flower flower-item" alt="Flower"></div>
+            <div class="gtf-h3-r"><img src="/templates/sekar-aby/header-3.webp" class="animation__flower-invert flower-item" alt="Flower"></div>
+            <div class="gtf-h2-l"><img src="/templates/sekar-aby/header-2.webp" class="animation__flower flower-item" alt="Flower"></div>
+            <div class="gtf-h2-r"><img src="/templates/sekar-aby/header-2.webp" class="animation__flower-invert flower-item" alt="Flower"></div>
+            <div class="gtf-h1-l"><img src="/templates/sekar-aby/header-1.webp" class="animation__flower flower-item" alt="Flower"></div>
+            <div class="gtf-h1-r"><img src="/templates/sekar-aby/header-1.webp" class="animation__flower-invert flower-item" alt="Flower"></div>
+            <div class="gtf-h4-l"><img src="/templates/sekar-aby/header-4.webp" class="animation__flower flower-item" alt="Flower"></div>
+            <div class="gtf-h4-r"><img src="/templates/sekar-aby/header-4.webp" class="animation__flower-invert flower-item" alt="Flower"></div>
+        </div>
+    </div>
 
-{{-- ── MUSIC FAB ─────────────────────────────────────────────────────── --}}
-@if($invitation->music_url)
-<audio id="bg-music" src="{{ $invitation->music_url }}" loop preload="none"></audio>
-<div class="music-fab" id="music-fab" onclick="toggleMusic()" title="Putar/Pause Musik">
-    <svg id="music-icon-play" viewBox="0 0 24 24"><path d="M9 4l12 8-12 8V4z"/></svg>
-    <svg id="music-icon-pause" viewBox="0 0 24 24" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+    {{-- 4. Castle / Landscape Illustration --}}
+    <img src="/templates/sekar-aby/bg-header-1.webp" class="gate-castle-img" alt="Wedding Castle">
+
+    {{-- 5. Mid-level Florals & Janur Ornaments --}}
+    <img src="/templates/sekar-aby/header-6.webp" class="animation__flower gate-mid-flower-l" alt="Flower Left">
+    <img src="/templates/sekar-aby/header-6.webp" class="animation__flower-flipped gate-mid-flower-r" alt="Flower Right">
+    <img src="/templates/sekar-aby/header-7.webp" class="animation__flower-cover-right gate-mid-leaf-r" alt="Leaf Right">
+    <img src="/templates/sekar-aby/header-7.webp" class="animation__flower-cover-left gate-mid-leaf-l" alt="Leaf Left">
+    <img src="/templates/sekar-aby/asset-janur-left.webp" class="animation__flower gate-mid-janur-l" alt="Janur Left">
+    <img src="/templates/sekar-aby/asset-janur-right.webp" class="animation__flower-invert gate-mid-janur-r" alt="Janur Right">
+
+    {{-- 6. Gate Titles & Buka Undangan Button --}}
+    <div class="gate-titles-wrap">
+        <p class="gate-title-sublabel">THE WEDDING OF</p>
+        <p class="gate-title-names">{{ $bride?->call_name ?? 'Sekar' }} &amp; {{ $groom?->call_name ?? 'Aby' }}</p>
+    </div>
+
+    <div class="gate-btn-container">
+        <button type="button" class="gate-open-pill-btn" onclick="openInvitation()">Buka Undangan</button>
+    </div>
+
+    {{-- 7. Bottom Floral Garden (all 17 footer flowers in exact Invitato layout) --}}
+    <div class="gate-bottom-frame">
+        <div class="gate-bottom-frame-inner">
+            <div class="gbf-3"><img src="/templates/sekar-aby/footer-3.webp" class="animation__flower flower-item" alt="Footer Flower"></div>
+            <div class="gbf-11"><img src="/templates/sekar-aby/footer-11.webp" class="animation__flower flower-item" alt="Footer Flower"></div>
+            <div class="gbf-7"><img src="/templates/sekar-aby/footer-7.webp" class="animation__flower flower-item" alt="Footer Flower"></div>
+            <div class="gbf-10"><img src="/templates/sekar-aby/footer-10.webp" class="animation__flower flower-item" alt="Footer Flower"></div>
+            <div class="gbf-8"><img src="/templates/sekar-aby/footer-8.webp" class="animation__flower flower-item" alt="Footer Flower"></div>
+            <div class="gbf-9"><img src="/templates/sekar-aby/footer-9.webp" class="animation__flower flower-item" alt="Footer Flower"></div>
+            <div class="gbf-10-inv"><img src="/templates/sekar-aby/footer-10.webp" class="animation__flower-invert flower-item" alt="Footer Flower"></div>
+            <div class="gbf-11-inv"><img src="/templates/sekar-aby/footer-11.webp" class="animation__flower-invert flower-item" alt="Footer Flower"></div>
+            <div class="gbf-13-inv"><img src="/templates/sekar-aby/footer-13.webp" class="animation__flower-invert flower-item" alt="Footer Flower"></div>
+            <div class="gbf-12-inv"><img src="/templates/sekar-aby/footer-12.webp" class="animation__flower-invert flower-item" alt="Footer Flower"></div>
+            <div class="gbf-17-inv"><img src="/templates/sekar-aby/footer-17.webp" class="animation__flower-invert flower-item" alt="Footer Flower"></div>
+            <div class="gbf-15-inv"><img src="/templates/sekar-aby/footer-15.webp" class="animation__flower-invert flower-item" alt="Footer Flower"></div>
+            <div class="gbf-14-inv"><img src="/templates/sekar-aby/footer-14.webp" class="animation__flower-invert flower-item" alt="Footer Flower"></div>
+            <div class="gbf-16-inv"><img src="/templates/sekar-aby/footer-16.webp" class="animation__flower-invert flower-item" alt="Footer Flower"></div>
+            <div class="gbf-1"><img src="/templates/sekar-aby/footer-1.webp" class="animation__flower flower-item" alt="Footer Flower"></div>
+            <div class="gbf-2"><img src="/templates/sekar-aby/footer-2.webp" class="animation__flower flower-item" alt="Footer Flower"></div>
+            <div class="gbf-4"><img src="/templates/sekar-aby/footer-4.webp" class="animation__flower flower-item" alt="Footer Flower"></div>
+        </div>
+    </div>
 </div>
-@endif
+
+{{-- ── FLOATING MUSIC PLAYER ─────────────────────────────────────────── --}}
+<audio id="bgMusic" src="{{ $invitation->music_url ?? '/templates/sekar-aby/bg-sound.mp3' }}" loop preload="auto"></audio>
+<div class="music-widget" id="musicWidget" onclick="toggleAudio()" title="Musik">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+</div>
 
 <script>
     const SLUG = '{{ $invitation->slug }}';
-    const GUEST_CODE = '{{ $guest?->code ?? "" }}';
-    let attendanceStatus = null;
+    const GUEST_CODE = '{{ $guest?->code ?? "DUMMY-P0001" }}';
+    let isPlaying = false;
 
-    // ── Open invitation gate ─────────────────────────────────────────
+    // ── Init: tampilkan gate, kunci scroll body ────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+        document.body.classList.add('gate-visible');
+
+        // Intersection Observer untuk scroll reveal
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    });
+
+    // ── Open Invitation Gate ───────────────────────────────────────────
     function openInvitation() {
-        document.getElementById('opening-gate').classList.add('closed');
-        const main = document.getElementById('main-content');
-        main.style.opacity = '1';
-        @if($invitation->music_url)
-        const audio = document.getElementById('bg-music');
-        audio.play().catch(() => {});
-        document.getElementById('music-icon-play').style.display = 'none';
-        document.getElementById('music-icon-pause').style.display = 'block';
-        @endif
+        const gate = document.getElementById('openingGate');
+        gate.classList.add('opened');
+        // Aktifkan scroll setelah gate hilang (1 detik)
+        setTimeout(() => {
+            document.body.classList.remove('gate-visible');
+            // Trigger reveal untuk section pertama
+            document.querySelectorAll('.reveal').forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight) el.classList.add('visible');
+            });
+        }, 900);
+        playAudio();
     }
 
-    // ── Music control ─────────────────────────────────────────────────
-    function toggleMusic() {
-        @if($invitation->music_url)
-        const audio = document.getElementById('bg-music');
-        const iconPlay = document.getElementById('music-icon-play');
-        const iconPause = document.getElementById('music-icon-pause');
+    // ── Audio Player ──────────────────────────────────────────────────
+    function playAudio() {
+        const audio = document.getElementById('bgMusic');
+        const widget = document.getElementById('musicWidget');
+        audio.play().then(() => {
+            isPlaying = true;
+            widget.classList.add('playing');
+        }).catch(e => console.log('Autoplay blocked:', e));
+    }
+
+    function toggleAudio() {
+        const audio = document.getElementById('bgMusic');
+        const widget = document.getElementById('musicWidget');
         if (audio.paused) {
             audio.play();
-            iconPlay.style.display = 'none';
-            iconPause.style.display = 'block';
+            isPlaying = true;
+            widget.classList.add('playing');
         } else {
             audio.pause();
-            iconPlay.style.display = 'block';
-            iconPause.style.display = 'none';
+            isPlaying = false;
+            widget.classList.remove('playing');
         }
-        @endif
     }
 
-    // ── Scroll fade-up animations ─────────────────────────────────────
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
-
-    // ── Countdown ─────────────────────────────────────────────────────
-    @if($firstEvent)
-    const targetDate = new Date('{{ \Carbon\Carbon::parse($firstEvent->event_date)->format('Y-m-d') }}T{{ $firstEvent->start_time ? \Carbon\Carbon::parse($firstEvent->start_time)->format('H:i:s') : '00:00:00' }}').getTime();
-    function updateCountdown() {
+    // ── Countdown Timer ───────────────────────────────────────────────
+    @php
+        $targetDate = $firstEvent ? $firstEvent->event_date . 'T' . ($firstEvent->start_time ?: '08:00:00') : '2026-12-20T08:00:00';
+    @endphp
+    const targetTime = new Date('{{ $targetDate }}').getTime();
+    function runCountdown() {
         const now = new Date().getTime();
-        const diff = targetDate - now;
-        if (diff <= 0) {
-            ['cd-days','cd-hours','cd-mins','cd-secs'].forEach(id => document.getElementById(id).textContent = '00');
-            return;
+        const diff = targetTime - now;
+        if (diff <= 0) return;
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const s = Math.floor((diff % (1000 * 60)) / 1000);
+        document.getElementById('cdDays').textContent = String(d).padStart(2, '0');
+        document.getElementById('cdHours').textContent = String(h).padStart(2, '0');
+        document.getElementById('cdMins').textContent = String(m).padStart(2, '0');
+        document.getElementById('cdSecs').textContent = String(s).padStart(2, '0');
+    }
+    runCountdown();
+    setInterval(runCountdown, 1000);
+
+    // ── Gift Tab Switch ───────────────────────────────────────────────
+    function switchGiftTab(type) {
+        const bankBtn = document.getElementById('tabBankBtn');
+        const physicalBtn = document.getElementById('tabPhysicalBtn');
+        const bankContent = document.getElementById('giftBankContent');
+        const physicalContent = document.getElementById('giftPhysicalContent');
+
+        if (type === 'bank') {
+            bankBtn.classList.add('active');
+            physicalBtn.classList.remove('active');
+            bankContent.style.display = 'block';
+            physicalContent.style.display = 'none';
+        } else {
+            physicalBtn.classList.add('active');
+            bankBtn.classList.remove('active');
+            physicalContent.style.display = 'block';
+            bankContent.style.display = 'none';
         }
-        const d = Math.floor(diff / 86400000);
-        const h = Math.floor((diff % 86400000) / 3600000);
-        const m = Math.floor((diff % 3600000) / 60000);
-        const s = Math.floor((diff % 60000) / 1000);
-        document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
-        document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
-        document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
-        document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
-    }
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
-    @endif
-
-    // ── RSVP attendance toggle ─────────────────────────────────────────
-    function selectAttend(status) {
-        attendanceStatus = status;
-        document.getElementById('btn-attend').classList.toggle('selected', status === 'attending');
-        document.getElementById('btn-decline').classList.toggle('selected', status === 'not_attending');
-    }
-
-    // ── Submit RSVP ───────────────────────────────────────────────────
-    async function submitRsvp() {
-        if (!attendanceStatus) { alert('Silakan pilih status kehadiran.'); return; }
-        const name = document.getElementById('rsvp-name').value.trim();
-        if (!name) { alert('Nama tidak boleh kosong.'); return; }
-
-        const res = await fetch(`/u/${SLUG}/rsvp`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-            body: JSON.stringify({
-                sender_name: name,
-                attendance_status: attendanceStatus,
-                total_guests: parseInt(document.getElementById('rsvp-guests').value) || 1,
-                notes: document.getElementById('rsvp-notes').value,
-                guest_code: GUEST_CODE,
-            })
-        });
-        const data = await res.json();
-        const feedback = document.getElementById('rsvp-feedback');
-        feedback.textContent = data.message;
-        feedback.style.display = 'block';
-    }
-
-    // ── Submit Wish ───────────────────────────────────────────────────
-    async function submitWish() {
-        const name = document.getElementById('wish-name').value.trim();
-        const msg = document.getElementById('wish-msg').value.trim();
-        if (!name || !msg) { alert('Nama dan pesan tidak boleh kosong.'); return; }
-
-        const res = await fetch(`/u/${SLUG}/wish`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-            body: JSON.stringify({ sender_name: name, message: msg, guest_code: GUEST_CODE })
-        });
-        const data = await res.json();
-        const feedback = document.getElementById('wish-feedback');
-        feedback.textContent = data.message;
-        feedback.style.display = 'block';
-        if (res.ok) { document.getElementById('wish-msg').value = ''; }
     }
 
     // ── Copy to Clipboard ─────────────────────────────────────────────
-    function copyToClipboard(text, btn) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
+    function copyText(text, btn) {
+        if (navigator.clipboard) {
             navigator.clipboard.writeText(text).then(() => {
-                const originalText = btn.innerHTML;
+                const orig = btn.innerHTML;
                 btn.innerHTML = '✓ Berhasil Disalin';
-                setTimeout(() => { btn.innerHTML = originalText; }, 2000);
-            }).catch(() => {
-                promptCopy(text);
+                setTimeout(() => btn.innerHTML = orig, 2000);
             });
         } else {
-            promptCopy(text);
+            window.prompt('Salin teks:', text);
         }
     }
 
-    function promptCopy(text) {
-        window.prompt("Salin teks berikut:", text);
+    // ── RSVP & Wishes Submission ──────────────────────────────────────
+    async function sendRsvpAndWish() {
+        const name = document.getElementById('rsvpName').value.trim();
+        const attendance = document.getElementById('rsvpAttendance').value;
+        const totalGuests = parseInt(document.getElementById('rsvpGuests').value) || 1;
+        const message = document.getElementById('wishMsg').value.trim();
+        const feedback = document.getElementById('rsvpFeedback');
+
+        if (!name) {
+            alert('Silakan masukkan nama Anda.');
+            return;
+        }
+
+        try {
+            // Send RSVP
+            const resRsvp = await fetch(`/u/${SLUG}/rsvp`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({
+                    sender_name: name,
+                    attendance_status: attendance,
+                    total_guests: totalGuests,
+                    notes: message,
+                    guest_code: GUEST_CODE
+                })
+            });
+
+            // Send Wish if message provided
+            if (message.length >= 5) {
+                await fetch(`/u/${SLUG}/wish`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        sender_name: name,
+                        message: message,
+                        guest_code: GUEST_CODE
+                    })
+                });
+
+                // Add to list immediately
+                const list = document.getElementById('wishesList');
+                const newItem = document.createElement('div');
+                newItem.className = 'wish-item';
+                newItem.innerHTML = `<div class="wish-sender">${name}</div><div class="wish-msg">${message}</div>`;
+                list.prepend(newItem);
+                document.getElementById('wishMsg').value = '';
+            }
+
+            feedback.style.display = 'block';
+            feedback.textContent = '✓ Terima kasih! Konfirmasi & ucapan Anda telah berhasil dikirim.';
+        } catch (e) {
+            alert('Terjadi kesalahan saat mengirim konfirmasi.');
+        }
+    }
+
+    // Photo Modal (simple zoom)
+    function openPhotoModal(src) {
+        window.open(src, '_blank');
     }
 </script>
 </body>
