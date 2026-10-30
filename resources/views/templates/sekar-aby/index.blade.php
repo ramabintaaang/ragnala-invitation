@@ -365,6 +365,60 @@
             display: block;
         }
 
+        /* Floating Scroll / Skip Hint at bottom of motion video */
+        .sekar-motion-scroll-indicator {
+            position: absolute;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 18px;
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(195, 154, 107, 0.45);
+            border-radius: 9999px;
+            cursor: pointer;
+            z-index: 92;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.25s ease;
+            animation: bounceIndicator 2.4s infinite ease-in-out;
+        }
+        .sekar-motion-scroll-indicator:hover {
+            background: rgba(255, 255, 255, 0.98);
+            border-color: #c39a6b;
+            transform: translateX(-50%) translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+        .sekar-motion-scroll-text {
+            font-family: 'Cambo', serif;
+            font-size: 13px;
+            letter-spacing: 0.04em;
+            color: #636345;
+            white-space: nowrap;
+        }
+        .sekar-motion-scroll-arrow {
+            stroke: #8e8f51;
+            transition: transform 0.2s ease;
+        }
+        .sekar-motion-scroll-indicator:hover .sekar-motion-scroll-arrow {
+            transform: translateY(2px);
+        }
+
+        @keyframes bounceIndicator {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateX(-50%) translateY(0);
+            }
+            40% {
+                transform: translateX(-50%) translateY(6px);
+            }
+            60% {
+                transform: translateX(-50%) translateY(3px);
+            }
+        }
+
         .sekar-detail-canopy {
             position: sticky;
             top: 0;
@@ -1533,13 +1587,18 @@
                    poster="/templates/sekar-aby/thumbnail-motion.webp"
                    autoplay
                    playsinline
-                   loop
                    muted
                    preload="auto"
                    class="sekar-motion-video">
                 <source src="/templates/sekar-aby/motion.mp4" type="video/mp4">
                 <img src="/templates/sekar-aby/thumbnail-motion.webp" alt="Wedding Motion Landscape" class="sekar-motion-fallback">
             </video>
+
+            {{-- Floating Scroll / Skip Hint --}}
+            <div class="sekar-motion-scroll-indicator" onclick="scrollToIntro()" title="Lanjut ke Undangan">
+                <span class="sekar-motion-scroll-text">Buka Konten</span>
+                <svg class="sekar-motion-scroll-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 13l5 5 5-5M7 6l5 5 5-5"/></svg>
+            </div>
         </div>
 
         {{-- ── 3. TOP STICKY CANOPY ARCH (Invitato Exact) ───────────────── --}}
@@ -1557,7 +1616,7 @@
         </div>
 
         {{-- ── SECTION 1: HEADER & QUOTE ───────────────────────────────── --}}
-        <section class="intro-section reveal">
+        <section class="intro-section reveal" id="introSection">
             <div class="intro-guest-box">
                 <p class="intro-guest-label">Kepada Bapak/Ibu/Saudara/i,</p>
                 <p class="intro-guest-name">{{ $guest?->name ?? 'Tamu Undangan' }}</p>
@@ -2083,7 +2142,80 @@
         }, { threshold: 0.12 });
 
         document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Sembunyikan tombol scroll indicator saat pengguna mulai scroll
+        const mainCont = document.getElementById('mainContainer');
+        if (mainCont) {
+            mainCont.addEventListener('scroll', () => {
+                const ind = document.querySelector('.sekar-motion-scroll-indicator');
+                if (ind) {
+                    if (mainCont.scrollTop > 50) {
+                        ind.style.opacity = '0';
+                        ind.style.pointerEvents = 'none';
+                    } else {
+                        ind.style.opacity = '1';
+                        ind.style.pointerEvents = 'auto';
+                    }
+                }
+            }, { passive: true });
+        }
+
+        // Video transition: otomatis scroll mulus ke section Kepada Bapak/Ibu/Saudara/i ketika video selesai
+        const video = document.getElementById('motionVideo');
+        if (video) {
+            video.addEventListener('timeupdate', () => {
+                if (!hasAutoScrolled && video.duration && (video.duration - video.currentTime <= 0.35)) {
+                    hasAutoScrolled = true;
+                    autoScrollToIntro();
+                }
+            });
+            video.addEventListener('ended', () => {
+                if (!hasAutoScrolled) {
+                    hasAutoScrolled = true;
+                    autoScrollToIntro();
+                }
+            });
+        }
     });
+
+    let hasAutoScrolled = false;
+    let videoTimer = null;
+
+    function startVideoTimer() {
+        if (videoTimer) clearTimeout(videoTimer);
+        // Durasi motion.mp4 adalah 15 detik; jadwalkan auto-scroll di t = 14.8s
+        videoTimer = setTimeout(() => {
+            if (!hasAutoScrolled) {
+                hasAutoScrolled = true;
+                autoScrollToIntro();
+            }
+        }, 14800);
+    }
+
+    function autoScrollToIntro() {
+        const container = document.getElementById('mainContainer');
+        const currentScroll = container ? container.scrollTop : (window.pageYOffset || document.documentElement.scrollTop);
+        if (currentScroll < 120) {
+            scrollToIntro();
+        }
+    }
+
+    function scrollToIntro() {
+        hasAutoScrolled = true;
+        const container = document.getElementById('mainContainer');
+        const intro = document.getElementById('introSection');
+        if (!intro) return;
+
+        if (container && (container.scrollHeight > container.clientHeight)) {
+            // Scroll ke posisi 380px agar section "Kepada Bapak/Ibu/Saudara/i" berada persis di tengah layar secara estetis
+            container.scrollTo({
+                top: 380,
+                behavior: 'smooth'
+            });
+        } else {
+            intro.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
 
     // ── Open Invitation Gate ───────────────────────────────────────────
     function openInvitation() {
@@ -2110,6 +2242,9 @@
         setTimeout(() => {
             const gate = document.getElementById('openingGate');
             if (gate) gate.classList.add('opened');
+
+            // Mulai hitung mundur video untuk auto-scroll
+            startVideoTimer();
 
             // Show floating music widget
             setTimeout(() => {
