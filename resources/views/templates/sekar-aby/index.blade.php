@@ -1105,59 +1105,210 @@
             font-style: italic;
         }
 
-        /* ── Love Story Timeline ─────────────────────────────────────────── */
-        .timeline-wrap {
-            position: relative;
-            padding: 20px 0;
-            max-width: 420px;
-            margin: 0 auto;
-        }
-        .timeline-wrap::before {
-            content: '';
-            position: absolute;
-            left: 24px;
-            top: 20px;
-            bottom: 20px;
-            width: 2px;
-            background: linear-gradient(180deg, var(--color-gold-light), var(--color-gold), var(--color-gold-light));
+        /* ── Spacer before Love Story (Invitato Exact) ───────────────────── */
+        .sekar-story-spacer {
+            height: 128px;
+            width: 100%;
+            background-image: linear-gradient(rgba(255, 247, 237, 0.9) 0%, rgba(0, 0, 0, 0) 100%, rgba(0, 0, 0, 0) 90%, rgba(0, 0, 0, 0) 100%);
+            background-color: transparent;
+            pointer-events: none;
         }
 
-        .timeline-item {
+        /* ── Love Story Timeline (Invitato Exact) ────────────────────────── */
+        .sekar-story-section {
             position: relative;
-            padding-left: 56px;
-            margin-bottom: 28px;
-            text-align: left;
+            background: rgba(255, 247, 237, 0.9);
+            padding: 64px 0px;
+            overflow: hidden;
+            text-align: start;
+            box-sizing: border-box;
         }
-        .timeline-dot {
+
+        /* Floating Leaves */
+        .story-leaf-left {
             position: absolute;
-            left: 17px;
-            top: 6px;
+            top: 388px;
+            left: -39px;
+            width: 100px;
+            height: 72px;
+            z-index: 3;
+            pointer-events: none;
+            animation: 6s ease-in-out 2s infinite leafFloat;
+        }
+        .story-leaf-img-l {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transform: rotate(120deg);
+            display: block;
+        }
+
+        .story-leaf-right {
+            position: absolute;
+            top: 115px;
+            right: -27px;
+            width: 120px;
+            height: 87px;
+            z-index: 3;
+            pointer-events: none;
+            animation: 6s ease-in-out 2s infinite leafFloat;
+        }
+        .story-leaf-img-r {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transform: rotate(10deg);
+            display: block;
+        }
+
+        @keyframes leafFloat {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        /* Title */
+        .story-title-wrap {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+        .story-title {
+            font-family: 'Hatolie', serif;
+            font-size: 22px;
+            font-weight: 400;
+            color: #cfaa64;
+            line-height: 33px;
+            letter-spacing: normal;
+            text-transform: lowercase;
+            text-align: center;
+            margin: 16px 0px 0px;
+            padding: 0px 24px;
+        }
+
+        /* Scrollable Timeline Area */
+        .story-scroll-wrap {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+        }
+        .story-scroll-container {
+            position: relative;
+            margin-top: 36px;
+            padding-top: 24px;
+            max-height: 363px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            scroll-behavior: smooth;
+        }
+        .story-scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+        @media (min-width: 768px) {
+            .story-scroll-container {
+                max-height: 519px;
+            }
+        }
+
+        /* Timeline Inner & Track */
+        .story-timeline-inner {
+            position: relative;
+            padding: 0px 36px;
+        }
+        .story-timeline-track {
+            position: relative;
+            font-size: 80%;
+            font-weight: 300;
+            padding: 10px 0px;
+            width: 95%;
+            margin: 0px auto;
+        }
+
+        /* Sticky Flower Pin centered on line */
+        .story-flower-sticky {
+            position: sticky;
+            top: 0px;
+            height: 0px;
+            z-index: 4;
+            pointer-events: none;
+        }
+        .story-flower-img {
+            position: absolute;
+            top: 0px;
+            left: 8px;
+            width: 50px;
+            height: 41px;
+            max-width: 50px;
+            transform: translate(-50%, 11px);
+            display: block;
+        }
+
+        /* Continuous Vertical Gold Line */
+        .story-vertical-line {
+            position: absolute;
+            top: 20px;
+            height: calc(100% - 60px);
+            width: 2px;
+            background-color: #cfaa64;
+            left: 8px;
+            z-index: 1;
+        }
+
+        /* Story Items */
+        .story-timeline-item {
+            position: relative;
+            margin: 10px 0px 24px;
+            padding-left: 45px;
+            text-align: left;
+            box-sizing: border-box;
+        }
+        .story-timeline-item:last-child {
+            margin-bottom: 12px;
+        }
+
+        /* Gold Dot */
+        .story-dot {
+            position: absolute;
+            top: 0px;
+            left: 0px;
             width: 16px;
             height: 16px;
             border-radius: 50%;
-            background: #fff;
-            border: 3px solid var(--color-gold);
-            box-shadow: 0 0 0 4px rgba(171, 142, 92, 0.15);
+            background-color: #cfaa64;
+            z-index: 2;
         }
-        .timeline-year {
-            font-family: var(--font-serif);
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--color-gold-dark);
-            margin-bottom: 4px;
+        /* Hide dot for first item because flower pin is placed there */
+        .story-timeline-item:first-child .story-dot {
+            display: none;
         }
-        .timeline-title {
-            font-family: var(--font-serif);
-            font-size: 1rem;
-            font-weight: 600;
-            color: #272421;
-            margin-bottom: 6px;
+
+        /* Heading & Body */
+        .story-heading {
+            font-family: 'Cambo', serif;
+            font-size: 16px;
+            font-weight: 400;
+            color: #636345;
+            line-height: 24px;
+            padding: 0px;
+            margin: 0px;
+            text-align: left;
         }
-        .timeline-story {
-            font-size: 0.82rem;
-            color: var(--color-dark-muted);
+        .story-body {
+            width: 98%;
+            background-color: transparent;
+            box-shadow: none;
+            margin: 12px 0px 0px;
             line-height: 1.6;
+            padding: 0px;
+            font-family: 'Cambo', serif;
+            font-size: 15px;
+            font-weight: 300;
+            color: #8e8f51;
+            text-align: left;
         }
+
 
         /* ── Countdown & Save The Date ──────────────────────────────────── */
         .countdown-wrap {
@@ -1694,46 +1845,96 @@
             </div>
         </section>
 
-        {{-- ── SECTION 3: LOVE STORY ────────────────────────────────────── --}}
-        <section class="content-section" style="background:rgba(255,255,255,0.4);">
-            <div class="section-label">Perjalanan Cinta</div>
-            <h2 class="section-title">Our Love Story</h2>
-            <div class="section-divider">
-                <div class="divider-bar"></div>
-                <div class="divider-icon">♡</div>
-                <div class="divider-bar"></div>
+        {{-- ── SECTION 3: OUR LOVE STORY (Invitato Exact) ────────────────── --}}
+        {{-- Spacer before Love Story (Invitato Exact) --}}
+        <div class="sekar-story-spacer"></div>
+
+        {{-- ── SECTION 3: OUR LOVE STORY (Invitato Exact) ────────────────── --}}
+        <section class="sekar-story-section reveal" id="loveStorySection">
+            {{-- Left Floating Leaf --}}
+            <div class="story-leaf-left">
+                <img src="/templates/sekar-aby/header-7.webp" class="story-leaf-img-l" alt="Decor Leaf">
             </div>
 
-            <div class="timeline-wrap">
-                @if($stories->isNotEmpty())
-                    @foreach($stories as $story)
-                    <div class="timeline-item">
-                        <div class="timeline-dot"></div>
-                        <div class="timeline-year">{{ $story->year_date }}</div>
-                        <div class="timeline-title">{{ $story->title }}</div>
-                        <div class="timeline-story">{{ $story->story }}</div>
+            {{-- Right Floating Leaf --}}
+            <div class="story-leaf-right">
+                <img src="/templates/sekar-aby/header-7.webp" class="story-leaf-img-r" alt="Decor Leaf">
+            </div>
+
+            {{-- Title: Our Love Story (Hatolie font, lowercase stylized) --}}
+            <div class="story-title-wrap">
+                <p class="story-title">Our Love Story</p>
+            </div>
+
+            {{-- Timeline Area with inner scroll container --}}
+            <div class="story-scroll-wrap">
+                <div class="story-scroll-container">
+                    <div class="story-timeline-inner">
+                        <div class="story-timeline-track">
+                            {{-- Sticky Flower Pin at Top of Line --}}
+                            <div class="story-flower-sticky">
+                                <img src="/templates/sekar-aby/footer-4.webp" class="story-flower-img" alt="Flower Pin">
+                            </div>
+
+                            {{-- Continuous Vertical Gold Line --}}
+                            <div class="story-vertical-line"></div>
+
+                            {{-- Timeline Items --}}
+                            @if($stories->isNotEmpty())
+                                @foreach($stories as $story)
+                                <div class="story-timeline-item">
+                                    <div class="story-dot"></div>
+                                    <div class="story-item-content">
+                                        <div class="story-heading">
+                                            {{ $story->year_date ? $story->year_date . ' - ' : '' }}{{ $story->title }}
+                                        </div>
+                                        <div class="story-body">
+                                            <span>{{ $story->story }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                @endforeach
+                            @else
+                                <div class="story-timeline-item">
+                                    <div class="story-dot"></div>
+                                    <div class="story-item-content">
+                                        <div class="story-heading">2022 - First Met</div>
+                                        <div class="story-body">
+                                            <span>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="story-timeline-item">
+                                    <div class="story-dot"></div>
+                                    <div class="story-item-content">
+                                        <div class="story-heading">2022 - First Date</div>
+                                        <div class="story-body">
+                                            <span>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="story-timeline-item">
+                                    <div class="story-dot"></div>
+                                    <div class="story-item-content">
+                                        <div class="story-heading">2025 - Engagement</div>
+                                        <div class="story-body">
+                                            <span>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="story-timeline-item">
+                                    <div class="story-dot"></div>
+                                    <div class="story-item-content">
+                                        <div class="story-heading">2026 - Wedding</div>
+                                        <div class="story-body">
+                                            <span>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
                     </div>
-                    @endforeach
-                @else
-                    <div class="timeline-item">
-                        <div class="timeline-dot"></div>
-                        <div class="timeline-year">2019</div>
-                        <div class="timeline-title">Awal Bertemu</div>
-                        <div class="timeline-story">Pertama kali bertegur sapa di sebuah lokakarya desain di Semarang. Percakapan santai yang menjadi awal cerita indah ini.</div>
-                    </div>
-                    <div class="timeline-item">
-                        <div class="timeline-dot"></div>
-                        <div class="timeline-year">2022</div>
-                        <div class="timeline-title">Menjalin Komitmen</div>
-                        <div class="timeline-story">Setelah melewati suka duka masa studi dan merintis karir, kami berdua memutuskan melangkah bersama lebih serius.</div>
-                    </div>
-                    <div class="timeline-item">
-                        <div class="timeline-dot"></div>
-                        <div class="timeline-year">2025</div>
-                        <div class="timeline-title">Hari Pertunangan</div>
-                        <div class="timeline-story">Di hadapan kedua keluarga besar, sebuah cincin tersemat sebagai tanda kesiapan kami membina mahligai rumah tangga.</div>
-                    </div>
-                @endif
+                </div>
             </div>
         </section>
 

@@ -183,33 +183,17 @@ class DatabaseSeeder extends Seeder
                 ]
             );
 
-            // Love Stories
-            \App\Models\LoveStory::firstOrCreate(
-                ['invitation_id' => $invitation->id, 'title' => 'Awal Bertemu'],
-                [
-                    'year_date'  => '2019',
-                    'story'      => 'Pertama kali bertegur sapa di sebuah lokakarya desain grafis di Semarang. Sebuah percakapan santai yang menjadi awal dari cerita panjang.',
-                    'sort_order' => 1,
-                ]
-            );
-
-            \App\Models\LoveStory::firstOrCreate(
-                ['invitation_id' => $invitation->id, 'title' => 'Menjalin Komitmen'],
-                [
-                    'year_date'  => '2022',
-                    'story'      => 'Setelah melewati masa perkuliahan dan suka duka merintis karir, kami berdua memutuskan untuk melangkah bersama ke jenjang yang lebih serius.',
-                    'sort_order' => 2,
-                ]
-            );
-
-            \App\Models\LoveStory::firstOrCreate(
-                ['invitation_id' => $invitation->id, 'title' => 'Hari Pertunangan'],
-                [
-                    'year_date'  => '2025',
-                    'story'      => 'Di hadapan kedua keluarga besar yang kami cintai, sebuah cincin tersemat sebagai tanda kesiapan kami membina mahligai rumah tangga.',
-                    'sort_order' => 3,
-                ]
-            );
+            // Love Stories (Invitato Exact)
+            \App\Models\LoveStory::where('invitation_id', $invitation->id)->delete();
+            $demoStories = [
+                ['year_date' => '2022', 'title' => 'First Met', 'story' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', 'sort_order' => 1],
+                ['year_date' => '2022', 'title' => 'First Date', 'story' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', 'sort_order' => 2],
+                ['year_date' => '2025', 'title' => 'Engagement', 'story' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', 'sort_order' => 3],
+                ['year_date' => '2026', 'title' => 'Wedding', 'story' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', 'sort_order' => 4],
+            ];
+            foreach ($demoStories as $s) {
+                \App\Models\LoveStory::create(array_merge(['invitation_id' => $invitation->id], $s));
+            }
 
             // Gifts
             \App\Models\Gift::firstOrCreate(
