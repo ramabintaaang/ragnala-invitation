@@ -1,0 +1,29 @@
+{
+    "slug": "sekar-aby",
+    "name": "Sekar & Aby",
+    "version": "1.0.0",
+    "description": "Template pernikahan mewah dengan sentuhan bunga magnolia. Elegan, romantis, dan memukau.",
+    "preview_url": null,
+    "author": "Berkah Bahagia",
+    "color_scheme": "dark-amber",
+    "font_heading": "Cormorant Garamond",
+    "font_body": "Montserrat",
+    "supported_modules": [
+        "bride_groom",
+        "events",
+        "love_story",
+        "gallery",
+        "gifts",
+        "guests",
+        "rsvp",
+        "wishes",
+        "music"
+    ],
+    "default_config": {
+        "primary_color": "#b8905a",
+        "secondary_color": "#f5efe4",
+        "show_countdown": true,
+        "show_live_stream": false
+    },
+    "view": "templates.sekar-aby.index"
+}
