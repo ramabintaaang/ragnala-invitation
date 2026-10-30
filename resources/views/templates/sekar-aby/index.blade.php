@@ -325,6 +325,58 @@
             }
         }
 
+        /* ── Detail Content Top Video & Canopy (Invitato Exact) ──────────── */
+        .sekar-motion-overlay {
+            position: sticky;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            height: 80vh;
+            pointer-events: none;
+            background-image: linear-gradient(to bottom, #f5e4cf, transparent 120%);
+            z-index: 85;
+            margin-bottom: -80vh;
+        }
+
+        .sekar-motion-container {
+            width: 100%;
+            min-height: 80vh;
+            position: relative;
+            z-index: 80;
+            overflow: hidden;
+            background: #f7f5ef url('/templates/sekar-aby/thumbnail-motion.webp') center center / cover no-repeat;
+        }
+
+        .sekar-motion-video {
+            width: 100%;
+            min-height: 80vh;
+            object-fit: cover;
+            pointer-events: none;
+            position: relative;
+            z-index: 80;
+            display: block;
+        }
+
+        .sekar-motion-fallback {
+            min-height: 80vh;
+            width: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .sekar-detail-canopy {
+            position: sticky;
+            top: 0;
+            left: 0;
+            right: 0;
+            margin: 0 auto;
+            width: min(100%, 500px);
+            height: 0;
+            z-index: 95;
+            pointer-events: none;
+        }
+
         /* ── Fullscreen Cover Gate (Invitato Exact) ────────────────────── */
         .sekar-gate {
             position: fixed;
@@ -848,38 +900,41 @@
 
         /* ── Hero / Intro Section ────────────────────────────────────────── */
         .intro-section {
-            padding: 50px 20px 40px;
+            padding: 30px 20px 40px;
             text-align: center;
             position: relative;
         }
         .intro-guest-box {
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
         .intro-guest-label {
             font-family: 'Cambo', serif;
-            font-size: 15px;
-            color: #636345;
+            font-size: 16px;
+            color: #8e8f51;
             margin-bottom: 4px;
+            line-height: 24px;
         }
         .intro-guest-name {
             font-family: 'Cambo', serif;
-            font-size: 18px;
-            font-weight: 700;
-            color: #272421;
+            font-size: 16px;
+            font-weight: 600;
+            color: #8e8f51;
+            line-height: 24px;
         }
         .intro-couple-names {
             font-family: 'Hatolie', serif;
-            font-size: 2.8rem;
-            color: #272421;
-            line-height: 1.1;
+            font-size: 26px;
+            color: #cfaa64;
+            line-height: 33px;
             margin-bottom: 6px;
         }
         .intro-date-text {
             font-family: 'Cambo', serif;
-            font-size: 14px;
+            font-size: 15px;
             letter-spacing: 0.05em;
             color: #636345;
             margin-bottom: 24px;
+            line-height: 24px;
         }
         .intro-frame-wrap {
             position: relative;
@@ -1469,6 +1524,38 @@
     {{-- ── RIGHT SIDE INVITATION CONTAINER ────────────────────────────── --}}
     <div class="sekar-main-container" id="mainContainer">
 
+        {{-- ── 1. FIXED/STICKY TOP GRADIENT OVERLAY (Invitato Exact) ────── --}}
+        <div class="sekar-motion-overlay"></div>
+
+        {{-- ── 2. SCENIC MOTION VIDEO BANNER (Invitato Exact) ──────────── --}}
+        <div class="sekar-motion-container" id="sekarMotionBanner">
+            <video id="motionVideo"
+                   poster="/templates/sekar-aby/thumbnail-motion.webp"
+                   autoplay
+                   playsinline
+                   loop
+                   muted
+                   preload="auto"
+                   class="sekar-motion-video">
+                <source src="/templates/sekar-aby/motion.mp4" type="video/mp4">
+                <img src="/templates/sekar-aby/thumbnail-motion.webp" alt="Wedding Motion Landscape" class="sekar-motion-fallback">
+            </video>
+        </div>
+
+        {{-- ── 3. TOP STICKY CANOPY ARCH (Invitato Exact) ───────────────── --}}
+        <div class="sekar-detail-canopy">
+            <div class="gate-top-frame-inner">
+                <div class="gtf-h3-l"><img src="/templates/sekar-aby/header-3.webp" class="animation__flower flower-item" alt="Flower"></div>
+                <div class="gtf-h3-r"><img src="/templates/sekar-aby/header-3.webp" class="animation__flower-invert flower-item" alt="Flower"></div>
+                <div class="gtf-h2-l"><img src="/templates/sekar-aby/header-2.webp" class="animation__flower flower-item" alt="Flower"></div>
+                <div class="gtf-h2-r"><img src="/templates/sekar-aby/header-2.webp" class="animation__flower-invert flower-item" alt="Flower"></div>
+                <div class="gtf-h1-l"><img src="/templates/sekar-aby/header-1.webp" class="animation__flower flower-item" alt="Flower"></div>
+                <div class="gtf-h1-r"><img src="/templates/sekar-aby/header-1.webp" class="animation__flower-invert flower-item" alt="Flower"></div>
+                <div class="gtf-h4-l"><img src="/templates/sekar-aby/header-4.webp" class="animation__flower flower-item" alt="Flower"></div>
+                <div class="gtf-h4-r"><img src="/templates/sekar-aby/header-4.webp" class="animation__flower-invert flower-item" alt="Flower"></div>
+            </div>
+        </div>
+
         {{-- ── SECTION 1: HEADER & QUOTE ───────────────────────────────── --}}
         <section class="intro-section reveal">
             <div class="intro-guest-box">
@@ -2011,6 +2098,13 @@
         }
 
         playAudio();
+
+        // Trigger video playback immediately upon user interaction
+        const video = document.getElementById('motionVideo');
+        if (video) {
+            video.currentTime = 0;
+            video.play().catch(e => console.log('Video autoplay note:', e));
+        }
 
         // Delay 220ms like Invitato for spinner feedback, then smoothly part the gate
         setTimeout(() => {
