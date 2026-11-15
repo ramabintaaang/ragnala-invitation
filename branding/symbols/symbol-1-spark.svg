@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Gempita - Radiant Spark</title>
+  <path fill="#000000" fill-rule="evenodd" d="
+    M 128,24
+    Q 128,100 52,128
+    Q 128,156 128,232
+    Q 128,156 204,128
+    Q 128,100 128,24
+    Z
+    M 128,68
+    L 142,114
+    L 188,128
+    L 142,142
+    L 128,188
+    L 114,142
+    L 68,128
+    L 114,114
+    Z
+    M 128,104
+    L 152,128
+    L 128,152
+    L 104,128
+    Z
+  "/>
+</svg>

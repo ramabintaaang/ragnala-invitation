@@ -27,4 +27,14 @@ class BrideGroom extends Model
     {
         return $this->belongsTo(Invitation::class);
     }
+
+    public function getNameAttribute()
+    {
+        return $this->full_name;
+    }
+
+    public function getNicknameAttribute()
+    {
+        return $this->call_name;
+    }
 }

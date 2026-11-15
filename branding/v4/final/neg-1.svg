@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Gempita - Negative Space G (Spur)</title>
+  <g transform="translate(128, 128) scale(0.85) translate(-128, -128)">
+    <!-- Loop 1: Upper-Left Ribbon (Spaced out by 16px, framing top/left of white G) -->
+    <path fill="#000000" d="
+      M 80,36
+      C 126,36 162,72 162,118
+      C 162,132 156,146 146,158
+      L 124,136
+      C 128,130 130,124 130,118
+      C 130,94 110,74 86,74
+      C 62,74 42,94 42,118
+      C 42,128 46,138 52,146
+      L 28,170
+      C 16,156 10,138 10,118
+      C 10,72 42,36 80,36
+      Z
+    "/>
+    <!-- Loop 2: Lower-Right Ribbon with Inward Horizontal Spur (framing bottom/right & crossbar of white G) -->
+    <path fill="#000000" d="
+      M 176,220
+      C 130,220 94,184 94,138
+      C 94,124 100,110 110,98
+      L 132,120
+      C 128,126 126,132 126,138
+      C 126,162 146,182 170,182
+      C 194,182 214,162 214,138
+      L 214,116
+      L 136,116
+      L 136,142
+      L 184,142
+      C 184,152 178,162 170,168
+      L 192,190
+      C 208,176 218,156 220,134
+      C 236,146 246,128 246,110
+      L 246,138
+      C 246,184 214,220 176,220
+      Z
+    "/>
+  </g>
+</svg>

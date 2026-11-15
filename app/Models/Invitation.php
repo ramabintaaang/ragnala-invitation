@@ -120,4 +120,57 @@ class Invitation extends Model
 
         return (int) Carbon::now()->diffInDays($this->expires_at, false);
     }
+
+    /**
+     * Check if a specific content section is visible based on custom_config.
+     * Default is true (visible) unless explicitly set to false.
+     */
+    public function isSectionVisible(string $section): bool
+    {
+        $sections = $this->custom_config['sections'] ?? [];
+
+        if (array_key_exists($section, $sections)) {
+            return (bool) $sections[$section];
+        }
+
+        return true;
+    }
+
+    /**
+     * Get the cover photo URL or fall back to the template's prewedding cover image.
+     */
+    public function getCoverUrlAttribute(): string
+    {
+        if ($this->cover_photo) {
+            if (str_starts_with($this->cover_photo, 'http://') || str_starts_with($this->cover_photo, 'https://') || str_starts_with($this->cover_photo, '/')) {
+                return $this->cover_photo;
+            }
+
+            return \Illuminate\Support\Facades\Storage::url($this->cover_photo);
+        }
+
+        $templateSlug = $this->template?->slug ?? 'asmaraloka';
+
+        if (file_exists(public_path("templates/{$templateSlug}/prewedding-desktop.jpg"))) {
+            return asset("templates/{$templateSlug}/prewedding-desktop.jpg");
+        }
+
+        if (file_exists(public_path("templates/{$templateSlug}/thumbnail-motion.webp"))) {
+            return asset("templates/{$templateSlug}/thumbnail-motion.webp");
+        }
+
+        if ($this->template?->thumbnail_url) {
+            return asset($this->template->thumbnail_url);
+        }
+
+        return asset('templates/asmaraloka/prewedding-desktop.jpg');
+    }
+
+    /**
+     * Alias for cover_url to represent the invitation thumbnail.
+     */
+    public function getThumbnailUrlAttribute(): string
+    {
+        return $this->cover_url;
+    }
 }

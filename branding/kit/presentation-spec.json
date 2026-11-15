@@ -1,0 +1,57 @@
+{
+  "brand": "Gempita Invitation",
+  "tagline": "Setiap kabar bahagia layak dirayakan dengan meriah",
+  "brief": "Platform SaaS undangan digital pernikahan dan perayaan multi-template. Menghadirkan pengalaman undangan editorial modern, elegan, sakral, dan penuh kemeriahan.",
+  "adjectives": [
+    "meriah",
+    "elegan",
+    "hangat",
+    "abadi",
+    "terpercaya"
+  ],
+  "criteria": "Terbaca sangat tajam di favicon 16px, mewah pada cover gate virtual stempel, fleksibel di latar gelap dan terang.",
+  "industry": "event",
+  "mockups": [
+    "website",
+    "favicon-tab",
+    "app-icon",
+    "social",
+    "business-card",
+    "signage"
+  ],
+  "nav": [
+    "Katalog Desain",
+    "Fitur",
+    "Harga",
+    "Buka Undangan"
+  ],
+  "brand_color": "#DFAC42",
+  "tile_color": "#14171A",
+  "greyscale": false,
+  "final": true,
+  "round": 1,
+  "concepts": [
+    {
+      "name": "24K Royal Gold Foil",
+      "symbol": "gempita-symbol-gold.svg",
+      "lockup": "gempita-horizontal-gold.svg",
+      "stacked": "gempita-stacked-gold.svg",
+      "avatar": "gempita-symbol-gold.svg",
+      "symbol_on_tile": "gempita-symbol-gold.svg",
+      "symbol_on_dark": "gempita-symbol-gold.svg",
+      "lockup_on_dark": "gempita-horizontal-gold.svg",
+      "idea": "Simpul cinta abadi (Infinity Love Knot) bersepuh gradien emas 24 karat reflektif dengan pendaran permata sukacita.",
+      "rationale": [
+        "Kilau emas 24 karat meniru efek hot-stamping foil timbul pada undangan pernikahan mewah",
+        "Poros pendaran kilau berlian di pusat simpul melambangkan gempita kabar bahagia",
+        "Keterbacaan sempurna di berbagai resolusi layar, mulai dari favicon 16px hingga signage 3D"
+      ]
+    }
+  ],
+  "recommendation": "24K Royal Gold Foil — Identitas visual dengan kilau reflektif logam mulia yang mewah, hangat, dan semarak.",
+  "next_steps": [
+    "Aset produksi favicon.ico, favicon.svg, dan touch icon telah diperbarui di public/",
+    "Komponen logo dan landing page telah disinkronkan dengan gradien emas 24 karat",
+    "Paket vektor SVG dan ladder PNG resolusi tinggi siap digunakan untuk seluruh materi pemasaran"
+  ]
+}

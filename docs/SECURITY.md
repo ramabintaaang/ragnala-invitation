@@ -9,7 +9,7 @@
 
 ## 1. Prinsip Utama Keamanan Platform
 
-Sebagai platform SaaS multi-tenant dengan sistem dompet (*wallet*) dan pembelian berbasis undangan, **Berkah Bahagia** menerapkan standar keamanan ketat:
+Sebagai platform SaaS multi-tenant dengan sistem dompet (*wallet*) dan pembelian berbasis undangan, **Gempita Invitation** menerapkan standar keamanan ketat:
 1. **Pemisahan Penyewa (Tenant Isolation):** Pelanggan A sama sekali tidak dapat melihat, mengubah, memotong saldo, atau memanipulasi undangan Pelanggan B.
 2. **Integritas Transaksi Keuangan (Financial Ledger Integrity):** Saldo dompet pelanggan dilindungi dari saldo minus, transaksi ganda (*double spending*), dan *race conditions*. Seluruh mutasi wajib tercatat dalam buku besar (*ledger*) yang tidak dapat diubah (*immutable audit trail*).
 3. **Penegakan Masa Aktif & Akses Publik (Lifecycle & Expiration Enforcement):** Undangan yang kedaluwarsa (`now() >= expires_at`) otomatis diblokir dari akses publik tanpa risiko manipulasi parameter dari sisi klien.

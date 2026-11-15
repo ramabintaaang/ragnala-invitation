@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 256" width="880" height="256">
+  <title>Gempita - Interwoven Ribbon G Lockup</title>
+  <g transform="translate(16, 0)">
+    <title>Gempita - Interwoven Ribbon G</title>
+  <path fill="#000000" fill-rule="evenodd" d="
+    M 104,44
+    C 142,44 172,74 172,112
+    C 172,126 167,140 158,150
+    L 134,126
+    C 138,122 140,117 140,112
+    C 140,92 124,76 104,76
+    C 84,76 68,92 68,112
+    C 68,122 72,130 78,136
+    L 54,160
+    C 42,148 36,131 36,112
+    C 36,74 66,44 104,44
+    Z
+  "/>
+  <path fill="#000000" fill-rule="evenodd" d="
+    M 194,76
+    C 178,52 154,36 126,36
+    L 126,68
+    C 146,68 164,80 174,96
+    L 194,76
+    Z
+    M 126,188
+    C 96,188 72,164 72,134
+    L 40,134
+    C 40,182 78,220 126,220
+    C 170,220 208,186 216,142
+    L 216,120
+    L 136,120
+    L 136,152
+    L 184,152
+    C 176,173 153,188 126,188
+    Z
+  "/>
+  </g>
+  <text x="270" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="78" font-weight="800" letter-spacing="4" fill="#000000">GEMPITA</text>
+  <text x="274" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="600" letter-spacing="14" fill="#666666">INVITATION</text>
+</svg>

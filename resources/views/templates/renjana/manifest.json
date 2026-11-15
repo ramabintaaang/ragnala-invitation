@@ -1,0 +1,31 @@
+{
+    "slug": "renjana",
+    "name": "Renjana",
+    "series": "Luxury",
+    "version": "1.0.0",
+    "description": "Template pernikahan seri Luxury bertema enchanted botanical garden dengan nuansa emerald sage menawan, tipografi klasik Bauer Bodoni & Cormorant Upright, serta alunan melodi romantis.",
+    "preview_url": null,
+    "author": "Gempita Invitation",
+    "color_scheme": "emerald-sage",
+    "font_heading": "BauerBodoni",
+    "font_body": "Cormorant Upright",
+    "supported_modules": [
+        "bride_groom",
+        "events",
+        "love_story",
+        "gallery",
+        "gifts",
+        "guests",
+        "rsvp",
+        "wishes",
+        "music",
+        "video"
+    ],
+    "default_config": {
+        "primary_color": "#1f6d71",
+        "secondary_color": "#5f726d",
+        "show_countdown": true,
+        "show_live_stream": true
+    },
+    "view": "templates.renjana.index"
+}

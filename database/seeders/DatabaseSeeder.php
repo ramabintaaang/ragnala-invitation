@@ -15,9 +15,9 @@ class DatabaseSeeder extends Seeder
     {
         // ─── Admin User ───────────────────────────────────────────────────────
         $admin = User::firstOrCreate(
-            ['email' => 'admin@berkahbahagia.id'],
+            ['email' => 'admin@gempitainvitation.id'],
             [
-                'name'     => 'Admin Berkah Bahagia',
+                'name'     => 'Admin Gempita Invitation',
                 'password' => Hash::make('password'),
                 'role'     => 'admin',
                 'status'   => 'active',
@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
 
         // ─── Demo Customer ────────────────────────────────────────────────────
         $customer = User::firstOrCreate(
-            ['email' => 'demo@berkahbahagia.id'],
+            ['email' => 'demo@gempitainvitation.id'],
             [
                 'name'              => 'Demo Pelanggan',
                 'password'          => Hash::make('password'),
@@ -43,38 +43,161 @@ class DatabaseSeeder extends Seeder
         );
 
         // ─── Template Categories ──────────────────────────────────────────────
+        $catLuxury = TemplateCategory::firstOrCreate(
+            ['slug' => 'luxury'],
+            [
+                'name'        => 'Luxury',
+                'description' => 'Seri template undangan pernikahan flagship dan paling mewah dengan fitur terlengkap.',
+                'sort_order'  => 1,
+            ]
+        );
+
         $catWedding = TemplateCategory::firstOrCreate(
             ['slug' => 'wedding'],
-            ['name' => 'Pernikahan', 'description' => 'Template undangan pernikahan elegan dan romantis.']
+            [
+                'name'        => 'Pernikahan',
+                'description' => 'Template undangan pernikahan elegan dan romantis.',
+                'sort_order'  => 2,
+            ]
         );
 
         $catWedding2 = TemplateCategory::firstOrCreate(
             ['slug' => 'wedding-modern'],
-            ['name' => 'Pernikahan Modern', 'description' => 'Template dengan desain modern dan minimalis.']
+            [
+                'name'        => 'Pernikahan Modern',
+                'description' => 'Template dengan desain modern dan minimalis.',
+                'sort_order'  => 3,
+            ]
         );
 
         // ─── Templates ────────────────────────────────────────────────────────
+        // Flagship Luxury Template: Asmaraloka
         Template::firstOrCreate(
-            ['slug' => 'sekar-aby'],
+            ['slug' => 'asmaraloka'],
             [
-                'category_id'       => $catWedding->id,
-                'name'              => 'Sekar & Aby',
-                'price'             => 75000.00,
+                'category_id'       => $catLuxury->id,
+                'name'              => 'Asmaraloka',
+                'price'             => 99000.00,
                 'active_days'       => 365,
-                'description'       => 'Template pernikahan mewah dengan sentuhan bunga magnolia. Elegan, romantis, dan memukau.',
+                'description'       => 'Template pernikahan flagship seri Luxury bernuansa botanical anggun, gerbang pernikahan megah, dan fitur multimedia dokumentasi terlengkap.',
                 'version'           => '1.0.0',
                 'is_active'         => true,
-                'is_premium'        => false,
-                'supported_modules' => ['bride_groom', 'events', 'love_story', 'gallery', 'gifts', 'guests', 'rsvp', 'wishes', 'music'],
+                'is_premium'        => true,
+                'supported_modules' => ['bride_groom', 'events', 'love_story', 'gallery', 'gifts', 'guests', 'rsvp', 'wishes', 'music', 'video'],
                 'default_config'    => [
-                    'primary_color'   => '#8B7355',
-                    'secondary_color' => '#D4C4A0',
-                    'font_heading'    => 'Cormorant Garamond',
-                    'font_body'       => 'Montserrat',
+                    'primary_color'   => '#8e8f51',
+                    'secondary_color' => '#cfaa64',
+                    'font_heading'    => 'Hatolie',
+                    'font_body'       => 'Cambo',
                     'show_countdown'  => true,
-                    'show_live_stream' => false,
+                    'show_live_stream' => true,
                 ],
-                'thumbnail_url'     => null,
+                'thumbnail_url'     => '/templates/asmaraloka/thumbnail-motion.webp',
+            ]
+        );
+
+        // Flagship Luxury Template: Renjana (Botanical Romance)
+        Template::firstOrCreate(
+            ['slug' => 'renjana'],
+            [
+                'category_id'       => $catLuxury->id,
+                'name'              => 'Renjana',
+                'price'             => 99000.00,
+                'active_days'       => 365,
+                'description'       => 'Template pernikahan seri Luxury bertema enchanted botanical garden dengan video pembuka gerbang istana (motion looping), nuansa emerald sage, tipografi klasik BodegaScript & Bauer Bodoni, serta alunan melodi romantis.',
+                'version'           => '1.0.0',
+                'is_active'         => true,
+                'is_premium'        => true,
+                'supported_modules' => ['bride_groom', 'events', 'love_story', 'gallery', 'gifts', 'guests', 'rsvp', 'wishes', 'music', 'video'],
+                'default_config'    => [
+                    'primary_color'   => '#1f6d71',
+                    'secondary_color' => '#5f726d',
+                    'font_heading'    => 'BauerBodoni',
+                    'font_body'       => 'Cormorant Upright',
+                    'show_countdown'  => true,
+                    'show_live_stream' => true,
+                ],
+            ]
+        );
+
+        // Flagship Luxury Template: Nilanjana (Classical Dusty Blue Serenity)
+        Template::firstOrCreate(
+            ['slug' => 'nilanjana'],
+            [
+                'category_id'       => $catLuxury->id,
+                'name'              => 'Nilanjana',
+                'price'             => 99000.00,
+                'active_days'       => 365,
+                'description'       => 'Template pernikahan flagship seri Luxury bernuansa dusty blue serenity & classical botanical romance, ornamen air mancur klasik, bingkai lengkung agung, kepakan kupu-kupu bermekaran, tipografi AstonScript & Bodoni, serta alunan melodi romantis.',
+                'version'           => '1.0.0',
+                'is_active'         => true,
+                'is_premium'        => true,
+                'supported_modules' => ['bride_groom', 'events', 'love_story', 'gallery', 'gifts', 'guests', 'rsvp', 'wishes', 'music', 'video'],
+                'default_config'    => [
+                    'primary_color'   => '#687e96',
+                    'secondary_color' => '#9db2c6',
+                    'accent_color'    => '#ffebca',
+                    'bg_cream'        => '#fff8ed',
+                    'font_heading'    => 'AstonScript',
+                    'font_body'       => 'Cormorant Upright',
+                    'show_countdown'  => true,
+                    'show_live_stream' => true,
+                ],
+                'thumbnail_url'     => '/templates/nilanjana/thumbnail-video.jpg',
+            ]
+        );
+
+        // Flagship Heritage Royal Template: Arunika (Burgundy, Gold, & Wayang Rama-Shinta)
+        Template::firstOrCreate(
+            ['slug' => 'arunika'],
+            [
+                'category_id'       => $catLuxury->id,
+                'name'              => 'Arunika',
+                'price'             => 99000.00,
+                'active_days'       => 365,
+                'description'       => 'Template pernikahan flagship seri Heritage Royal bernuansa merah marun burgundy megah (#934b60) berpadu aksen emas (#e0af34) dan ivory lembut (#fff8ed). Menghadirkan romansa klasik pewayangan Rama & Shinta, gunungan animated, kelopak bunga berjatuhan, bingkai ukiran klasik, dan musik latar syahdu.',
+                'version'           => '1.0.0',
+                'is_active'         => true,
+                'is_premium'        => true,
+                'supported_modules' => ['bride_groom', 'events', 'love_story', 'gallery', 'gifts', 'guests', 'rsvp', 'wishes', 'music', 'video'],
+                'default_config'    => [
+                    'primary_color'   => '#934b60',
+                    'secondary_color' => '#e0af34',
+                    'accent_sage'     => '#5f726d',
+                    'bg_cream'        => '#fff8ed',
+                    'font_heading'    => 'BickhamScript',
+                    'font_body'       => 'Lora',
+                    'show_countdown'  => true,
+                    'show_live_stream' => true,
+                ],
+                'thumbnail_url'     => '/templates/arunika/pattern.jpg',
+            ]
+        );
+
+        // Flagship Symphony Romance Template: Gitasmara (Classical Piano, Violin, & Vintage Rose)
+        Template::firstOrCreate(
+            ['slug' => 'gitasmara'],
+            [
+                'category_id'       => $catLuxury->id,
+                'name'              => 'Gitasmara',
+                'price'             => 99000.00,
+                'active_days'       => 365,
+                'description'       => 'Template pernikahan flagship seri Symphony of Romance terinspirasi dari keanggunan resital musik klasik, grand piano antik, biola, kupu-kupu bermekaran, dan mawar vintage bernuansa dusty rose blush (#954557). Menghadirkan alunan musik instrumental klasik syahdu, tipografi Bauer Bodoni & Bickham Script, serta editorial split-screen desktop yang memukau.',
+                'version'           => '1.0.0',
+                'is_active'         => true,
+                'is_premium'        => true,
+                'supported_modules' => ['bride_groom', 'events', 'love_story', 'gallery', 'gifts', 'guests', 'rsvp', 'wishes', 'music', 'video'],
+                'default_config'    => [
+                    'primary_color'    => '#954557',
+                    'secondary_color'  => '#b86277',
+                    'accent_rose_gold' => '#d8a48f',
+                    'bg_blush'         => '#f9f3f2',
+                    'font_heading'     => 'BauerBodoni',
+                    'font_body'        => 'Outfit',
+                    'show_countdown'   => true,
+                    'show_live_stream' => true,
+                ],
+                'thumbnail_url'     => '/templates/gitasmara/cover-piano.png',
             ]
         );
 
@@ -102,19 +225,20 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // ─── Demo Invitation (Sekar & Aby Live Preview) ──────────────────────
-        $tplSekarAby = Template::where('slug', 'sekar-aby')->first();
-        if ($tplSekarAby) {
+        // ─── Demo Customer Invitation (Kaesang & Erina using Asmaraloka Flagship Template) ──
+        $tplAsmaraloka = Template::where('slug', 'asmaraloka')->first();
+        if ($tplAsmaraloka) {
             $invitation = \App\Models\Invitation::firstOrCreate(
-                ['slug' => 'sekar-aby'],
+                ['slug' => 'kaesang-erina'],
                 [
                     'user_id'       => $customer->id,
-                    'template_id'   => $tplSekarAby->id,
-                    'title'         => 'The Wedding of Sekar & Aby',
+                    'template_id'   => $tplAsmaraloka->id,
+                    'title'         => 'The Wedding of Kaesang & Erina',
                     'status'        => 'published',
-                    'price_paid'    => 75000.00,
+                    'price_paid'    => 99000.00,
                     'purchased_at'  => now(),
                     'expires_at'    => now()->addYear(),
+                    'cover_photo'   => '/templates/asmaraloka/prewedding-desktop.jpg',
                     'quote_title'   => 'QS. Ar-Rum: 21',
                     'quote_content' => 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.',
                     'quote_source'  => 'Al-Qur\'an',
@@ -125,12 +249,12 @@ class DatabaseSeeder extends Seeder
             \App\Models\BrideGroom::updateOrCreate(
                 ['invitation_id' => $invitation->id, 'gender' => 'female'],
                 [
-                    'call_name'   => 'Sekar',
-                    'full_name'   => 'Sekar Ayu S.H., M.H.',
-                    'order_text'  => 'Putri dari',
-                    'father_name' => 'Hartono Kusuma',
-                    'mother_name' => 'Endang Lestari',
-                    'instagram'   => 'sekar.ayuningrum',
+                    'call_name'   => 'Erina',
+                    'full_name'   => 'Erina Sofia Gudono, B.Sc., M.P.A.',
+                    'order_text'  => 'Putri Ketiga dari',
+                    'father_name' => 'Alm. Prof. Dr. Gudono, MBA.',
+                    'mother_name' => 'Dra. Sofiatun Gudono, M.Si.',
+                    'instagram'   => 'erinasofia',
                     'order_index' => 1,
                 ]
             );
@@ -138,12 +262,12 @@ class DatabaseSeeder extends Seeder
             \App\Models\BrideGroom::updateOrCreate(
                 ['invitation_id' => $invitation->id, 'gender' => 'male'],
                 [
-                    'call_name'   => 'Aby',
-                    'full_name'   => 'Abimanyu Putra S.H., M.H.',
-                    'order_text'  => 'Putra dari',
-                    'father_name' => 'Bambang Sudarmono',
-                    'mother_name' => 'Sri Wahyuni',
-                    'instagram'   => 'abyan.pradipta',
+                    'call_name'   => 'Kaesang',
+                    'full_name'   => 'Kaesang Pangarep, B.Sc.',
+                    'order_text'  => 'Putra Ketiga dari',
+                    'father_name' => 'Ir. H. Joko Widodo',
+                    'mother_name' => 'Hj. Iriana Joko Widodo',
+                    'instagram'   => 'kaesangp',
                     'order_index' => 2,
                 ]
             );
@@ -227,7 +351,7 @@ class DatabaseSeeder extends Seeder
             \App\Models\Wish::firstOrCreate(
                 ['invitation_id' => $invitation->id, 'sender_name' => 'Dimas & Keluarga'],
                 [
-                    'message'     => 'Barakallahu lakuma wa baraka alaikuma wa jama\'a bainakuma fii khoir. Selamat berbahagia Sekar & Aby!',
+                    'message'     => 'Barakallahu lakuma wa baraka alaikuma wa jama\'a bainakuma fii khoir. Selamat berbahagia Kaesang & Erina!',
                     'is_approved' => true,
                 ]
             );

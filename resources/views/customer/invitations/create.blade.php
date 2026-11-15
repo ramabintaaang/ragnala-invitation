@@ -70,6 +70,16 @@
                 @endif
             </div>
             @endif
+            {{-- Action buttons --}}
+            <div style="display:flex;gap:8px;margin-top:14px;">
+                <a href="{{ route('template.demo', $template->slug) }}" target="_blank" onclick="event.stopPropagation()" class="btn btn-ghost btn-sm" style="flex:1;justify-content:center;font-size:0.75rem;padding:6px 10px;">
+                    <i data-lucide="eye" style="width:12px;height:12px;"></i>
+                    Demo ↗
+                </a>
+                <button type="button" class="btn btn-primary btn-sm" style="flex:1;justify-content:center;font-size:0.75rem;padding:6px 10px;">
+                    Pilih
+                </button>
+            </div>
         </div>
     </div>
     @endforeach

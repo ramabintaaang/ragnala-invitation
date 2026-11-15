@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 550" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradient: Dusty Blue Serenity to Royal Twilight -->
+    <radialGradient id="dustyBlueBg" cx="50%" cy="40%" r="80%">
+      <stop offset="0%" stop-color="#687E96" />
+      <stop offset="50%" stop-color="#465A72" />
+      <stop offset="100%" stop-color="#212E3C" />
+    </radialGradient>
+
+    <!-- Royal Fountain Gold Gradient -->
+    <linearGradient id="fountainGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF8D1" />
+      <stop offset="40%" stop-color="#DFAC42" />
+      <stop offset="75%" stop-color="#9C6B1A" />
+      <stop offset="100%" stop-color="#F3D17F" />
+    </linearGradient>
+
+    <!-- Powder Blue Gradient -->
+    <linearGradient id="powderBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E8F1F8" />
+      <stop offset="100%" stop-color="#9DB2C6" />
+    </linearGradient>
+
+    <!-- Glow Filter -->
+    <filter id="blueGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="15" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+
+    <!-- Delicate French Lattice Pattern -->
+    <pattern id="frenchLattice" width="50" height="50" patternUnits="userSpaceOnUse">
+      <path d="M 0 25 L 25 0 L 50 25 L 25 50 Z" fill="none" stroke="#9DB2C6" stroke-width="0.75" stroke-opacity="0.15" />
+      <circle cx="25" cy="25" r="2.5" fill="#DFAC42" fill-opacity="0.2" />
+    </pattern>
+  </defs>
+
+  <!-- Background Base -->
+  <rect width="800" height="550" fill="url(#dustyBlueBg)" />
+  <rect width="800" height="550" fill="url(#frenchLattice)" />
+
+  <!-- Ambient Light Glows -->
+  <circle cx="400" cy="220" r="200" fill="#DFAC42" opacity="0.15" filter="url(#blueGlow)" />
+  <circle cx="150" cy="120" r="140" fill="#9DB2C6" opacity="0.22" filter="url(#blueGlow)" />
+  <circle cx="650" cy="400" r="160" fill="#687E96" opacity="0.25" filter="url(#blueGlow)" />
+
+  <!-- Architectural Frame -->
+  <rect x="24" y="24" width="752" height="502" rx="16" fill="none" stroke="url(#fountainGold)" stroke-width="2" stroke-opacity="0.5" />
+  <rect x="34" y="34" width="732" height="482" rx="12" fill="none" stroke="#9DB2C6" stroke-width="0.75" stroke-dasharray="4,4" stroke-opacity="0.35" />
+
+  <!-- Dusty Blue Hydrangea & Baroque Corner Accents -->
+  <g transform="translate(40, 40)">
+    <circle cx="20" cy="20" r="14" fill="url(#powderBlue)" opacity="0.5" />
+    <circle cx="32" cy="14" r="11" fill="url(#powderBlue)" opacity="0.6" />
+    <circle cx="14" cy="32" r="11" fill="url(#powderBlue)" opacity="0.6" />
+    <circle cx="24" cy="24" r="4" fill="url(#fountainGold)" />
+  </g>
+  <g transform="translate(760, 40) scale(-1, 1)">
+    <circle cx="20" cy="20" r="14" fill="url(#powderBlue)" opacity="0.5" />
+    <circle cx="32" cy="14" r="11" fill="url(#powderBlue)" opacity="0.6" />
+    <circle cx="14" cy="32" r="11" fill="url(#powderBlue)" opacity="0.6" />
+    <circle cx="24" cy="24" r="4" fill="url(#fountainGold)" />
+  </g>
+  <g transform="translate(40, 510) scale(1, -1)">
+    <circle cx="20" cy="20" r="14" fill="url(#powderBlue)" opacity="0.5" />
+    <circle cx="24" cy="24" r="4" fill="url(#fountainGold)" />
+  </g>
+  <g transform="translate(760, 510) scale(-1, -1)">
+    <circle cx="20" cy="20" r="14" fill="url(#powderBlue)" opacity="0.5" />
+    <circle cx="24" cy="24" r="4" fill="url(#fountainGold)" />
+  </g>
+
+  <!-- Central Baroque Arch with Classical European Fountain Silhouette -->
+  <g transform="translate(400, 225)">
+    <!-- Palace Arch -->
+    <path d="M -160 120 L -160 -30 C -160 -150, 160 -150, 160 -30 L 160 120 Z" fill="#2E3C4D" stroke="url(#fountainGold)" stroke-width="2.5" />
+    <path d="M -145 120 L -145 -25 C -145 -135, 145 -135, 145 -25 L 145 120 Z" fill="none" stroke="#9DB2C6" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.4" />
+
+    <!-- Romantic Fountain Silhouette at top of Arch -->
+    <g transform="translate(0, -75) scale(0.7)" opacity="0.75">
+      <ellipse cx="0" cy="20" rx="35" ry="8" fill="url(#powderBlue)" />
+      <path d="M -6 20 L -3 0 L 3 0 L 6 20 Z" fill="url(#fountainGold)" />
+      <ellipse cx="0" cy="0" rx="22" ry="5" fill="url(#powderBlue)" />
+      <path d="M -3 0 L -2 -14 L 2 -14 L 3 0 Z" fill="url(#fountainGold)" />
+      <circle cx="0" cy="-18" r="4" fill="url(#fountainGold)" />
+      <!-- Water Droplet Arcs -->
+      <path d="M 0 -18 C -18 -32, -28 -10, -26 15" fill="none" stroke="#E8F1F8" stroke-width="1.2" stroke-dasharray="2,2" />
+      <path d="M 0 -18 C 18 -32, 28 -10, 26 15" fill="none" stroke="#E8F1F8" stroke-width="1.2" stroke-dasharray="2,2" />
+    </g>
+
+    <!-- Monogram Circle -->
+    <circle cx="0" cy="-35" r="26" fill="#36495E" stroke="url(#fountainGold)" stroke-width="1.8" />
+    <text x="0" y="-26" font-family="'Cinzel', 'Playfair Display', serif" font-size="24" font-weight="bold" fill="url(#fountainGold)" text-anchor="middle">N</text>
+
+    <!-- Typography -->
+    <text x="0" y="16" font-family="'Cinzel', 'Playfair Display', serif" font-size="30" font-weight="bold" letter-spacing="4" fill="#FFFFFF" text-anchor="middle">NILANJANA</text>
+    <text x="0" y="38" font-family="'Outfit', sans-serif" font-size="11" font-weight="700" letter-spacing="3" fill="url(#fountainGold)" text-anchor="middle">LEMBAYUNG ROYAL BLUE</text>
+    <text x="0" y="58" font-family="'Lora', serif" font-style="italic" font-size="12" fill="#E8F1F8" text-anchor="middle">Dusty Blue Serenity • Air Mancur Klasik • Sticky Floral</text>
+
+    <!-- Bottom Wave Ribbon Divider -->
+    <path d="M -75 75 Q 0 88 75 75" fill="none" stroke="url(#fountainGold)" stroke-width="1.4" />
+    <circle cx="0" cy="82" r="3.5" fill="url(#fountainGold)" />
+    <circle cx="-35" cy="78" r="2" fill="#9DB2C6" />
+    <circle cx="35" cy="78" r="2" fill="#9DB2C6" />
+  </g>
+
+  <!-- Palette Swatches Display at Bottom Left -->
+  <g transform="translate(60, 475)">
+    <rect x="-10" y="-18" width="185" height="38" rx="19" fill="#1C2733" fill-opacity="0.9" stroke="url(#fountainGold)" stroke-width="1" stroke-opacity="0.5" />
+    <text x="8" y="5" font-family="'Outfit', sans-serif" font-size="10" font-weight="bold" fill="url(#fountainGold)" letter-spacing="1">PALET WARNA:</text>
+    <circle cx="100" cy="1" r="8" fill="#687E96" stroke="#FFF" stroke-width="1.5" />
+    <circle cx="124" cy="1" r="8" fill="#9DB2C6" stroke="#FFF" stroke-width="1.5" />
+    <circle cx="148" cy="1" r="8" fill="#DFAC42" stroke="#687E96" stroke-width="1.5" />
+  </g>
+
+  <!-- Tag Pill at Bottom Right -->
+  <g transform="translate(600, 475)">
+    <rect x="0" y="-18" width="140" height="38" rx="19" fill="#687E96" fill-opacity="0.5" stroke="url(#fountainGold)" stroke-width="1" />
+    <text x="70" y="5" font-family="'Outfit', sans-serif" font-size="11" font-weight="bold" fill="url(#fountainGold)" text-anchor="middle">DUSTY BLUE</text>
+  </g>
+</svg>

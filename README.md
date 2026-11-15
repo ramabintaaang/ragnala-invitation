@@ -1,14 +1,15 @@
-# Berkah Bahagia — Platform Undangan Digital Multi-Template
+# Gempita Invitation — Platform Undangan Digital Multi-Template
 
 <p align="center">
-  <strong>Platform SaaS Undangan Pernikahan Digital Berbasis Laravel 13 dengan Arsitektur Multi-Template Dinamis</strong>
+  <strong>Platform SaaS Undangan Pernikahan Digital Berbasis Laravel 13 dengan Arsitektur Multi-Template Dinamis</strong><br>
+  <em>"Setiap kabar bahagia layak dirayakan dengan meriah."</em>
 </p>
 
 ---
 
 ## 1. Tentang Proyek
 
-**Berkah Bahagia** adalah platform modern yang dirancang untuk memungkinkan calon pengantin membuat, mengelola, dan membagikan undangan pernikahan digital yang elegan secara mandiri.
+**Gempita Invitation** adalah platform modern yang dirancang untuk memungkinkan calon pengantin membuat, mengelola, dan membagikan undangan pernikahan digital yang elegan secara mandiri, dengan filosofi bahwa *setiap kabar bahagia layak dirayakan dengan meriah*.
 
 Berbeda dari website undangan pernikahan statis sekali pakai, platform ini dibangun dengan prinsip arsitektur dan model bisnis yang terukur:
 - **Model Pembelian Satu Kali (One-Time Purchase):** Setiap undangan dibeli secara terpisah menggunakan saldo dompet (*wallet balance*) pelanggan. Tidak ada skema langganan bulanan berkala (*no subscription*).
@@ -92,7 +93,7 @@ Seluruh dokumentasi teknis dan panduan arsitektur platform tersedia secara lengk
 ### Langkah Instalasi
 1. Kloning repositori dan masuk ke direktori proyek:
    ```bash
-   cd berkahbahagia
+   cd "gempita invitation"
    ```
 
 2. Pasang dependensi PHP dan Node:
@@ -131,4 +132,4 @@ Seluruh dokumentasi teknis dan panduan arsitektur platform tersedia secara lengk
 
 ## 6. Lisensi
 
-Platform ini dikembangkan di bawah lisensi internal tertutup untuk proyek **Berkah Bahagia**.
+Platform ini dikembangkan di bawah lisensi internal tertutup untuk proyek **Gempita Invitation**.

@@ -3,7 +3,12 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
+use App\Models\Event;
+use App\Models\Guest;
 use App\Models\Invitation;
+use App\Models\Rsvp;
+use App\Models\Template;
+use App\Models\Wish;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,29 +19,36 @@ class DashboardController extends Controller
         $user = Auth::user();
         $wallet = $user->wallet;
 
-        // Summary stats
+        // Invitations count
         $totalInvitations = $user->invitations()->count();
         $activeInvitations = $user->invitations()
             ->where('status', 'published')
             ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
             ->count();
+        $draftInvitations = $user->invitations()->where('status', 'draft')->count();
 
-        $totalRsvps = Invitation::whereHas('rsvps', fn ($q) => $q->where('attendance_status', 'attending'))
-            ->whereUserId($user->id)
-            ->withCount(['rsvps as attending_count' => fn ($q) => $q->where('attendance_status', 'attending')])
-            ->get()
-            ->sum('attending_count');
+        // Guest and RSVP counts across all invitations owned by this user
+        $totalGuests = Guest::whereHas('invitation', fn ($q) => $q->where('user_id', $user->id))->count();
 
-        $totalWishes = Invitation::whereUserId($user->id)
-            ->withCount('wishes')
-            ->get()
-            ->sum('wishes_count');
+        $attendingRsvps = Rsvp::whereHas('invitation', fn ($q) => $q->where('user_id', $user->id))
+            ->where('attendance_status', 'attending')
+            ->count();
 
-        // Recent invitations
-        $recentInvitations = $user->invitations()
-            ->with('template')
+        $declinedRsvps = Rsvp::whereHas('invitation', fn ($q) => $q->where('user_id', $user->id))
+            ->where('attendance_status', 'declined')
+            ->count();
+
+        $totalRsvps = $attendingRsvps + $declinedRsvps;
+        $pendingGuests = max(0, $totalGuests - $totalRsvps);
+
+        // Wishes count
+        $totalWishes = Wish::whereHas('invitation', fn ($q) => $q->where('user_id', $user->id))->count();
+
+        // All invitations owned by user with relational counts (supports multiple invitations)
+        $myInvitations = $user->invitations()
+            ->with(['template', 'brideGrooms'])
+            ->withCount(['guests', 'rsvps', 'wishes'])
             ->latest()
-            ->take(5)
             ->get();
 
         // Pending topups
@@ -46,15 +58,44 @@ class DashboardController extends Controller
             ->take(3)
             ->get();
 
+        // Upcoming wedding events for agenda panel (real data)
+        $upcomingEvents = Event::whereHas('invitation', fn ($q) => $q->where('user_id', $user->id))
+            ->where('event_date', '>=', now()->toDateString())
+            ->orderBy('event_date')
+            ->orderBy('start_time')
+            ->take(4)
+            ->get();
+
+        if ($upcomingEvents->isEmpty()) {
+            $upcomingEvents = Event::whereHas('invitation', fn ($q) => $q->where('user_id', $user->id))
+                ->orderByDesc('event_date')
+                ->take(4)
+                ->get();
+        }
+
+        // Popular Templates for recommendation card
+        $popularTemplates = Template::where('is_active', true)
+            ->withCount('invitations')
+            ->orderByDesc('is_premium')
+            ->take(3)
+            ->get();
+
         return view('customer.dashboard', compact(
             'user',
             'wallet',
             'totalInvitations',
             'activeInvitations',
+            'draftInvitations',
+            'totalGuests',
             'totalRsvps',
+            'attendingRsvps',
+            'declinedRsvps',
+            'pendingGuests',
             'totalWishes',
-            'recentInvitations',
+            'myInvitations',
             'pendingTopups',
+            'upcomingEvents',
+            'popularTemplates'
         ));
     }
 }

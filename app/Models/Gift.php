@@ -12,18 +12,36 @@ class Gift extends Model
 
     protected $fillable = [
         'invitation_id',
-        'type',
-        'bank_name',
+        'gift_type',
+        'provider_name',
         'account_number',
-        'account_name',
-        'ewallet_name',
-        'ewallet_number',
-        'address',
-        'note',
+        'account_holder',
+        'physical_address',
+        'receiver_name',
     ];
 
     public function invitation(): BelongsTo
     {
         return $this->belongsTo(Invitation::class);
+    }
+
+    public function getBankNameAttribute()
+    {
+        return $this->provider_name;
+    }
+
+    public function getAccountNameAttribute()
+    {
+        return $this->account_holder ?? $this->receiver_name;
+    }
+
+    public function getAddressAttribute()
+    {
+        return $this->physical_address;
+    }
+
+    public function getTypeAttribute()
+    {
+        return $this->gift_type;
     }
 }

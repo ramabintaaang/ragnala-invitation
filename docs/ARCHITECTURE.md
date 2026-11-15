@@ -1,5 +1,5 @@
-# Arsitektur Sistem Platform Undangan Digital
-## Dokumen Desain Teknis & Arsitektur Perangkat Lunak
+  # Arsitektur Sistem Platform Undangan Digital
+## Dokumen Desain T    nis & Arsitektur Perangkat Lunak
 
 **Versi Dokumen:** 1.1.0  
 **Status:** Ditetapkan Berdasarkan Keputusan Model Pembelian & Masa Aktif  

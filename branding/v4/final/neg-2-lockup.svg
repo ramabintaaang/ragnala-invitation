@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 256" width="880" height="256">
+  <title>Gempita - Sculpted Negative G Lockup</title>
+  <g transform="translate(16, 0)">
+    <title>Gempita - Sculpted Negative G</title>
+  <g transform="translate(128, 128) scale(0.85) translate(-128, -128)">
+    <!-- Loop 1: Upper-Left (Crown & Left of G) -->
+    <path fill="#000000" d="
+      M 84,36
+      C 130,36 166,70 168,114
+      L 136,114
+      C 134,88 112,68 84,68
+      C 56,68 34,90 34,118
+      C 34,132 40,144 48,154
+      L 24,178
+      C 12,162 4,141 4,118
+      C 4,70 40,36 84,36
+      Z
+    "/>
+    <!-- Loop 2: Lower-Right with G-Spur (Base, Right & Crossbar) -->
+    <path fill="#000000" d="
+      M 172,220
+      C 126,220 90,186 88,142
+      L 120,142
+      C 122,168 144,188 172,188
+      C 200,188 222,166 222,138
+      L 222,116
+      L 136,116
+      L 136,144
+      L 190,144
+      C 190,154 182,164 172,172
+      L 196,196
+      C 214,178 226,154 226,128
+      L 252,128
+      C 252,176 216,220 172,220
+      Z
+    "/>
+  </g>
+  </g>
+  <text x="270" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="78" font-weight="800" letter-spacing="4" fill="#000000">GEMPITA</text>
+  <text x="274" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="600" letter-spacing="14" fill="#666666">INVITATION</text>
+</svg>

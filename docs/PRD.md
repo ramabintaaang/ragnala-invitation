@@ -1,7 +1,8 @@
 # Product Requirements Document (PRD)
-## Platform Undangan Digital Multi-Template ("Berkah Bahagia")
+## Platform Undangan Digital Multi-Template ("Gempita Invitation")
+> *Tagline: "Setiap kabar bahagia layak dirayakan dengan meriah."*
 
-**Versi Dokumen:** 1.1.0  
+**Versi Dokumen:** 1.2.0  
 **Status:** Ditetapkan Berdasarkan Keputusan Final Model Pembelian & Masa Aktif  
 **Target Rilis:** Tahap MVP (Minimum Viable Product)  
 **Basis Teknologi:** Laravel 13, PHP 8.3+, MySQL, Tailwind CSS v4, Vite  
@@ -10,7 +11,7 @@
 
 ## 1. Ringkasan Eksekutif & Visi Produk
 
-Platform **Berkah Bahagia** adalah platform SaaS undangan pernikahan digital modern yang memungkinkan calon pengantin atau penyelenggara acara membuat, mengelola, dan mempublikasikan undangan berbasis web secara mandiri.
+Platform **Gempita Invitation** adalah platform SaaS undangan pernikahan digital modern dengan filosofi *"Setiap kabar bahagia layak dirayakan dengan meriah."* yang memungkinkan calon pengantin atau penyelenggara acara membuat, mengelola, dan mempublikasikan undangan berbasis web secara mandiri.
 
 Sistem ini menggabungkan fleksibilitas visual dan model bisnis yang teruji:
 - **Model Pembelian Satu Kali (One-Time Purchase):** Setiap undangan dibeli secara terpisah menggunakan saldo dompet (*wallet balance*) pelanggan. Tidak ada skema langganan berkala (*no recurring subscription*) pada tahap awal.
@@ -213,4 +214,57 @@ Untuk memastikan peluncuran yang cepat, stabil, dan minim risiko, ditetapkan bat
 3. **Performa Render Publik:**
    - Pengecekan masa aktif dan resolusi template harus di-cache dan efisien agar tidak membebani server saat ribuan tamu membuka tautan serentak.
 4. **Responsivitas Layar:**
-   - Desain 100% optimal pada ponsel pintar (360px - 480px) dan dibingkai sentral 500px pada desktop view.
+   - Desain 100% optimal pada ponsel pintar (360px - 480px) dan wajib menggunakan arsitektur **Split-Screen Editorial Desktop** pada layar desktop (>= 1024px).
+
+---
+
+## 7. Standar Arsitektur Layout Template (Split-Screen Editorial Standard)
+
+Untuk menjaga konsistensi pengalaman pengguna (*brand identity*) dan mencegah ketidakteraturan desain saat mengadopsi atau menyalin (*copy-porting*) template baru dari sumber eksternal, **seluruh template undangan di platform Gempita Invitation WAJIB mematuhi format tata letak standar berikut**:
+
+```text
+DESKTOP VIEWPORT (>= 1024px)
++-------------------------------------------------------+-----------------------+
+|  KOLOM KIRI: FIXED EDITORIAL SHOWCASE (COVER)        | KOLOM KANAN: FRAME    |
+|  - Lebar: calc(100% - 480px)                          | - Lebar: 480px (Tetap)|
+|  - Posisi: position: fixed; top: 0; left: 0;          | - Margin: auto kiri   |
+|  - Tinggi: 100vh (TERKUNCI / TIDAK IKUT SCROLL)       | - Scrollable Y-Axis   |
+|  - Konten: Foto Cover HD + Overlay Gradien Gelap,    | - Menampung seluruh   |
+|    Lencana "The Wedding Of", Kaligrafi Nama Mempelai, |   konten undangan     |
+|    Kutipan Doa / Ayat, Info Tanggal, Audio Control.   |   dari Cover Gate s/d |
+|                                                       |   Footer Buku Tamu.   |
++-------------------------------------------------------+-----------------------+
+
+MOBILE VIEWPORT (< 1024px)
++-------------------------------------------------------------------------------+
+|  KOLOM KIRI: Tersembunyi (display: none)                                      |
+|  KOLOM KANAN: Mengisi 100% Lebar Layar (width: 100vw; max-width: 100%)       |
++-------------------------------------------------------------------------------+
+```
+
+### 7.1 Spesifikasi Kolom Kiri: Desktop Editorial Showcase
+1. **Posisi Terkunci (*Fixed Position*):**
+   - Wajib menggunakan `position: fixed; top: 0; left: 0; width: calc(100% - 480px); height: 100vh; overflow: hidden; z-index: 10;`.
+   - Kolom ini **DILARANG IKUT TER-SCROLL** saat tamu menggulir isi undangan di kolom kanan.
+2. **Komposisi Visual:**
+   - **Background:** Menampilkan foto sampul (*cover photo*) berkualitas tinggi dengan `background-size: cover; background-position: center;`.
+   - **Overlay:** Gradien atmosfer tematik (misal: linear gradient 180deg dari semi-transparan ke gelap) agar teks kontras dan terbaca jelas.
+   - **Lencana Acara (*Badge*):** Tag pill elegan (misal: "THE WEDDING CELEBRATION" atau tanggal pernikahan).
+   - **Judul Kaligrafi / Nama Pengantin:** Tipografi besar yang mencolok (*Hatolie / Script / Serif*).
+   - **Kutipan / Ayat Suci (*Quote*):** Kutipan romantis atau ayat pembuka (misal: Ar-Rum: 21).
+   - **Kontrol Musik & Footer:** Tombol kontrol audio melayang (*floating play/pause*) atau kredit platform di sudut bawah.
+
+### 7.2 Spesifikasi Kolom Kanan: Invitation Mobile Frame
+1. **Dimensi Frame:**
+   - Pada desktop (>= 1024px): Lebar tetap tepat **`480px`** dengan `margin-left: auto; flex-shrink: 0; min-height: 100vh;`.
+   - Pada ponsel (< 1024px): Lebar otomatis penuh **`100%`** (`width: 100%; max-width: 100%`).
+   - Pembatas visual: Dilengkapi bayangan kedalaman di sisi kiri (`box-shadow: -15px 0 35px rgba(0,0,0,0.45); border-left: 1px solid rgba(255,255,255,0.08);`) agar terpisah tegas dari kolom kiri.
+2. **Kontainer Konten:**
+   - Menampung seluruh pengalaman undangan tamu: Gerbang Pembuka (*Virtual Envelope / Cover Gate*), Sambutan Yth. Tamu Kehormatan, Profil Pengantin, Rangkaian Acara, Galeri, Tanda Kasih, RSVP, dan Buku Doa.
+   - Scrollable vertikal secara mulus (`scroll-behavior: smooth`).
+
+### 7.3 Protokol Adopsi / Kloning Template Baru
+Jika pengembang atau agen menyalin (*copy-porting*) desain dari sumber eksternal (seperti template pihak ketiga yang aslinya satu kolom penuh atau tidak memiliki cover desktop):
+1. **WAJIB DIRESTRUKTURISASI:** Struktur HTML wajib dibungkus ke dalam `.desktop-split-layout` dengan `.desktop-left-side` dan `.invitation-frame-wrap`.
+2. **DILARANG MENGGUNAKAN LAYOUT DESKTOP MELEBAR:** Dilarang merender undangan satu halaman penuh melebar di desktop tanpa pembagian cover editorial kiri.
+3. **KONSISTENSI DATA DEMO:** Seluruh data teks, foto pengantin, dan galeri demo wajib menggunakan pasangan resmi **Kaesang & Erina** yang disuplai oleh backend.

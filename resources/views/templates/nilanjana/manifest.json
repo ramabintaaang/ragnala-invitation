@@ -1,0 +1,34 @@
+{
+    "slug": "nilanjana",
+    "name": "Nilanjana",
+    "series": "Luxury",
+    "version": "1.0.0",
+    "description": "Template pernikahan flagship seri Luxury bernuansa dusty blue serenity & classical botanical romance, ornamen air mancur klasik, bingkai lengkung agung, kepakan kupu-kupu bermekaran, tipografi AstonScript & Bodoni, serta alunan melodi romantis.",
+    "preview_url": null,
+    "thumbnail": "templates/nilanjana/thumbnail-video.jpg",
+    "author": "Gempita Invitation",
+    "color_scheme": "dusty-blue-ivory",
+    "font_heading": "AstonScript",
+    "font_body": "Cormorant Upright",
+    "supported_modules": [
+        "bride_groom",
+        "events",
+        "love_story",
+        "gallery",
+        "gifts",
+        "guests",
+        "rsvp",
+        "wishes",
+        "music",
+        "video"
+    ],
+    "default_config": {
+        "primary_color": "#687e96",
+        "secondary_color": "#9db2c6",
+        "accent_color": "#ffebca",
+        "bg_cream": "#fff8ed",
+        "show_countdown": true,
+        "show_live_stream": true
+    },
+    "view": "templates.nilanjana.index"
+}

@@ -30,14 +30,24 @@
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;">
     @foreach($invitations as $inv)
     <div class="card" style="transition:transform .2s ease,border-color .2s ease;" onmouseover="this.style.transform='translateY(-3px)';this.style.borderColor='rgba(255,255,255,.12)'" onmouseout="this.style.transform='';this.style.borderColor=''">
-        {{-- Cover area --}}
-        <div style="height:120px;background:linear-gradient(135deg,var(--brand-800),var(--surface-4));display:flex;align-items:center;justify-content:center;position:relative;">
-            @if($inv->cover_photo)
-                <img src="{{ Storage::url($inv->cover_photo) }}" alt="Cover" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;">
-            @endif
-            <div style="font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--brand-300);opacity:.6;z-index:1;">♡</div>
+        {{-- Thumbnail / Cover Image Area --}}
+        <div style="height: 160px; position: relative; overflow: hidden; background: #1c1917; display: flex; align-items: center; justify-content: center;">
+            <img src="{{ $inv->cover_url }}"
+                 alt="{{ $inv->title }}"
+                 style="width: 100%; height: 100%; object-fit: cover; object-position: center; position: absolute; inset: 0; transition: transform 0.35s ease;"
+                 onerror="this.onerror=null; this.src='{{ asset('templates/asmaraloka/prewedding-desktop.jpg') }}';"
+                 onmouseover="this.style.transform='scale(1.05)'"
+                 onmouseout="this.style.transform='scale(1)'">
+            <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.6) 100%); pointer-events: none;"></div>
+
+            {{-- Template Pill on Thumbnail --}}
+            <span style="position: absolute; bottom: 10px; left: 12px; z-index: 2; background: rgba(255,255,255,0.92); backdrop-filter: blur(4px); color: #047857; font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 9999px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+                {{ $inv->template->name }}
+            </span>
+
+            {{-- Status Badge on Thumbnail --}}
             <span class="inv-status status-{{ $inv->isExpired() ? 'expired' : $inv->status }}"
-                  style="position:absolute;top:10px;right:10px;">
+                  style="position: absolute; top: 10px; right: 10px; z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,0.25);">
                 {{ $inv->isExpired() ? 'Expired' : ucfirst($inv->status) }}
             </span>
         </div>

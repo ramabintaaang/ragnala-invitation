@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 256" width="880" height="256">
+  <title>Gempita - Joy Ribbon Lockup</title>
+  <g transform="translate(16, 0)">
+    <path fill="#000000" fill-rule="evenodd" d="
+      M 184,72
+      C 169,47 150,32 128,32
+      C 75,32 32,75 32,128
+      C 32,181 75,224 128,224
+      C 178,224 220,185 224,136
+      L 224,120
+      C 224,109 215,100 204,100
+      L 136,100
+      C 125,100 116,109 116,120
+      C 116,131 125,140 136,140
+      L 186,140
+      C 178,168 155,188 128,188
+      C 95,188 68,161 68,128
+      C 68,95 95,68 128,68
+      C 144,68 158,74 168,84
+      Z
+    "/>
+  </g>
+  <text x="270" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="78" font-weight="800" letter-spacing="4" fill="#000000">GEMPITA</text>
+  <text x="274" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="600" letter-spacing="14" fill="#666666">INVITATION</text>
+</svg>

@@ -29,8 +29,8 @@ class InvitationPurchaseTest extends TestCase
 
         $this->template = Template::create([
             'category_id'       => $category->id,
-            'name'              => 'Sekar & Aby',
-            'slug'              => 'sekar-aby',
+            'name'              => 'Asmaraloka',
+            'slug'              => 'asmaraloka',
             'price'             => 75000,
             'active_days'       => 365,
             'is_active'         => true,

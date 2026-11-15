@@ -1,0 +1,31 @@
+{
+    "slug": "asmaraloka",
+    "name": "Asmaraloka",
+    "series": "Luxury",
+    "version": "1.0.0",
+    "description": "Template pernikahan flagship seri Luxury bernuansa botanical anggun, gerbang pernikahan megah, dan fitur multimedia dokumentasi terlengkap.",
+    "preview_url": null,
+    "author": "Gempita Invitation",
+    "color_scheme": "olive-gold",
+    "font_heading": "Hatolie",
+    "font_body": "Cambo",
+    "supported_modules": [
+        "bride_groom",
+        "events",
+        "love_story",
+        "gallery",
+        "gifts",
+        "guests",
+        "rsvp",
+        "wishes",
+        "music",
+        "video"
+    ],
+    "default_config": {
+        "primary_color": "#8e8f51",
+        "secondary_color": "#cfaa64",
+        "show_countdown": true,
+        "show_live_stream": true
+    },
+    "view": "templates.asmaraloka.index"
+}

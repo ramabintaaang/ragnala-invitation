@@ -1,10 +1,11 @@
 # Spesifikasi Sistem Desain (Design System)
-## Platform Undangan Digital Multi-Template "Berkah Bahagia"
+## Platform Undangan Digital Multi-Template "Gempita Invitation"
+> *Tagline: "Setiap kabar bahagia layak dirayakan dengan meriah."*
 
 **Versi Dokumen:** 1.2.0  
 **Status:** Ditetapkan Berdasarkan Audit Referensi Publik & Mockup Dashboard Pilihan  
 **Inspirasi Desain:** 
-1. **Website Publik Undangan:** [Invitato Sekar & Aby](https://invitato.net/template-sekaraby/?code=DUMMY-P0001) *(Modern Javanese Botanical)*
+1. **Website Publik Undangan:** [Invitato Asmaraloka](https://invitato.net/template-sekaraby/?code=DUMMY-P0001) *(Modern Javanese Botanical)*
 2. **Dashboard Pelanggan & Admin:** `dashboard-example.webp` *(Soft Pastel Luxury Minimalist)*
 
 ---
@@ -75,12 +76,12 @@ Antarmuka Dashboard dirancang dengan gaya **Soft Pastel Luxury Minimalist**:
 ---
 
 # BAGIAN B: SISTEM DESAIN WEBSITE PUBLIK UNDANGAN
-*Referensi Visual: Template Sekar & Aby (Modern Javanese Botanical)*
+*Referensi Visual: Template Asmaraloka — Seri Luxury (Modern Javanese Botanical)*
 
 ## 1. Filosofi Estetika Undangan Publik
 
-Template **Sekar & Aby** mengusung nuansa pernikahan adat Jawa klasik yang dipadukan dengan kesegaran modern botanikal:
-- **Sentuhan Alami (Earthy & Botanical):** Dominasi warna krem lembut (*warm ivory*), hijau zaitun (*olive green*), dan sentuhan emas antik (*antique gold*).
+Template **Asmaraloka** (seri flagship **Luxury**) mengusung nuansa pernikahan adat Jawa klasik yang dipadukan dengan kesegaran modern botanikal:
+- **Sentuhan Alami & Megah (Earthy, Botanical & Royal):** Dominasi warna krem lembut (*warm ivory*), hijau zaitun (*olive green*), dan sentuhan emas antik (*antique gold*).
 - **Animasi Organik Halus:** Gerakan mikro-animasi dedaunan melambai, burung terbang melintas perlahan, kupu-kupu mengepakkan sayap, dan kelopak bunga yang bergoyang lembut saat pengguna berinteraksi.
 - **Penyajian Mobile-First:** Lebar konten dibatasi maksimal 500px (`max-w-[500px] mx-auto`) dengan bayangan mewah di tengah layar desktop.
 
@@ -149,13 +150,28 @@ Template **Sekar & Aby** mengusung nuansa pernikahan adat Jawa klasik yang dipad
 
 ---
 
-## 5. Komponen Undangan Publik
-
-1. **Virtual Cover Gate (Layar Pembuka):** Layar 100vh mengunci scroll sebelum tombol "Buka Undangan" ditekan. Dilengkapi animasi burung melintas dan pemutar musik otomatis.
-2. **Kartu Profil Mempelai:** Potret dengan *clip-path* oval vertikal berbingkai floral keemasan dan kupu-kupu melayang.
-3. **Linimasa Kisah Cinta (Love Story Timeline):** Garis vertikal menghubungkan simpul peristiwa.
-4. **Countdown Timer:** 4 kotak penghitung waktu + tombol "Simpan ke Kalender" (Google Calendar).
-5. **Kartu Sesi Acara:** Akad & Resepsi lengkap dengan petunjuk dresscode dan tombol langsung ke Google Maps.
-6. **Tab Tanda Kasih:** Pilihan transfer bank (salin nomor rekening instan) dan kado fisik (salin alamat).
-7. **Dinding Doa (Wishes Wall):** Form ucapan instan dan daftar doa dengan penanda *pinned by admin*.
-8. **Floating Controls Dock:** Tombol musik (Play/Pause), Drawer navigasi samping, dan pengubah bahasa (ID/EN).
+## 5. Komponen Undangan Publik & Hirarki Standar
+ 
+1. **Virtual Cover Gate (Layar Pembuka & Fixed Pinned):**
+   - Layar 100vh mengunci scroll (`overflow: hidden; touch-action: none;`) sebelum tombol "Buka Undangan" ditekan.
+   - Pada desktop split view, kolom editorial kiri wajib terkunci kokoh (`position: fixed; top: 0; left: 0; width: calc(100% - 480px); height: 100vh;`) dengan kolom undangan kanan `margin-left: auto; width: 480px;` sehingga cover kiri tidak pernah ikut ter-scroll saat konten undangan digulir.
+2. **Urutan Standar Section Pasca-Buka Undangan (Standard Section Sequence):**
+   - **Section 0 (Opsional):** *Cinematic Welcoming Motion Video* (pembuka gerbang looping 4-5 detik, auto-scroll halus ke Section 1).
+   - **Section 1 (Wajib Pertama):** **Sambutan Tamu Kehormatan (Yth. Tamu / `guestSection`)**:
+     - Lencana "Tamu Kehormatan"
+     - "Kepada Yth. Bapak/Ibu/Saudara/i:"
+     - Nama Tamu: `{{ $guestName }}`
+     - Pesan sambutan kehormatan kehadiran dan doa restu.
+   - **Section 2:** *Hero Showcase / The Wedding Of* (Nama Pasangan, Foto Arched Prewedding, Tanggal Acara).
+   - **Section 3:** *Kutipan Doa & Ayat Suci* (QS. Ar-Rum: 21 / `quote`).
+   - **Section 4:** *Profil Kedua Mempelai* (`couple`).
+   - **Section 5:** *Save The Date & Hitung Mundur* (`countdown` + Google Calendar).
+   - **Section 6:** *Rangkaian Acara* (`events` - Akad Nikah, Resepsi, Google Maps).
+   - **Section 7:** *Linimasa Kisah Cinta* (`love_story`).
+   - **Section 8:** *Galeri Prewedding & Video* (`gallery` + Lightbox Modal).
+   - **Section 9:** *Konfirmasi Kehadiran* (`rsvp` AJAX).
+   - **Section 10:** *Buku Tamu Digital & Dinding Doa* (`wishes` AJAX).
+   - **Section 11:** *Tanda Kasih Digital & Hadiah Fisik* (`gift`).
+   - **Section 12:** *Penutup & Global Footer Brand* (`<x-invitation-footer theme="..." />`).
+3. **Floating Controls Dock:** Tombol musik putar/jeda dengan putaran piringan melayang, sticky bottom navigation, dan drawer.
+4. **Sticky Botanical Header (Aset Sticky Sepanjang Section):** Ornamen bunga botani dan kilau atas (`glitter.png`, `flower_left.png`, `flower_right.png`) yang terpasang sticky di bagian atas layar (`position: sticky; top: 0; z-index: 90; pointer-events: none; margin-bottom: -95px;`), konsisten menghiasi layar dari section pembuka hingga akhir tanpa menghalangi klik pengguna.

@@ -1,0 +1,37 @@
+{
+    "slug": "gitasmara",
+    "name": "Gitasmara",
+    "series": "Classical Symphony & Romance",
+    "version": "1.0.0",
+    "description": "Template pernikahan flagship seri Symphony of Romance terinspirasi dari keanggunan resital musik klasik, grand piano antik, biola, kupu-kupu bermekaran, dan mawar vintage bernuansa dusty rose blush (#954557). Menghadirkan alunan musik instrumental klasik syahdu, tipografi Bauer Bodoni & Bickham Script, serta editorial split-screen desktop yang memukau.",
+    "preview_url": null,
+    "thumbnail": "templates/gitasmara/cover-piano.png",
+    "author": "Gempita Invitation",
+    "color_scheme": "dusty-rose-blush-wine",
+    "font_heading": "BauerBodoni",
+    "font_script": "BickhamScript",
+    "font_body": "Outfit",
+    "supported_modules": [
+        "bride_groom",
+        "events",
+        "love_story",
+        "gallery",
+        "gifts",
+        "guests",
+        "rsvp",
+        "wishes",
+        "music",
+        "video"
+    ],
+    "default_config": {
+        "primary_color": "#954557",
+        "secondary_color": "#b86277",
+        "accent_rose_gold": "#d8a48f",
+        "bg_blush": "#f9f3f2",
+        "text_dark": "#2d2426",
+        "show_countdown": true,
+        "show_live_stream": true
+    },
+    "view": "templates.gitasmara.index"
+}
+

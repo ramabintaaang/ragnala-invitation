@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Gempita - Grand Archway</title>
+  <!-- Architectural Archway: outer R=88, inner R=52, pillar height 100 -->
+  <path fill="#000000" fill-rule="evenodd" d="
+    M 128,32
+    C 76.6,32 36,72.6 36,124
+    L 36,224
+    L 76,224
+    L 76,124
+    C 76,95.3 99.3,72 128,72
+    C 156.7,72 180,95.3 180,124
+    L 180,224
+    L 220,224
+    L 220,124
+    C 220,72.6 179.4,32 128,32
+    Z
+    M 128,110
+    Q 128,136 102,136
+    Q 128,136 128,162
+    Q 128,136 154,136
+    Q 128,136 128,110
+    Z
+  "/>
+</svg>

@@ -1,5 +1,6 @@
 # Panduan Agen AI (Agent Guidelines)
-## Platform Undangan Digital Multi-Template "Berkah Bahagia"
+## Platform Undangan Digital Multi-Template "Gempita Invitation"
+> *Tagline: "Setiap kabar bahagia layak dirayakan dengan meriah."*
 
 Dokumen ini berisi pedoman operasional dan standar rekayasa perangkat lunak untuk setiap agen AI (Antigravity, Claude Code, Cursor, GitHub Copilot) yang bekerja pada repositori ini.
 
@@ -31,17 +32,41 @@ Platform ini adalah sistem SaaS undangan pernikahan digital berbasis **Laravel 1
 1. **Satu Backend Inti, Banyak Template:**
    - Dilarang membuat tabel baru, model baru, controller baru, atau migration baru hanya untuk menambahkan satu template undangan baru.
    - Semua template visual harus mengonsumsi kontrak data terstandarisasi (`$invitation`, `$couple`, `$events`, `$stories`, `$galleries`, `$gifts`, `$guest`, `$wishes`).
+   - **Standar Data & Foto Demo Template (Wajib Kaesang & Erina):** Seluruh template undangan baru yang dibuat di repositori ini WAJIB menggunakan data dan foto resmi pasangan **Kaesang Pangarep & Erina Gudono** (bukan nama acak dan jangan Rama & Shinta). Aset foto resmi tersedia di `public/templates/asmaraloka/` (`bride.jpg`, `groom.jpg`, `prewedding-desktop.jpg`, `gallery-1.jpg`).
 2. **Pemisahan Data dan Presentasi:**
    - Folder template diisolasi di `resources/views/templates/{template_slug}/`.
    - Setiap template wajib memiliki `manifest.json`.
-3. **Penyajian Mobile-First:**
+3. **Penyajian Standar Split-Screen Desktop & Mobile-First (Wajib Seragam di Seluruh Template):**
    - Setiap template wajib optimal di viewport layar ponsel (360px - 480px).
-   - Pada viewport desktop, sajikan dalam frame ponsel sentral (`max-w-[500px] mx-auto shadow-2xl`) atau split layout yang proporsional.
+   - **Pada layar Desktop (>= 1024px), WAJIB menggunakan Arsitektur Split-Screen Editorial Layout**:
+     - **Kolom Kiri (Editorial Showcase):** Terkunci paten (`position: fixed; top: 0; left: 0; width: calc(100% - 480px); height: 100vh; overflow: hidden; z-index: 10;`). Menampilkan cover photo HD, overlay gradien tematik, judul besar/nama mempelai, quote ayat, dan kontrol musik. Kolom kiri ini **DILARANG IKUT TER-SCROLL**.
+     - **Kolom Kanan (Invitation Mobile Frame):** Menempati sisi kanan (`width: 480px; margin-left: auto; min-height: 100vh;`) dengan bayangan pemisah (`box-shadow: -15px 0 35px rgba(0,0,0,0.45); border-left: 1px solid rgba(255,255,255,0.08);`). Menampung seluruh isi undangan yang dapat digulir (*scrollable*).
+   - **Aturan Adopsi Template Eksternal:** Apabila pengembang atau agen menyalin (*copy-porting*) template baru dari pihak ketiga (Invitato, Viding, Canva, dll.), tata letak desktopnya **WAJIB DIUBAH DAN DISERAGAMKAN** ke format Split-Screen Editorial ini (dilarang membiarkan tampilan desktop satu kolom melebar penuh atau frame mengambang di tengah kosong).
 4. **Keamanan Tanpa Kompromi:**
    - Dilarang menggunakan `eval()` atau `Blade::render()` dari teks input pengguna.
    - Dilarang menulis query SQL mentah di dalam view Blade template.
    - Seluruh input ucapan doa dari publik wajib disanitasi dan di-escape untuk mencegah XSS.
    - Seluruh operasi CRUD di dashboard wajib memvalidasi kepemilikan tenant (`user_id`).
+5. **Perilaku Layar Sampul / Cover Gate (Wajib Fixed, Tidak Boleh Ikut Ter-scroll):**
+   - Layar pembuka (*Cover Gate* / *Virtual Envelope*) WAJIB menggunakan `position: fixed` terhadap viewport (`top: 0; left: 0; width: 100vw; height: 100vh; z-index: 9999;` dan pada desktop `right: 0; width: 480px;`).
+   - Dilarang keras menggunakan `position: absolute` pada cover gate, agar saat pengguna mencoba scroll sebelum undangan dibuka, cover tidak ikut bergeser atau ter-scroll.
+   - Pada viewport desktop dengan model split layout, kolom kiri (*Editorial Showcase*) WAJIB menggunakan `position: fixed; top: 0; left: 0; width: calc(100% - 480px); height: 100vh;` dengan kolom kanan `margin-left: auto; width: 480px;` sehingga cover editorial kiri tetap kokoh diam terkunci dan tidak pernah ikut ter-scroll saat kolom kanan undangan digulir.
+6. **Urutan Standar Section Pasca-Buka Undangan (Section 1 Wajib Sambutan Yth. Tamu):**
+   - Setelah gerbang pembuka dibuka (atau setelah video motion selesai 4-5 detik), **Section Pertama yang WAJIB ditampilkan kepada tamu adalah Sambutan Tamu Kehormatan (Yth. Tamu / `guestSection`)**:
+     - Lencana "Tamu Kehormatan"
+     - Label "Kepada Yth. Bapak/Ibu/Saudara/i:"
+     - Nama Tamu: `{{ $guestName }}`
+     - Pesan sambutan kehormatan.
+   - Baru kemudian diikuti oleh Section The Wedding Of / Ayat Doa / Profil Pengantin.
+   - Jika template memiliki video motion pembuka gerbang, auto-scroll setelah 4-5 detik WAJIB mengarahkan ke Section Yth. Tamu ini (`#guestSection`).
+7. **Ornamen Botanical Sticky dari Section Awal Sampai Akhir:**
+   - Template dengan tema botanical/floral (seperti Nilanjana) WAJIB menyajikan ornamen bunga & kilau atas yang sticky (`position: sticky; top: 0; z-index: 90; pointer-events: none; margin-bottom: -95px;`) sehingga terus menghiasi bagian atas layar secara konsisten dari section pembuka hingga section penutup tanpa menghalangi interaksi tombol pengguna.
+8. **Standar Fitur "Studio Kreasi" (Live Interactive Playground, Wajib di Seluruh Template):**
+   - Seluruh template undangan digital di repositori ini WAJIB menyediakan fitur **"Studio Kreasi"** (Dilarang menggunakan nama *"Imagination Room"* milik kompetitor).
+   - Fitur ini merupakan *client-side sandbox* interaktif di mana pengunjung/calon pembeli dapat menguji coba mengubah (CRUD lokal) nama panggilan, nama lengkap, nama orang tua, foto pengantin (via `FileReader`), nama tamu, dan teks kutipan secara langsung di browser tanpa menyimpan ke database.
+   - Wajib mematuhi kontrak atribut data `data-live="..."` sesuai [Spesifikasi Studio Kreasi](file:///Users/Rama/berkahbahagia/docs/STUDIO_KREASI.md).
+   - Wajib menyediakan tombol panggil Desktop di kolom kiri editorial showcase (`.desktop-kreasi-pill`) dan tombol panggil Mobile yang melayang (`.mobile-kreasi-pill`).
+   - Wajib memiliki tombol aksi "Reset Semula" untuk mengembalikan ke data default resmi Kaesang & Erina, serta tombol konversi "Pakai Template Ini".
 
 ---
 
@@ -93,13 +118,15 @@ Platform ini adalah sistem SaaS undangan pernikahan digital berbasis **Laravel 1
 
 Sebelum memulai implementasi modul apa pun, agen **wajib** merujuk pada dokumen teknis yang relevan di direktori `docs/`:
 
-- [PRD (Kebutuhan Produk)](file:///Users/Rama/berkahbahagia/docs/PRD.md)
-- [Arsitektur Sistem](file:///Users/Rama/berkahbahagia/docs/ARCHITECTURE.md)
-- [Rancangan Database & ERD](file:///Users/Rama/berkahbahagia/docs/DATABASE.md)
-- [Sistem Desain (Sekar & Aby)](file:///Users/Rama/berkahbahagia/docs/DESIGN_SYSTEM.md)
-- [Panduan Pembuatan Template](file:///Users/Rama/berkahbahagia/docs/TEMPLATE_GUIDE.md)
-- [Kebijakan Keamanan & Privasi](file:///Users/Rama/berkahbahagia/docs/SECURITY.md)
-- [Roadmap Implementasi](file:///Users/Rama/berkahbahagia/docs/ROADMAP.md)
+- [PRD (Kebutuhan Produk)](file:///Users/Rama/gempitainvitation/docs/PRD.md)
+- [Arsitektur Sistem](file:///Users/Rama/gempitainvitation/docs/ARCHITECTURE.md)
+- [Rancangan Database & ERD](file:///Users/Rama/gempitainvitation/docs/DATABASE.md)
+- [Sistem Desain Visual](file:///Users/Rama/gempitainvitation/docs/DESIGN_SYSTEM.md)
+- [Palet Desain Landing Page](file:///Users/Rama/gempitainvitation/docs/LANDING_PAGE_PALETTE.md)
+- [Panduan Pembuatan Template](file:///Users/Rama/gempitainvitation/docs/TEMPLATE_GUIDE.md)
+- [Spesifikasi Studio Kreasi](file:///Users/Rama/gempitainvitation/docs/STUDIO_KREASI.md)
+- [Kebijakan Keamanan & Privasi](file:///Users/Rama/gempitainvitation/docs/SECURITY.md)
+- [Roadmap Implementasi](file:///Users/Rama/gempitainvitation/docs/ROADMAP.md)
 
 ---
 

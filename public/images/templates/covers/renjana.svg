@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 550" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradient: Deep Emerald Teal to Enchanted Forest Night -->
+    <radialGradient id="emeraldBg" cx="50%" cy="40%" r="80%">
+      <stop offset="0%" stop-color="#1F6D71" />
+      <stop offset="50%" stop-color="#12484B" />
+      <stop offset="100%" stop-color="#092527" />
+    </radialGradient>
+
+    <!-- Botanical Gold Gradient -->
+    <linearGradient id="botanicalGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF4BF" />
+      <stop offset="45%" stop-color="#DFAC42" />
+      <stop offset="80%" stop-color="#9C6B1A" />
+      <stop offset="100%" stop-color="#F2D07E" />
+    </linearGradient>
+
+    <!-- Sage Foliage Gradient -->
+    <linearGradient id="sageGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8DA79F" />
+      <stop offset="100%" stop-color="#5F726D" />
+    </linearGradient>
+
+    <!-- Glow Effect -->
+    <filter id="emeraldGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="16" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+
+    <!-- Foliage Leaf Pattern -->
+    <pattern id="leafGrid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M 10 30 Q 30 10 50 30 Q 30 50 10 30 Z" fill="none" stroke="#5F726D" stroke-width="0.8" stroke-opacity="0.16" />
+      <circle cx="30" cy="30" r="2.5" fill="#DFAC42" fill-opacity="0.18" />
+    </pattern>
+  </defs>
+
+  <!-- Background Base -->
+  <rect width="800" height="550" fill="url(#emeraldBg)" />
+  <rect width="800" height="550" fill="url(#leafGrid)" />
+
+  <!-- Ambient Light Glows (Sunlight filtering through canopy) -->
+  <circle cx="400" cy="220" r="210" fill="#DFAC42" opacity="0.14" filter="url(#emeraldGlow)" />
+  <circle cx="200" cy="120" r="150" fill="#1F6D71" opacity="0.25" filter="url(#emeraldGlow)" />
+  <circle cx="620" cy="380" r="180" fill="#5F726D" opacity="0.2" filter="url(#emeraldGlow)" />
+
+  <!-- Outer Architectural Border Frame -->
+  <rect x="24" y="24" width="752" height="502" rx="16" fill="none" stroke="url(#botanicalGold)" stroke-width="2" stroke-opacity="0.5" />
+  <rect x="34" y="34" width="732" height="482" rx="12" fill="none" stroke="#8DA79F" stroke-width="0.75" stroke-dasharray="5,4" stroke-opacity="0.35" />
+
+  <!-- Botanical Vine & Leaf Ornaments on Corners -->
+  <!-- Top-Left Foliage -->
+  <g transform="translate(40, 40)">
+    <path d="M 0 0 C 40 10, 60 30, 80 80 C 60 70, 30 60, 0 0 Z" fill="url(#sageGrad)" opacity="0.6" />
+    <path d="M 10 0 C 50 20, 70 50, 75 95 C 45 80, 20 50, 10 0 Z" fill="url(#botanicalGold)" opacity="0.45" />
+    <circle cx="25" cy="25" r="4" fill="url(#botanicalGold)" />
+  </g>
+  <!-- Top-Right Foliage -->
+  <g transform="translate(760, 40) scale(-1, 1)">
+    <path d="M 0 0 C 40 10, 60 30, 80 80 C 60 70, 30 60, 0 0 Z" fill="url(#sageGrad)" opacity="0.6" />
+    <path d="M 10 0 C 50 20, 70 50, 75 95 C 45 80, 20 50, 10 0 Z" fill="url(#botanicalGold)" opacity="0.45" />
+    <circle cx="25" cy="25" r="4" fill="url(#botanicalGold)" />
+  </g>
+  <!-- Bottom-Left Foliage -->
+  <g transform="translate(40, 510) scale(1, -1)">
+    <path d="M 0 0 C 40 10, 60 30, 80 80 C 60 70, 30 60, 0 0 Z" fill="url(#sageGrad)" opacity="0.6" />
+    <circle cx="25" cy="25" r="4" fill="url(#botanicalGold)" />
+  </g>
+  <!-- Bottom-Right Foliage -->
+  <g transform="translate(760, 510) scale(-1, -1)">
+    <path d="M 0 0 C 40 10, 60 30, 80 80 C 60 70, 30 60, 0 0 Z" fill="url(#sageGrad)" opacity="0.6" />
+    <circle cx="25" cy="25" r="4" fill="url(#botanicalGold)" />
+  </g>
+
+  <!-- Central Botanical Glasshouse / Pavilion Arch -->
+  <g transform="translate(400, 225)">
+    <!-- Palace Garden Gate Arch -->
+    <path d="M -160 120 L -160 -30 C -160 -150, 160 -150, 160 -30 L 160 120 Z" fill="#0D3538" stroke="url(#botanicalGold)" stroke-width="2.5" />
+    <path d="M -145 120 L -145 -25 C -145 -135, 145 -135, 145 -25 L 145 120 Z" fill="none" stroke="#5F726D" stroke-width="1" stroke-dasharray="4,4" stroke-opacity="0.5" />
+
+    <!-- Overhanging Botanical Leaf Vines Inside Arch -->
+    <path d="M -130 -40 Q -80 -100 0 -90 Q 80 -100 130 -40 Q 60 -60 0 -50 Q -60 -60 -130 -40 Z" fill="url(#sageGrad)" opacity="0.75" />
+    
+    <!-- Central Crest Emblem -->
+    <circle cx="0" cy="-60" r="32" fill="#14464A" stroke="url(#botanicalGold)" stroke-width="2" />
+    <circle cx="0" cy="-60" r="26" fill="none" stroke="#DFAC42" stroke-width="0.8" stroke-dasharray="3,3" />
+    <!-- Monogram R -->
+    <text x="0" y="-50" font-family="'Cinzel', 'Playfair Display', serif" font-size="28" font-weight="bold" fill="url(#botanicalGold)" text-anchor="middle">R</text>
+
+    <!-- Typography -->
+    <text x="0" y="8" font-family="'Cinzel', 'Playfair Display', serif" font-size="30" font-weight="bold" letter-spacing="4" fill="#FFFFFF" text-anchor="middle">RENJANA</text>
+    <text x="0" y="30" font-family="'Outfit', sans-serif" font-size="11" font-weight="700" letter-spacing="3" fill="url(#botanicalGold)" text-anchor="middle">LUXURY BOTANICAL SERIES</text>
+    <text x="0" y="50" font-family="'Lora', serif" font-style="italic" font-size="12" fill="#D3E5E1" text-anchor="middle">Deep Emerald • Sage Garden • Gold Accents</text>
+
+    <!-- Delicate Floral Garland Bottom Divider -->
+    <path d="M -80 70 Q 0 85 80 70" fill="none" stroke="url(#botanicalGold)" stroke-width="1.4" />
+    <circle cx="0" cy="77" r="3.5" fill="url(#botanicalGold)" />
+    <circle cx="-40" cy="73" r="2" fill="#5F726D" />
+    <circle cx="40" cy="73" r="2" fill="#5F726D" />
+  </g>
+
+  <!-- Left & Right Floating Botanical Leaf Sprigs -->
+  <g transform="translate(160, 240) rotate(-15)">
+    <path d="M 0 0 C 20 -30, 40 -20, 50 10 C 30 20, 10 10, 0 0 Z" fill="url(#sageGrad)" opacity="0.4" />
+  </g>
+  <g transform="translate(640, 240) rotate(15)">
+    <path d="M 0 0 C -20 -30, -40 -20, -50 10 C -30 20, -10 10, 0 0 Z" fill="url(#sageGrad)" opacity="0.4" />
+  </g>
+
+  <!-- Palette Swatches Display at Bottom Left -->
+  <g transform="translate(60, 475)">
+    <rect x="-10" y="-18" width="185" height="38" rx="19" fill="#0A2A2C" fill-opacity="0.9" stroke="url(#botanicalGold)" stroke-width="1" stroke-opacity="0.5" />
+    <text x="8" y="5" font-family="'Outfit', sans-serif" font-size="10" font-weight="bold" fill="url(#botanicalGold)" letter-spacing="1">PALET WARNA:</text>
+    <circle cx="100" cy="1" r="8" fill="#1F6D71" stroke="#FFF" stroke-width="1.5" />
+    <circle cx="124" cy="1" r="8" fill="#5F726D" stroke="#FFF" stroke-width="1.5" />
+    <circle cx="148" cy="1" r="8" fill="#DFAC42" stroke="#1F6D71" stroke-width="1.5" />
+  </g>
+
+  <!-- Tag Pill at Bottom Right -->
+  <g transform="translate(600, 475)">
+    <rect x="0" y="-18" width="140" height="38" rx="19" fill="#1F6D71" fill-opacity="0.6" stroke="url(#botanicalGold)" stroke-width="1" />
+    <text x="70" y="5" font-family="'Outfit', sans-serif" font-size="11" font-weight="bold" fill="url(#botanicalGold)" text-anchor="middle">EMERALD &amp; GOLD</text>
+  </g>
+</svg>

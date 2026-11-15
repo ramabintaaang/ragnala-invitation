@@ -1,55 +1,99 @@
-<section class="space-y-6">
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Delete Account') }}
-        </h2>
+<div class="card profile-danger-card" x-data="{ showModal: {{ $errors->userDeletion->isNotEmpty() ? 'true' : 'false' }} }">
+    <div class="card-body profile-danger-body">
+        <div class="profile-danger-content">
+            <div class="profile-danger-icon-box">
+                <i data-lucide="alert-triangle"></i>
+            </div>
+            <div class="profile-danger-info">
+                <h3 class="profile-danger-title">Zona Bahaya: Hapus Akun</h3>
+                <p class="profile-danger-desc">
+                    Setelah akun Anda dihapus, semua data profil, undangan pernikahan yang telah dibuat, dan saldo dompet akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.
+                </p>
+            </div>
+        </div>
 
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.') }}
-        </p>
-    </header>
+        <div class="profile-danger-action">
+            <button type="button"
+                    class="btn-danger-outline"
+                    @click="showModal = true">
+                <i data-lucide="trash-2"></i>
+                <span>Hapus Akun Saya</span>
+            </button>
+        </div>
+    </div>
 
-    <x-danger-button
-        x-data=""
-        x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')"
-    >{{ __('Delete Account') }}</x-danger-button>
+    {{-- Confirmation Modal (Alpine.js) --}}
+    <div class="profile-modal-backdrop"
+         x-show="showModal"
+         x-transition.opacity
+         style="display: none;"
+         @keydown.escape.window="showModal = false">
+        <div class="profile-modal-box"
+             @click.away="showModal = false"
+             x-show="showModal"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 transform scale-95"
+             x-transition:enter-end="opacity-100 transform scale-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 transform scale-100"
+             x-transition:leave-end="opacity-0 transform scale-95">
 
-    <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
-        <form method="post" action="{{ route('profile.destroy') }}" class="p-6">
-            @csrf
-            @method('delete')
-
-            <h2 class="text-lg font-medium text-gray-900">
-                {{ __('Are you sure you want to delete your account?') }}
-            </h2>
-
-            <p class="mt-1 text-sm text-gray-600">
-                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
-            </p>
-
-            <div class="mt-6">
-                <x-input-label for="password" value="{{ __('Password') }}" class="sr-only" />
-
-                <x-text-input
-                    id="password"
-                    name="password"
-                    type="password"
-                    class="mt-1 block w-3/4"
-                    placeholder="{{ __('Password') }}"
-                />
-
-                <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />
+            <div class="profile-modal-header">
+                <div class="profile-modal-icon-danger">
+                    <i data-lucide="alert-octagon"></i>
+                </div>
+                <div>
+                    <h4 class="profile-modal-title">Konfirmasi Hapus Akun</h4>
+                    <p class="profile-modal-subtitle">Apakah Anda benar-benar yakin ingin menghapus akun Anda?</p>
+                </div>
+                <button type="button" class="profile-modal-close" @click="showModal = false" aria-label="Tutup">
+                    <i data-lucide="x"></i>
+                </button>
             </div>
 
-            <div class="mt-6 flex justify-end">
-                <x-secondary-button x-on:click="$dispatch('close')">
-                    {{ __('Cancel') }}
-                </x-secondary-button>
+            <div class="profile-modal-content">
+                <p class="profile-modal-warning-text">
+                    Semua riwayat transaksi, katalog undangan yang sedang aktif, dan data profil akan dihapus secara permanen dari server Gempita Invitation. Masukkan kata sandi akun Anda untuk mengonfirmasi.
+                </p>
 
-                <x-danger-button class="ms-3">
-                    {{ __('Delete Account') }}
-                </x-danger-button>
+                <form method="post" action="{{ route('profile.destroy') }}" id="delete-user-form">
+                    @csrf
+                    @method('delete')
+
+                    <div class="profile-form-group" style="margin-top: 16px;">
+                        <label for="delete_password" class="profile-form-label">
+                            Konfirmasi Password Anda <span class="required-star">*</span>
+                        </label>
+                        <div class="profile-input-wrapper">
+                            <span class="profile-input-icon">
+                                <i data-lucide="lock"></i>
+                            </span>
+                            <input id="delete_password"
+                                   name="password"
+                                   type="password"
+                                   class="profile-input {{ $errors->userDeletion->has('password') ? 'is-invalid' : '' }}"
+                                   placeholder="Masukkan password Anda untuk konfirmasi"
+                                   required>
+                        </div>
+                        @if ($errors->userDeletion->has('password'))
+                            <p class="profile-field-error">
+                                <i data-lucide="alert-circle"></i>
+                                <span>{{ $errors->userDeletion->first('password') }}</span>
+                            </p>
+                        @endif
+                    </div>
+                </form>
             </div>
-        </form>
-    </x-modal>
-</section>
+
+            <div class="profile-modal-footer">
+                <button type="button" class="btn-modal-cancel" @click="showModal = false">
+                    Batalkan
+                </button>
+                <button type="submit" form="delete-user-form" class="btn-modal-delete">
+                    <i data-lucide="trash-2"></i>
+                    <span>Ya, Hapus Akun Permanen</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

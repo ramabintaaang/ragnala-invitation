@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Admin') — Berkah Bahagia</title>
+    <title>@yield('title', 'Admin') — Gempita Invitation</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
@@ -19,7 +20,7 @@
             --admin-accent:#6366f1;
         }
         *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-        body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--surface);color:var(--text-1);display:flex;min-height:100vh;}
+        body{font-family:'Outfit',sans-serif;background:var(--surface);color:var(--text-1);display:flex;min-height:100vh;}
         .sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--surface-2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;}
         .sidebar-brand{padding:20px;border-bottom:1px solid var(--border);}
         .sidebar-brand-logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
@@ -80,7 +81,7 @@
         <a href="{{ route('admin.dashboard') }}" class="sidebar-brand-logo">
             <div class="brand-icon">A</div>
             <div>
-                <div class="brand-name">Berkah Bahagia</div>
+                <div class="brand-name">Gempita Invitation</div>
                 <div class="brand-sub">Admin Panel</div>
             </div>
         </a>

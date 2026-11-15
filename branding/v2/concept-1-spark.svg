@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Gempita - Celebration Sparkle</title>
+  <path fill="#000000" fill-rule="evenodd" d="
+    M 128,24
+    Q 128,108 44,128
+    Q 128,148 128,232
+    Q 128,148 212,128
+    Q 128,108 128,24
+    Z
+    M 128,68
+    L 138,118
+    L 188,128
+    L 138,138
+    L 128,188
+    L 118,138
+    L 68,128
+    L 118,118
+    Z
+    M 128,120
+    A 8,8 0 1,0 128,136
+    A 8,8 0 1,0 128,120
+    Z
+  "/>
+</svg>

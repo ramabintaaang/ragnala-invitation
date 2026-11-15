@@ -1,0 +1,35 @@
+{
+    "slug": "arunika",
+    "name": "Arunika",
+    "series": "Heritage Royal",
+    "version": "1.0.0",
+    "description": "Template pernikahan flagship seri Heritage Royal bernuansa merah marun burgundy mewah (#934b60) berpadu aksen emas (#e0af34) dan ivory lembut (#fff8ed). Menghadirkan romansa klasik pewayangan Rama & Shinta, gunungan animated, kelopak bunga berjatuhan, bingkai klasik bertatah ornamen luhur, dan musik latar syahdu.",
+    "preview_url": null,
+    "thumbnail": "templates/arunika/pattern.jpg",
+    "author": "Gempita Invitation",
+    "color_scheme": "burgundy-gold-ivory",
+    "font_heading": "BickhamScript",
+    "font_body": "Lora",
+    "supported_modules": [
+        "bride_groom",
+        "events",
+        "love_story",
+        "gallery",
+        "gifts",
+        "guests",
+        "rsvp",
+        "wishes",
+        "music",
+        "video"
+    ],
+    "default_config": {
+        "primary_color": "#934b60",
+        "secondary_color": "#e0af34",
+        "accent_sage": "#5f726d",
+        "bg_cream": "#fff8ed",
+        "show_countdown": true,
+        "show_live_stream": true
+    },
+    "view": "templates.arunika.index"
+}
+

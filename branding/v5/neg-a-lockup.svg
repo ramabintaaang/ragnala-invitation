@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 256" width="880" height="256">
+  <title>Negative G - Spur Lockup</title>
+  <g transform="translate(16, 0)">
+    <title>Gempita - Negative G Knot (Spur)</title>
+  <g transform="translate(128, 128) scale(0.80) translate(-128, -128)">
+    <!-- Loop 1: Upper-Left Oval Ribbon (Spaced out -10, -10) -->
+    <path fill="#000000" fill-rule="evenodd" d="
+      M 78,34
+      C 122,34 158,70 158,114
+      C 158,132 152,148 142,162
+      L 164,184
+      C 182,164 194,138 194,110
+      C 194,46 142,-6 78,-6
+      C 32,-6 -6,32 -6,78
+      C -6,106 6,132 26,152
+      L 48,130
+      C 38,116 32,100 32,82
+      C 32,56 52,34 78,34
+      Z
+    "/>
+    <!-- Loop 2: Lower-Right Ribbon (Spaced out +10, +10) with horizontal spur forming white G -->
+    <path fill="#000000" fill-rule="evenodd" d="
+      M 178,222
+      C 134,222 98,186 98,142
+      C 98,124 104,108 114,94
+      L 92,72
+      C 74,92 62,118 62,146
+      C 62,210 114,262 178,262
+      C 224,262 262,224 262,178
+      C 262,150 250,124 230,104
+      L 208,126
+      C 218,140 224,156 224,174
+      C 224,200 204,222 178,222
+      Z
+      M 198,118
+      L 136,118
+      L 136,142
+      L 198,142
+      Z
+    "/>
+  </g>
+  </g>
+  <text x="270" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="78" font-weight="800" letter-spacing="4" fill="#000000">GEMPITA</text>
+  <text x="274" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="600" letter-spacing="14" fill="#666666">INVITATION</text>
+</svg>

@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header">
     <h1>Overview Platform</h1>
-    <p>Pantau aktivitas platform Berkah Bahagia secara real-time.</p>
+    <p>Pantau aktivitas platform Gempita Invitation secara real-time.</p>
 </div>
 
 <div class="stats-grid">
