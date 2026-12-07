@@ -15,9 +15,9 @@ class DatabaseSeeder extends Seeder
     {
         // ─── Admin User ───────────────────────────────────────────────────────
         $admin = User::firstOrCreate(
-            ['email' => 'admin@gempitainvitation.id'],
+            ['email' => 'admin@ragnala.com'],
             [
-                'name'     => 'Admin Gempita Invitation',
+                'name'     => 'Admin Invitation by Ragnala',
                 'password' => Hash::make('password'),
                 'role'     => 'admin',
                 'status'   => 'active',
@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
 
         // ─── Demo Customer ────────────────────────────────────────────────────
         $customer = User::firstOrCreate(
-            ['email' => 'demo@gempitainvitation.id'],
+            ['email' => 'demo@ragnala.com'],
             [
                 'name'              => 'Demo Pelanggan',
                 'password'          => Hash::make('password'),
@@ -42,31 +42,59 @@ class DatabaseSeeder extends Seeder
             ['balance' => 500000.00]
         );
 
-        // ─── Template Categories ──────────────────────────────────────────────
-        $catLuxury = TemplateCategory::firstOrCreate(
-            ['slug' => 'luxury'],
+        // ─── Template Categories (2-Level Hierarchy) ──────────────────────────
+        $catWeddingParent = TemplateCategory::firstOrCreate(
+            ['slug' => 'wedding'],
             [
-                'name'        => 'Luxury',
-                'description' => 'Seri template undangan pernikahan flagship dan paling mewah dengan fitur terlengkap.',
+                'parent_id'   => null,
+                'name'        => 'Wedding',
+                'description' => 'Koleksi undangan pernikahan digital dengan berbagai tema adat, premium, hingga modern minimalis.',
                 'sort_order'  => 1,
+                'is_active'   => true,
             ]
         );
 
-        $catWedding = TemplateCategory::firstOrCreate(
-            ['slug' => 'wedding'],
+        $catSyukuranParent = TemplateCategory::firstOrCreate(
+            ['slug' => 'syukuran'],
             [
-                'name'        => 'Pernikahan',
-                'description' => 'Template undangan pernikahan elegan dan romantis.',
+                'parent_id'   => null,
+                'name'        => 'Syukuran & Walimah',
+                'description' => 'Koleksi undangan acara syukuran keluarga seperti walimatul khitan, aqiqah, dan tasyakuran lainnya.',
                 'sort_order'  => 2,
+                'is_active'   => true,
+            ]
+        );
+
+        $catAdat = TemplateCategory::firstOrCreate(
+            ['slug' => 'wedding-adat'],
+            [
+                'parent_id'   => $catWeddingParent->id,
+                'name'        => 'Adat & Budaya Nusantara',
+                'description' => 'Undangan pernikahan bernuansa adat Jawa, keraton, wayang, dan budaya Nusantara.',
+                'sort_order'  => 1,
+                'is_active'   => true,
+            ]
+        );
+
+        $catLuxury = TemplateCategory::firstOrCreate(
+            ['slug' => 'luxury'],
+            [
+                'parent_id'   => $catWeddingParent->id,
+                'name'        => 'Luxury & Premium',
+                'description' => 'Seri template undangan pernikahan flagship dan paling mewah dengan fitur terlengkap.',
+                'sort_order'  => 2,
+                'is_active'   => true,
             ]
         );
 
         $catWedding2 = TemplateCategory::firstOrCreate(
             ['slug' => 'wedding-modern'],
             [
-                'name'        => 'Pernikahan Modern',
+                'parent_id'   => $catWeddingParent->id,
+                'name'        => 'Modern & Minimalis',
                 'description' => 'Template dengan desain modern dan minimalis.',
                 'sort_order'  => 3,
+                'is_active'   => true,
             ]
         );
 
@@ -75,7 +103,7 @@ class DatabaseSeeder extends Seeder
         Template::firstOrCreate(
             ['slug' => 'asmaraloka'],
             [
-                'category_id'       => $catLuxury->id,
+                'category_id'       => $catAdat->id,
                 'name'              => 'Asmaraloka',
                 'price'             => 99000.00,
                 'active_days'       => 365,
@@ -151,7 +179,7 @@ class DatabaseSeeder extends Seeder
         Template::firstOrCreate(
             ['slug' => 'arunika'],
             [
-                'category_id'       => $catLuxury->id,
+                'category_id'       => $catAdat->id,
                 'name'              => 'Arunika',
                 'price'             => 99000.00,
                 'active_days'       => 365,
@@ -198,6 +226,92 @@ class DatabaseSeeder extends Seeder
                     'show_live_stream' => true,
                 ],
                 'thumbnail_url'     => '/templates/gitasmara/cover-piano.png',
+            ]
+        );
+
+        $catKhitanan = TemplateCategory::firstOrCreate(
+            ['slug' => 'khitanan'],
+            [
+                'parent_id'   => $catSyukuranParent->id,
+                'name'        => 'Khitanan',
+                'description' => 'Koleksi undangan digital tasyakuran & walimatul khitan Islami',
+                'sort_order'  => 1,
+                'is_active'   => true,
+            ]
+        );
+
+        TemplateCategory::firstOrCreate(
+            ['slug' => 'aqiqah'],
+            [
+                'parent_id'   => $catSyukuranParent->id,
+                'name'        => 'Aqiqah & Kelahiran',
+                'description' => 'Koleksi undangan tasyakuran aqiqah dan kelahiran buah hati.',
+                'sort_order'  => 2,
+                'is_active'   => true,
+            ]
+        );
+
+        // Flagship Khitanan Template: Khitanan 1 (Emerald Sanctuary & Gold Nusantara)
+        Template::firstOrCreate(
+            ['slug' => 'khitanan-1'],
+            [
+                'category_id'       => $catKhitanan->id,
+                'name'              => 'Khitanan 1',
+                'price'             => 89000.00,
+                'active_days'       => 365,
+                'description'       => 'Template undangan Walimatul Khitan bernuansa hijau zamrud (Emerald Sanctuary) berpadu emas (#D4A84B) & ivory hangat (#FBF7EE), dilengkapi ornamen lentera Islami, doa anak sholeh, Split-Screen Desktop, Studio Kreasi, dan Photobooth.',
+                'version'           => '1.0.0',
+                'is_active'         => true,
+                'is_premium'        => true,
+                'supported_modules' => ['bride_groom', 'events', 'love_story', 'gallery', 'gifts', 'guests', 'rsvp', 'wishes', 'music', 'video'],
+                'default_config'    => [
+                    'landing_category' => 'khitanan',
+                    'category_label'   => 'Khitanan & Walimah',
+                    'series'           => 'Islamic Nusantara Heritage',
+                    'tag'              => 'Khitanan Zamrud Emas',
+                    'primary_color'    => '#0B4F3F',
+                    'secondary_color'  => '#D4A84B',
+                    'bg_cream'         => '#FBF7EE',
+                    'cover'            => '/images/templates/covers/khitanan-1.svg',
+                    'features'         => ['Split-Screen Desktop', 'Doa Walimatul Khitan', 'Studio Kreasi', 'Photobooth Acara'],
+                    'font_heading'     => 'Cormorant Garamond',
+                    'font_body'        => 'Plus Jakarta Sans',
+                    'show_countdown'   => true,
+                    'show_live_stream' => true,
+                ],
+                'thumbnail_url'     => '/images/templates/covers/khitanan-1.svg',
+            ]
+        );
+
+        // Flagship Khitanan Template: Khitanan 2 (Royal Sapphire Sanctuary & Champagne Gold)
+        Template::firstOrCreate(
+            ['slug' => 'khitanan-2'],
+            [
+                'category_id'       => $catKhitanan->id,
+                'name'              => 'Khitanan 2',
+                'price'             => 89000.00,
+                'active_days'       => 365,
+                'description'       => 'Template undangan Walimatul Khitan bernuansa Royal Sapphire (#122645) berpadu champagne gold (#D4A553) & sky ivory (#F6F9FC), dilengkapi ornamen bintang segi delapan Islami, doa khitan, Split-Screen Desktop, Studio Kreasi, dan Photobooth.',
+                'version'           => '1.0.0',
+                'is_active'         => true,
+                'is_premium'        => true,
+                'supported_modules' => ['bride_groom', 'events', 'love_story', 'gallery', 'gifts', 'guests', 'rsvp', 'wishes', 'music', 'video'],
+                'default_config'    => [
+                    'landing_category' => 'khitanan',
+                    'category_label'   => 'Khitanan & Walimah',
+                    'series'           => 'Seri Lentera Langit',
+                    'tag'              => 'Royal Sapphire Gold',
+                    'primary_color'    => '#122645',
+                    'secondary_color'  => '#D4A553',
+                    'bg_cream'         => '#F6F9FC',
+                    'cover'            => '/images/templates/covers/khitanan-2.svg',
+                    'features'         => ['Split-Screen Desktop', 'Sapphire Arch Gallery', 'Studio Kreasi', 'Photobooth Acara'],
+                    'font_heading'     => 'Cinzel',
+                    'font_body'        => 'Plus Jakarta Sans',
+                    'show_countdown'   => true,
+                    'show_live_stream' => true,
+                ],
+                'thumbnail_url'     => '/images/templates/covers/khitanan-2.svg',
             ]
         );
 

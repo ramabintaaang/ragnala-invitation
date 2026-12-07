@@ -64,6 +64,7 @@ class PublicInvitationController extends Controller
         $wishes   = $invitation->wishes;
 
         $templateSlug = $invitation->template->slug;
+        $isDemo = false;
 
         return view("templates.{$templateSlug}.index", compact(
             'invitation',
@@ -74,6 +75,7 @@ class PublicInvitationController extends Controller
             'gifts',
             'guest',
             'wishes',
+            'isDemo',
         ));
     }
 
@@ -167,8 +169,119 @@ class PublicInvitationController extends Controller
             ->firstOrFail();
 
         $guestName = $request->query('to') ?: ($request->query('code') ?: 'Tamu Undangan (Demo)');
+        $isKhitanan = str_starts_with($template->slug, 'khitanan');
 
-        // Build standardized demo data contract
+        if ($isKhitanan) {
+            $isKhitanan2 = $template->slug === 'khitanan-2';
+            $coverFile = $isKhitanan2 ? 'templates/khitanan-2/cover-desktop.svg' : 'templates/khitanan-1/cover-desktop.jpg';
+            $portraitFile = $isKhitanan2 ? 'templates/khitanan-2/child-portrait.svg' : 'templates/khitanan-1/child-portrait.jpg';
+            $musicFile = $isKhitanan2 ? 'templates/khitanan-2/bg-sound.mp3' : 'templates/khitanan-1/bg-sound.mp3';
+
+            $invitation = new Invitation([
+                'title'         => $isKhitanan2 ? 'Walimatul Khitan Ananda Danish' : 'Walimatul Khitan Ananda Rayyan',
+                'slug'          => $template->slug,
+                'status'        => 'published',
+                'cover_photo'   => asset($coverFile),
+                'quote_title'   => $isKhitanan2 ? 'Doa Tasyakuran Khitan' : 'Doa Anak Sholeh',
+                'quote_content' => $isKhitanan2
+                    ? 'Ya Allah, anugerahkanlah kepada putra kami keberanian, keteguhan iman, kesehatan paripurna, serta hati yang senantiasa mencintai Al-Qur\'an dan berbakti kepada kedua orang tuanya.'
+                    : 'Ya Allah, muliakanlah ananda kami dalam ketaatan kepada-Mu, jadikanlah ia anak yang sholeh, berbakti kepada kedua orang tua, cerdas akalnya, serta membawa keberkahan bagi agama, nusa, dan bangsa.',
+                'quote_source'  => 'Doa Orang Tua',
+                'music_url'     => asset($musicFile),
+                'custom_config' => [
+                    'prewedding_video_url' => null,
+                    'livestream_url'       => null,
+                ],
+            ]);
+            $invitation->id = 0;
+            $invitation->setRelation('template', $template);
+
+            $child = new \App\Models\BrideGroom([
+                'gender'      => 'male',
+                'call_name'   => $isKhitanan2 ? 'Danish' : 'Rayyan',
+                'full_name'   => $isKhitanan2 ? 'Danish Farhan Al-Ghifari' : 'Ahmad Rayyan Al-Fatih',
+                'order_text'  => $isKhitanan2 ? 'Putra kedua dari' : 'Putra pertama dari',
+                'father_name' => $isKhitanan2 ? 'Bpk. Ir. Rizky Darmawan' : 'Bpk. H. Hendra Pratama',
+                'mother_name' => $isKhitanan2 ? 'Ibu dr. Nabila Putri' : 'Ibu Hj. Siti Aminah',
+                'instagram'   => null,
+                'photo_url'   => asset($portraitFile),
+                'order_index' => 1,
+            ]);
+            $couple = collect([$child]);
+
+            $events = collect([
+                new \App\Models\Event([
+                    'title'            => $isKhitanan2 ? 'Pembacaan Doa & Walimatul Khitan' : 'Walimatul Khitan & Doa Syukur',
+                    'event_type'       => 'ceremony',
+                    'event_date'       => $isKhitanan2 ? '2026-12-27' : '2026-12-20',
+                    'start_time'       => $isKhitanan2 ? '09:30:00' : '09:00:00',
+                    'end_time'         => '11:30:00',
+                    'timezone'         => 'WIB',
+                    'location_name'    => $isKhitanan2 ? 'Aula Masjid Agung Al-Azhar' : 'Masjid Raya Al-Ikhlas & Kediaman',
+                    'location_address' => $isKhitanan2 ? 'Jl. Sisingamangaraja, Kebayoran Baru, Jakarta Selatan' : 'Jl. Taman Cempaka No. 18, Menteng, Jakarta Pusat',
+                    'google_maps_url'  => 'https://maps.google.com',
+                    'dresscode'        => $isKhitanan2 ? 'Nuansa Navy, Putih atau Biru Muda' : 'Busana Muslim / Sopan & Rapi',
+                    'is_main_event'    => true,
+                    'sort_order'       => 1,
+                ]),
+                new \App\Models\Event([
+                    'title'            => 'Ramah Tamah & Santap Siang',
+                    'event_type'       => 'reception',
+                    'event_date'       => $isKhitanan2 ? '2026-12-27' : '2026-12-20',
+                    'start_time'       => '11:30:00',
+                    'end_time'         => '14:30:00',
+                    'timezone'         => 'WIB',
+                    'location_name'    => $isKhitanan2 ? 'Ruang Pertemuan Sapphire' : 'Pendopo Tamu Kediaman Keluarga',
+                    'location_address' => $isKhitanan2 ? 'Jl. Sisingamangaraja, Kebayoran Baru, Jakarta Selatan' : 'Jl. Taman Cempaka No. 18, Menteng, Jakarta Pusat',
+                    'google_maps_url'  => 'https://maps.google.com',
+                    'dresscode'        => $isKhitanan2 ? 'Formal Rapi' : 'Bebas Rapi / Nuansa Hijau & Krem',
+                    'is_main_event'    => false,
+                    'sort_order'       => 2,
+                ]),
+            ]);
+
+            $stories = collect([
+                new \App\Models\LoveStory(['year_date' => '2018', 'title' => 'Lahir ke Dunia', 'story' => 'Kelahiran ananda menjadi pelita kebahagiaan dan rasa syukur tak terhingga bagi seluruh keluarga.', 'sort_order' => 1]),
+                new \App\Models\LoveStory(['year_date' => '2022', 'title' => 'Langkah Awal Mengaji', 'story' => 'Mulai bersemangat menghafal surat-surat pendek serta belajar adab dan doa harian.', 'sort_order' => 2]),
+                new \App\Models\LoveStory(['year_date' => '2026', 'title' => 'Menunaikan Sunnah Khitan', 'story' => 'Dengan penuh keberanian dan syukur, ananda melangkah menuju masa aqil baligh yang mandiri dan bertakwa.', 'sort_order' => 3]),
+            ]);
+
+            $galleries = collect([
+                new \App\Models\Gallery(['media_url' => asset($portraitFile), 'caption' => 'Potret Ananda ' . ($isKhitanan2 ? 'Danish Farhan Al-Ghifari' : 'Ahmad Rayyan Al-Fatih'), 'sort_order' => 1]),
+                new \App\Models\Gallery(['media_url' => asset($coverFile), 'caption' => 'Suasana Hangat Syukuran Keluarga', 'sort_order' => 2]),
+            ]);
+
+            $gifts = collect([
+                new \App\Models\Gift(['gift_type' => 'bank', 'provider_name' => 'Bank Syariah Indonesia (BSI)', 'account_number' => $isKhitanan2 ? '7987654321' : '7123456789', 'account_holder' => $isKhitanan2 ? 'Rizky Darmawan' : 'Hendra Pratama']),
+                new \App\Models\Gift(['gift_type' => 'bank', 'provider_name' => 'BCA Syariah', 'account_number' => $isKhitanan2 ? '0055443322' : '0098765432', 'account_holder' => $isKhitanan2 ? 'Nabila Putri' : 'Siti Aminah']),
+            ]);
+
+            $guest = new \App\Models\Guest(['name' => $guestName, 'code' => 'DEMO-PREVIEW', 'max_seats' => 2]);
+
+            $callDisplay = $isKhitanan2 ? 'Danish' : 'Rayyan';
+            $wishes = collect([
+                new \App\Models\Wish(['sender_name' => 'Ustadz Ahmad Fauzan & Keluarga', 'message' => "Barakallahu fiikum untuk Ananda {$callDisplay}. Semoga lekas pulih, semakin semangat menuntut ilmu, dan menjadi anak sholeh kebanggaan orang tua.", 'is_approved' => true, 'is_pinned' => true]),
+                new \App\Models\Wish(['sender_name' => 'Keluarga Besar H. Ridwan', 'message' => "Selamat atas khitanannya Ananda {$callDisplay}! Semoga tumbuh sehat, cerdas, dan senantiasa dalam lindungan Allah SWT.", 'is_approved' => true, 'is_pinned' => false]),
+            ]);
+
+            $isDemo = true;
+            $templateSlug = $template->slug;
+
+            return view("templates.{$templateSlug}.index", compact(
+                'invitation',
+                'template',
+                'couple',
+                'events',
+                'stories',
+                'galleries',
+                'gifts',
+                'guest',
+                'wishes',
+                'isDemo',
+            ));
+        }
+
+        // Build standardized demo data contract (Wedding default)
         $invitation = new Invitation([
             'title'         => 'The Wedding of Kaesang & Erina',
             'slug'          => $template->slug,

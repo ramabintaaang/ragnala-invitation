@@ -1,5 +1,5 @@
 # Product Requirements Document (PRD)
-## Platform Undangan Digital Multi-Template ("Gempita Invitation")
+## Platform Undangan Digital Multi-Template ("Invitation by Ragnala")
 > *Tagline: "Setiap kabar bahagia layak dirayakan dengan meriah."*
 
 **Versi Dokumen:** 1.2.0  
@@ -11,7 +11,7 @@
 
 ## 1. Ringkasan Eksekutif & Visi Produk
 
-Platform **Gempita Invitation** adalah platform SaaS undangan pernikahan digital modern dengan filosofi *"Setiap kabar bahagia layak dirayakan dengan meriah."* yang memungkinkan calon pengantin atau penyelenggara acara membuat, mengelola, dan mempublikasikan undangan berbasis web secara mandiri.
+Platform **Invitation by Ragnala** adalah platform SaaS undangan pernikahan digital modern dengan filosofi *"Setiap kabar bahagia layak dirayakan dengan meriah."* yang memungkinkan calon pengantin atau penyelenggara acara membuat, mengelola, dan mempublikasikan undangan berbasis web secara mandiri.
 
 Sistem ini menggabungkan fleksibilitas visual dan model bisnis yang teruji:
 - **Model Pembelian Satu Kali (One-Time Purchase):** Setiap undangan dibeli secara terpisah menggunakan saldo dompet (*wallet balance*) pelanggan. Tidak ada skema langganan berkala (*no recurring subscription*) pada tahap awal.
@@ -220,7 +220,7 @@ Untuk memastikan peluncuran yang cepat, stabil, dan minim risiko, ditetapkan bat
 
 ## 7. Standar Arsitektur Layout Template (Split-Screen Editorial Standard)
 
-Untuk menjaga konsistensi pengalaman pengguna (*brand identity*) dan mencegah ketidakteraturan desain saat mengadopsi atau menyalin (*copy-porting*) template baru dari sumber eksternal, **seluruh template undangan di platform Gempita Invitation WAJIB mematuhi format tata letak standar berikut**:
+Untuk menjaga konsistensi pengalaman pengguna (*brand identity*) dan mencegah ketidakteraturan desain saat mengadopsi atau menyalin (*copy-porting*) template baru dari sumber eksternal, **seluruh template undangan di platform Invitation by Ragnala WAJIB mematuhi format tata letak standar berikut**:
 
 ```text
 DESKTOP VIEWPORT (>= 1024px)

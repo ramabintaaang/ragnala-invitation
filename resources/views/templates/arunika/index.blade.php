@@ -1,15 +1,39 @@
 @php
+    $isDemoMode = ! empty($isDemo) || empty($invitation->id) || request()->routeIs('template.demo');
+    $isDemo = $isDemoMode;
+
     $bride = $couple->firstWhere('gender', 'female') ?? $couple->first();
     $groom = $couple->firstWhere('gender', 'male') ?? $couple->last();
 
+    $brideCall   = $bride?->call_name ?: ($isDemoMode ? 'Erina' : '');
+    $brideFull   = ($bride?->full_name ?? $bride?->name) ?: ($isDemoMode ? 'Erina Sofia Gudono, B.A., M.P.A.' : '');
+    $brideOrder  = $bride?->order_text ?: ($isDemoMode ? 'Putri ketiga dari pasangan:' : '');
+    $brideFather = $bride?->father_name ?: ($isDemoMode ? 'Alm. Prof. Dr. Mohammad Gudono, MBA.' : '');
+    $brideMother = $bride?->mother_name ?: ($isDemoMode ? 'Dra. Sofiatun Gudono, M.Si.' : '');
+    $brideParentsText = trim(implode(' & ', array_filter([$brideFather, $brideMother])));
+    $brideIg     = $bride?->instagram_username ?? $bride?->instagram ?? '';
+
+    $groomCall   = $groom?->call_name ?: ($isDemoMode ? 'Kaesang' : '');
+    $groomFull   = ($groom?->full_name ?? $groom?->name) ?: ($isDemoMode ? 'Kaesang Pangarep, B.Sc.' : '');
+    $groomOrder  = $groom?->order_text ?: ($isDemoMode ? 'Putra bungsu dari pasangan:' : '');
+    $groomFather = $groom?->father_name ?: ($isDemoMode ? 'Ir. H. Joko Widodo' : '');
+    $groomMother = $groom?->mother_name ?: ($isDemoMode ? 'Hj. Iriana' : '');
+    $groomParentsText = trim(implode(' & ', array_filter([$groomFather, $groomMother])));
+    $groomIg     = $groom?->instagram_username ?? $groom?->instagram ?? '';
+
+    $coupleDisplayNames = trim(implode(' & ', array_filter([$brideCall, $groomCall])));
+    $coupleDisplayNamesReverse = trim(implode(' & ', array_filter([$groomCall, $brideCall])));
+    $quoteContentText = $invitation->quote_content ?: ($isDemoMode ? 'And of His signs is that He created for you from yourselves mates that you may find tranquillity in them, and He placed between you affection and mercy. Indeed in that are signs for a people who give thought' : '');
+    $quoteRefText     = $invitation->quote_title ?: ($isDemoMode ? 'QS. Ar-Rum: 21' : '');
+
     $firstEvent = $events->first();
-    $mainEventDate = $firstEvent ? $firstEvent->event_date->format('Y-m-d') : now()->addMonths(1)->format('Y-m-d');
-    $mainEventTime = $firstEvent ? $firstEvent->start_time : '09:00';
-    $targetDateIso = $mainEventDate . 'T' . $mainEventTime;
+    $mainEventDate = $firstEvent?->event_date ? \Carbon\Carbon::parse($firstEvent->event_date)->format('Y-m-d') : ($isDemoMode ? now()->addMonths(1)->format('Y-m-d') : '');
+    $mainEventTime = $firstEvent?->start_time ? $firstEvent->start_time : ($isDemoMode ? '09:00' : '08:00');
+    $targetDateIso = $mainEventDate !== '' ? ($mainEventDate . 'T' . $mainEventTime) : '';
 
     $bgMusic = $invitation->music_url ?? asset('templates/arunika/bg-sound.mp3');
-    $bridePhoto = $bride?->photo_url ?: asset('templates/arunika/bride.jpg');
-    $groomPhoto = $groom?->photo_url ?: asset('templates/arunika/groom.jpg');
+    $bridePhoto = $bride?->photo_url ?: ($isDemoMode ? asset('templates/arunika/bride.jpg') : '');
+    $groomPhoto = $groom?->photo_url ?: ($isDemoMode ? asset('templates/arunika/groom.jpg') : '');
     $defaultCover = asset('templates/arunika/prewedding-desktop.jpg');
     $coverPhoto = $invitation->cover_url ?: (
         $invitation->cover_photo 
@@ -18,13 +42,17 @@
     );
 
     $primaryEvent = $events->firstWhere('is_main_event', true) ?? $firstEvent;
-    $calendarTitle = urlencode("Pernikahan " . ($bride?->call_name ?? 'Erina') . " & " . ($groom?->call_name ?? 'Kaesang'));
-    $calendarLocation = urlencode(($primaryEvent?->location_name ?? '') . ', ' . ($primaryEvent?->location_address ?? ''));
-    $calStart = \Carbon\Carbon::parse($mainEventDate . ' ' . $mainEventTime);
-    $calEnd = $calStart->copy()->addHours(3);
-    $gcalLink = "https://calendar.google.com/calendar/render?action=TEMPLATE&text={$calendarTitle}&dates=" . $calStart->format('Ymd\THis') . "/" . $calEnd->format('Ymd\THis') . "&details=" . urlencode($invitation->title ?? 'Undangan Pernikahan') . "&location={$calendarLocation}";
+    $calendarTitle = urlencode($invitation->title ?: ($coupleDisplayNames ? "Pernikahan {$coupleDisplayNames}" : 'Undangan Pernikahan'));
+    $calendarLocation = urlencode(trim(($primaryEvent?->location_name ?? '') . ' ' . ($primaryEvent?->location_address ?? '')));
+    $calStart = $mainEventDate !== '' ? \Carbon\Carbon::parse($mainEventDate . ' ' . $mainEventTime) : null;
+    $calEnd = $calStart ? $calStart->copy()->addHours(3) : null;
+    $gcalLink = $calStart
+        ? ("https://calendar.google.com/calendar/render?action=TEMPLATE&text={$calendarTitle}&dates=" . $calStart->format('Ymd\THis') . "/" . $calEnd->format('Ymd\THis') . "&details=" . urlencode($invitation->title ?? 'Undangan Pernikahan') . "&location={$calendarLocation}")
+        : '#';
 
     $guestName = $guest->name ?? request('to', 'Tamu Kehormatan');
+    $rsvpRoute = $isDemoMode ? route('template.demo.rsvp', $invitation->slug ?? 'arunika') : route('invitation.rsvp', $invitation->slug);
+    $wishRoute = $isDemoMode ? route('template.demo.wish', $invitation->slug ?? 'arunika') : route('invitation.wish', $invitation->slug);
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -32,8 +60,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $invitation->title ?? 'The Wedding of Kaesang & Erina' }}</title>
-    <meta name="description" content="Undangan Pernikahan Digital {{ $invitation->title ?? 'Kaesang & Erina' }} - Template Arunika">
+    <title>{{ $invitation->title ?? ($isDemoMode ? 'The Wedding of Kaesang & Erina' : 'Undangan Pernikahan') }}</title>
+    <meta name="description" content="Undangan Pernikahan Digital {{ $invitation->title ?? $coupleDisplayNames }}">
 
     {{-- Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -925,7 +953,7 @@
             max-width: 94%;
             height: 340px;
             margin: 55px auto 0;
-            background: url('{{ asset("templates/arunika/ayat-frame.png") }}') center center / contain no-repeat;
+            background: url('{{ asset("templates/arunika/ayat-frame.webp") }}') center center / contain no-repeat;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1416,13 +1444,13 @@
 
         <div class="cover-card-box">
             {{-- Butterfly decoration --}}
-            <img src="{{ asset('templates/arunika/butterfly.png') }}" class="cover-butterfly" alt="Butterfly">
+            <img src="{{ asset('templates/arunika/butterfly.webp') }}" class="cover-butterfly" alt="Butterfly">
 
             {{-- Gunungan wayang --}}
-            <img src="{{ asset('templates/arunika/gunungan.png') }}" class="cover-gunungan" alt="Gunungan">
+            <img src="{{ asset('templates/arunika/gunungan.webp') }}" class="cover-gunungan" alt="Gunungan">
 
             <div class="cover-heading">THE WEDDING CELEBRATION OF</div>
-            <div class="cover-names" data-live="couple-title">{{ $bride?->call_name ?? 'Erina' }} & {{ $groom?->call_name ?? 'Kaesang' }}</div>
+            <div class="cover-names" data-live="couple-title">{{ $coupleDisplayNames ?: $invitation->title }}</div>
 
             <div class="cover-guest-pill">
                 <div style="font-family: var(--arun-font-sans); font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--arun-muted); margin-bottom: 4px;">
@@ -1454,13 +1482,17 @@
         <aside class="desktop-left-side">
             <div>
                 <div class="desktop-left-heading">THE WEDDING OF</div>
-                <h1 class="desktop-left-names" data-live="couple-title">{{ $bride?->call_name ?? 'Erina' }} & {{ $groom?->call_name ?? 'Kaesang' }}</h1>
+                <h1 class="desktop-left-names" data-live="couple-title">{{ $coupleDisplayNames ?: $invitation->title }}</h1>
+                @if($quoteContentText !== '')
                 <p class="desktop-left-desc" data-live="quote-text">
-                    "And of His signs is that He created for you from yourselves mates that you may find tranquillity in them, and He placed between you affection and mercy. Indeed in that are signs for a people who give thought"
+                    "{{ $quoteContentText }}"
                 </p>
+                @endif
+                @if($quoteRefText !== '')
                 <div class="desktop-left-ref" data-live="quote-ref">
-                    ({{ $invitation->quote_title ?? 'QS. Ar-Rum: 21' }})
+                    ({{ trim($quoteRefText, '()') }})
                 </div>
+                @endif
             </div>
 
             <div class="desktop-left-bottom-bar">
@@ -1540,7 +1572,7 @@
 
                     {{-- 3. Big Couple Name (Noto Serif Display Italic) --}}
                     <h1 class="arun-couple-main-title" data-live="couple-title">
-                        {{ $bride?->call_name ?? 'Erina' }} & {{ $groom?->call_name ?? 'Kaesang' }}
+                        {{ $coupleDisplayNames ?: $invitation->title }}
                     </h1>
 
                     {{-- 4. Welcoming Announcement Text --}}
@@ -1549,32 +1581,38 @@
                     </p>
 
                     {{-- 5. Iconic Arched Ayat Frame with Gold Monogram & Butterfly --}}
+                    @if($invitation->isSectionVisible('quote') && ($quoteContentText !== '' || $quoteRefText !== ''))
                     <div class="arun-ayat-frame-box">
                         {{-- Gold Calligraphy Monogram Logo --}}
                         <img src="{{ asset('templates/arunika/logo.png') }}" class="arun-ayat-logo" alt="Logo">
 
                         {{-- Butterfly Decoration --}}
-                        <img src="{{ asset('templates/arunika/butterfly.png') }}" class="arun-ayat-butterfly animation__butterfly" alt="Butterfly">
+                        <img src="{{ asset('templates/arunika/butterfly.webp') }}" class="arun-ayat-butterfly animation__butterfly" alt="Butterfly">
 
                         {{-- Inside Arched Frame Text --}}
                         <div class="arun-ayat-inner-text">
+                            @if($quoteContentText !== '')
                             <p class="arun-ayat-quote" data-live="quote-text">
-                                And of His signs is that He created for you from yourselves mates that you may find tranquillity in them, and He placed between you affection and mercy. Indeed in that are signs for a people who give thought
+                                {{ $quoteContentText }}
                             </p>
+                            @endif
+                            @if($quoteRefText !== '')
                             <div class="arun-ayat-ref" data-live="quote-ref">
-                                (QS. Ar-Rum: 21)
+                                ({{ trim($quoteRefText, '()') }})
                             </div>
+                            @endif
                         </div>
                     </div>
+                    @endif
 
                     {{-- 6. Layered Lush Flower Bed at the Bottom of Section 1 --}}
                     <div class="arun-bottom-flower-bed">
-                        <img src="{{ asset('templates/arunika/bottom-flower-a.png') }}" class="animation__flower b-flower-1" alt="">
+                        <img src="{{ asset('templates/arunika/bottom-flower-a.webp') }}" class="animation__flower b-flower-1" alt="">
                         <img src="{{ asset('templates/arunika/bottom-flower-b.png') }}" class="animation__flower b-flower-2" alt="">
                         <img src="{{ asset('templates/arunika/bottom-flower-c.png') }}" class="animation__flower b-flower-3" alt="">
                         <img src="{{ asset('templates/arunika/bottom-flower-d.png') }}" class="animation__flower b-flower-4" alt="">
                         <img src="{{ asset('templates/arunika/bottom-flower-e.png') }}" class="animation__flower b-flower-5" alt="">
-                        <img src="{{ asset('templates/arunika/bottom-flower-g.png') }}" class="animation__flower b-flower-6" alt="">
+                        <img src="{{ asset('templates/arunika/bottom-flower-g.webp') }}" class="animation__flower b-flower-6" alt="">
                         <img src="{{ asset('templates/arunika/bottom-flower-f.png') }}" class="animation__flower b-flower-7" alt="">
                     </div>
                 </section>
@@ -1585,6 +1623,7 @@
                 </div>
 
                 {{-- ── SECTION 2: KEDUA MEMPELAI (THE LOVING COUPLE) ───────── --}}
+                @if($invitation->isSectionVisible('couple') && ($groomCall !== '' || $groomFull !== '' || $brideCall !== '' || $brideFull !== '' || $isDemoMode))
                 <section class="arun-section" style="padding-top: 10px;">
                     <div style="font-family: var(--arun-font-serif); font-size: 1.25rem; font-style: italic; color: var(--arun-muted); margin-bottom: 24px;">
                         the loving couple
@@ -1593,56 +1632,76 @@
                     <img src="{{ asset('templates/arunika/top-divider.png') }}" class="arun-divider" alt="Divider">
 
                     {{-- Groom --}}
+                    @if($groomCall !== '' || $groomFull !== '' || $groomPhoto !== '' || $isDemoMode)
                     <div class="couple-card">
+                        @if($groomPhoto !== '')
                         <div class="couple-avatar-wrap">
-                            <img src="{{ asset('templates/arunika/couple-frame.png') }}" class="couple-avatar-frame" alt="Frame" loading="lazy" decoding="async">
-                            <img src="{{ $groomPhoto }}" class="couple-avatar-img" alt="{{ $groom?->name ?? 'Kaesang' }}" loading="lazy" decoding="async" data-live="groom-photo">
-                            <img src="{{ asset('templates/arunika/hibiscus.png') }}" class="couple-flower-accent" alt="Hibiscus" loading="lazy" decoding="async">
+                            <img src="{{ asset('templates/arunika/couple-frame.webp') }}" class="couple-avatar-frame" alt="Frame" loading="lazy" decoding="async">
+                            <img src="{{ $groomPhoto }}" class="couple-avatar-img" alt="{{ $groomCall ?: 'Mempelai Pria' }}" loading="lazy" decoding="async" data-live="groom-photo">
+                            <img src="{{ asset('templates/arunika/hibiscus.webp') }}" class="couple-flower-accent" alt="Hibiscus" loading="lazy" decoding="async">
                         </div>
-                        <h3 class="couple-name" data-live="groom-full">{{ $groom?->name ?? 'Kaesang Pangarep, B.Sc.' }}</h3>
-                        <div class="couple-callname" data-live="groom-call">{{ $groom?->call_name ?? 'Kaesang' }}</div>
+                        @endif
+                        @if($groomFull !== '')<h3 class="couple-name" data-live="groom-full">{{ $groomFull }}</h3>@endif
+                        @if($groomCall !== '')<div class="couple-callname" data-live="groom-call">{{ $groomCall }}</div>@endif
+                        @if($groomOrder !== '' || $groomParentsText !== '')
                         <p style="font-size: 0.88rem; color: var(--arun-muted); margin-bottom: 12px;">
-                            Putra bungsu dari pasangan:<br>
+                            @if($groomOrder !== ''){{ $groomOrder }}<br>@endif
+                            @if($groomParentsText !== '')
                             <span data-live="groom-parents" style="font-weight: 600; color: var(--arun-dark);">
-                                {{ ($groom?->father_name ?? 'Ir. H. Joko Widodo') . ' & ' . ($groom?->mother_name ?? 'Hj. Iriana') }}
+                                {{ $groomParentsText }}
                             </span>
+                            @endif
                         </p>
-                        @if($groom?->instagram_username)
-                            <a href="https://instagram.com/{{ ltrim($groom->instagram_username, '@') }}" target="_blank" class="btn-arun-primary" style="padding: 10px 22px; font-size: 0.78rem; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;">
-                                Instagram: {{ '@' . ltrim($groom->instagram_username, '@') }}
+                        @endif
+                        @if($groomIg !== '')
+                            <a href="https://instagram.com/{{ ltrim($groomIg, '@') }}" target="_blank" class="btn-arun-primary" style="padding: 10px 22px; font-size: 0.78rem; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;">
+                                Instagram: {{ '@' . ltrim($groomIg, '@') }}
                             </a>
                         @endif
                     </div>
+                    @endif
 
                     {{-- Rotating Flower Accent between Groom & Bride --}}
+                    @if(($groomCall !== '' || $groomFull !== '' || $isDemoMode) && ($brideCall !== '' || $brideFull !== '' || $isDemoMode))
                     <div style="position: relative; margin: 32px auto; text-align: center;">
-                        <img src="{{ asset('templates/arunika/couple-flower.png') }}" class="animation-rotate-flower" style="width: 52px; height: 52px; margin: 0 auto; display: block;" alt="Flower">
+                        <img src="{{ asset('templates/arunika/couple-flower.webp') }}" class="animation-rotate-flower" style="width: 52px; height: 52px; margin: 0 auto; display: block;" alt="Flower">
                     </div>
+                    @endif
 
                     {{-- Bride --}}
+                    @if($brideCall !== '' || $brideFull !== '' || $bridePhoto !== '' || $isDemoMode)
                     <div class="couple-card">
+                        @if($bridePhoto !== '')
                         <div class="couple-avatar-wrap">
-                            <img src="{{ asset('templates/arunika/couple-frame.png') }}" class="couple-avatar-frame" alt="Frame" loading="lazy" decoding="async">
-                            <img src="{{ $bridePhoto }}" class="couple-avatar-img" alt="{{ $bride?->name ?? 'Erina' }}" loading="lazy" decoding="async" data-live="bride-photo">
-                            <img src="{{ asset('templates/arunika/hibiscus.png') }}" class="couple-flower-accent" alt="Hibiscus" loading="lazy" decoding="async">
+                            <img src="{{ asset('templates/arunika/couple-frame.webp') }}" class="couple-avatar-frame" alt="Frame" loading="lazy" decoding="async">
+                            <img src="{{ $bridePhoto }}" class="couple-avatar-img" alt="{{ $brideCall ?: 'Mempelai Wanita' }}" loading="lazy" decoding="async" data-live="bride-photo">
+                            <img src="{{ asset('templates/arunika/hibiscus.webp') }}" class="couple-flower-accent" alt="Hibiscus" loading="lazy" decoding="async">
                         </div>
-                        <h3 class="couple-name" data-live="bride-full">{{ $bride?->name ?? 'Erina Sofia Gudono, B.A., M.P.A.' }}</h3>
-                        <div class="couple-callname" data-live="bride-call">{{ $bride?->call_name ?? 'Erina' }}</div>
+                        @endif
+                        @if($brideFull !== '')<h3 class="couple-name" data-live="bride-full">{{ $brideFull }}</h3>@endif
+                        @if($brideCall !== '')<div class="couple-callname" data-live="bride-call">{{ $brideCall }}</div>@endif
+                        @if($brideOrder !== '' || $brideParentsText !== '')
                         <p style="font-size: 0.88rem; color: var(--arun-muted); margin-bottom: 12px;">
-                            Putri ketiga dari pasangan:<br>
+                            @if($brideOrder !== ''){{ $brideOrder }}<br>@endif
+                            @if($brideParentsText !== '')
                             <span data-live="bride-parents" style="font-weight: 600; color: var(--arun-dark);">
-                                {{ ($bride?->father_name ?? 'Alm. Prof. Dr. Mohammad Gudono, MBA.') . ' & ' . ($bride?->mother_name ?? 'Dra. Sofiatun Gudono, M.Si.') }}
+                                {{ $brideParentsText }}
                             </span>
+                            @endif
                         </p>
-                        @if($bride?->instagram_username)
-                            <a href="https://instagram.com/{{ ltrim($bride->instagram_username, '@') }}" target="_blank" class="btn-arun-primary" style="padding: 10px 22px; font-size: 0.78rem; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;">
-                                Instagram: {{ '@' . ltrim($bride->instagram_username, '@') }}
+                        @endif
+                        @if($brideIg !== '')
+                            <a href="https://instagram.com/{{ ltrim($brideIg, '@') }}" target="_blank" class="btn-arun-primary" style="padding: 10px 22px; font-size: 0.78rem; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;">
+                                Instagram: {{ '@' . ltrim($brideIg, '@') }}
                             </a>
                         @endif
                     </div>
+                    @endif
                 </section>
+                @endif
 
                 {{-- ── SECTION 4: RANGKAIAN ACARA & COUNTDOWN ───────────────── --}}
+                @if($events->isNotEmpty() || $isDemoMode)
                 <section class="arun-section" style="background: rgba(255, 255, 255, 0.45);">
                     <h2 class="arun-section-title">Hari Bahagia</h2>
                     <div class="arun-section-subtitle">Wedding Events</div>
@@ -1698,13 +1757,14 @@
                         </div>
                     @endforeach
                 </section>
+                @endif
 
                 {{-- ── SECTION 5: KISAH CINTA ("OUR FOREVER BEGINS") ───────── --}}
                 @if(isset($stories) && count($stories) > 0)
                 <section class="arun-section" style="padding-top: 10px;">
                     <div style="position: relative; max-width: 400px; margin: 0 auto 24px; text-align: center;">
                         {{-- Fluttering Butterfly Accent --}}
-                        <img src="{{ asset('templates/arunika/butterfly.png') }}" class="animation__butterfly" style="position: absolute; top: -16px; right: 12px; width: 44px; z-index: 3;" alt="Butterfly">
+                        <img src="{{ asset('templates/arunika/butterfly.webp') }}" class="animation__butterfly" style="position: absolute; top: -16px; right: 12px; width: 44px; z-index: 3;" alt="Butterfly">
 
                         <h2 style="font-family: 'NotoSerifDisplay', 'Lora', serif; font-size: 2.15rem; font-style: italic; color: var(--arun-burgundy); margin-bottom: 6px; letter-spacing: 0.5px; font-weight: 400;">
                             our forever begin...
@@ -1736,7 +1796,7 @@
                             @if(! $loop->last)
                                 <div class="arun-story-connector">
                                     <div class="arun-story-line"></div>
-                                    <img src="{{ asset('templates/arunika/couple-flower.png') }}" class="animation-rotate-flower arun-story-node" alt="">
+                                    <img src="{{ asset('templates/arunika/couple-flower.webp') }}" class="animation-rotate-flower arun-story-node" alt="">
                                     <div class="arun-story-line"></div>
                                 </div>
                             @endif
@@ -1746,20 +1806,31 @@
                 @endif
 
                 {{-- ── SECTION 6: GALERI FOTO ───────────────────────────────── --}}
+                @php
+                    $arunImageGalleries = isset($galleries)
+                        ? $galleries->filter(fn ($g) => in_array($g->media_type, ['image', 'photo']) || empty($g->media_type))->values()
+                        : collect();
+                @endphp
+                @if($invitation->isSectionVisible('gallery') && ($arunImageGalleries->isNotEmpty() || $isDemoMode))
                 <section class="arun-section" style="background: rgba(255, 255, 255, 0.45);">
                     <h2 class="arun-section-title">Galeri Bahagia</h2>
                     <div class="arun-section-subtitle">Moments of Joy</div>
                     <img src="{{ asset('templates/arunika/top-divider.png') }}" class="arun-divider" alt="Divider">
 
                     <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; max-width: 400px; margin: 0 auto;">
-                        @if(isset($galleries) && $galleries->isNotEmpty())
-                            @foreach($galleries as $idx => $g)
+                        @if($arunImageGalleries->isNotEmpty())
+                            @foreach($arunImageGalleries as $idx => $g)
                                 @php
-                                    $gUrl = $g->photo_url ?: ($g->media_url ?: asset('templates/arunika/gallery-' . (($idx % 4) + 1) . '.jpg'));
+                                    $rawUrl = $g->photo_url ?: ($g->media_url ?: '');
+                                    $gUrl = $rawUrl !== ''
+                                        ? ((str_starts_with($rawUrl, 'http://') || str_starts_with($rawUrl, 'https://') || str_starts_with($rawUrl, '/'))
+                                            ? $rawUrl
+                                            : '/storage/' . ltrim($rawUrl, '/'))
+                                        : asset('templates/arunika/gallery-' . (($idx % 4) + 1) . '.jpg');
                                 @endphp
-                                <img src="{{ $gUrl }}" class="gallery-thumb" style="width: 100%; height: 190px; object-fit: cover; border-radius: 12px; border: 1.5px solid var(--arun-gold); cursor: pointer;" alt="{{ $g->caption ?? 'Momen Prewedding Kaesang & Erina ' . ($idx + 1) }}" loading="lazy" decoding="async">
+                                <img src="{{ $gUrl }}" class="gallery-thumb" style="width: 100%; height: 190px; object-fit: cover; border-radius: 12px; border: 1.5px solid var(--arun-gold); cursor: pointer;" alt="{{ $g->caption ?? 'Galeri ' . ($idx + 1) }}" loading="lazy" decoding="async">
                             @endforeach
-                        @else
+                        @elseif($isDemoMode)
                             <img src="{{ asset('templates/arunika/gallery-1.jpg') }}" class="gallery-thumb" style="width: 100%; height: 190px; object-fit: cover; border-radius: 12px; border: 1.5px solid var(--arun-gold); cursor: pointer;" alt="Momen Prewedding Kaesang & Erina 1" loading="lazy" decoding="async">
                             <img src="{{ asset('templates/arunika/gallery-2.jpg') }}" class="gallery-thumb" style="width: 100%; height: 190px; object-fit: cover; border-radius: 12px; border: 1.5px solid var(--arun-gold); cursor: pointer;" alt="Momen Prewedding Kaesang & Erina 2" loading="lazy" decoding="async">
                             <img src="{{ asset('templates/arunika/gallery-3.jpg') }}" class="gallery-thumb" style="width: 100%; height: 190px; object-fit: cover; border-radius: 12px; border: 1.5px solid var(--arun-gold); cursor: pointer;" alt="Momen Prewedding Kaesang & Erina 3" loading="lazy" decoding="async">
@@ -1767,8 +1838,13 @@
                         @endif
                     </div>
                 </section>
+                @endif
+
+                {{-- ── SECTION 6B: WEDDING PHOTOBOOTH (Toggleable) ─────────── --}}
+                <x-wedding-photobooth theme="arunika" :invitation="$invitation" :couple="$couple" :events="$events" />
 
                 {{-- ── SECTION 7: TANDA KASIH DIGITAL ───────────────────────── --}}
+                @if($invitation->isSectionVisible('gift') && ((isset($gifts) && count($gifts) > 0) || $isDemoMode))
                 <section class="arun-section">
                     <h2 class="arun-section-title">Tanda Kasih</h2>
                     <div class="arun-section-subtitle">Wedding Gift</div>
@@ -1796,7 +1872,7 @@
                                 </button>
                             </div>
                         @endforeach
-                    @else
+                    @elseif($isDemoMode)
                         {{-- Default Demo Gifts --}}
                         <div class="gift-box">
                             <div style="font-family: var(--arun-font-sans); font-size: 0.8rem; letter-spacing: 2px; color: var(--arun-gold-dark); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">
@@ -1828,6 +1904,7 @@
                         </div>
                     @endif
                 </section>
+                @endif
 
                 {{-- ── SECTION 8: RSVP & WISHES WALL ────────────────────────── --}}
                 <section class="arun-section" style="background: rgba(255, 255, 255, 0.45);">
@@ -1837,7 +1914,7 @@
 
                     {{-- Form RSVP --}}
                     <div style="background: #fff; border: 1px solid var(--arun-gold); border-radius: 16px; padding: 24px 20px; max-width: 390px; margin: 0 auto 28px; text-align: left; box-shadow: 0 6px 20px rgba(0,0,0,0.06);">
-                        <form id="rsvpForm" method="POST" action="{{ route('template.demo.rsvp', 'arunika') }}">
+                        <form id="rsvpForm" method="POST" action="{{ $rsvpRoute }}">
                             @csrf
                             <input type="hidden" name="invitation_slug" value="{{ $invitation->slug ?? 'arunika' }}">
 
@@ -1877,7 +1954,7 @@
 
                     {{-- Form Doa & Ucapan --}}
                     <div style="background: #fff; border: 1px solid var(--arun-gold); border-radius: 16px; padding: 24px 20px; max-width: 390px; margin: 0 auto; text-align: left; box-shadow: 0 6px 20px rgba(0,0,0,0.06);">
-                        <form id="wishForm" method="POST" action="{{ route('template.demo.wish', 'arunika') }}">
+                        <form id="wishForm" method="POST" action="{{ $wishRoute }}">
                             @csrf
                             <input type="hidden" name="invitation_slug" value="{{ $invitation->slug ?? 'arunika' }}">
 
@@ -1906,7 +1983,7 @@
                                 @foreach($wishes as $wish)
                                     <div style="border-bottom: 1px solid #efe5d8; padding: 10px 0;">
                                         <div style="display: flex; align-items: center; justify-content: space-between;">
-                                            <strong style="color: var(--arun-burgundy); font-size: 0.9rem;">{{ $wish->name }}</strong>
+                                            <strong style="color: var(--arun-burgundy); font-size: 0.9rem;">{{ $wish->sender_name ?? $wish->name }}</strong>
                                             <small style="color: var(--arun-muted); font-size: 0.72rem;">{{ $wish->created_at?->diffForHumans() ?? 'Baru saja' }}</small>
                                         </div>
                                         <p style="font-size: 0.85rem; color: var(--arun-dark); margin-top: 4px; line-height: 1.5;">
@@ -1914,7 +1991,7 @@
                                         </p>
                                     </div>
                                 @endforeach
-                            @else
+                            @elseif($isDemoMode)
                                 <div style="border-bottom: 1px solid #efe5d8; padding: 10px 0;">
                                     <div style="display: flex; align-items: center; justify-content: space-between;">
                                         <strong style="color: var(--arun-burgundy); font-size: 0.9rem;">Keluarga Besar</strong>
@@ -1924,6 +2001,10 @@
                                         Semoga menjadi keluarga yang sakinah, mawaddah, warahmah. Bahagia selalu Kaesang & Erina!
                                     </p>
                                 </div>
+                            @else
+                                <div style="padding: 12px 0; text-align: center; color: var(--arun-muted); font-size: 0.85rem;">
+                                    Belum ada ucapan doa restu.
+                                </div>
                             @endif
                         </div>
                     </div>
@@ -1931,21 +2012,21 @@
 
                 {{-- ── SECTION 9: PENUTUP & FOOTER ─────────────────────────── --}}
                 <footer class="arun-section" style="padding-bottom: 60px;">
-                    <img src="{{ asset('templates/arunika/car.png') }}" style="width: 120px; margin: 0 auto 16px; display: block;" alt="Mobil Pengantin Kaesang & Erina" loading="lazy" decoding="async">
+                    <img src="{{ asset('templates/arunika/car.png') }}" style="width: 120px; margin: 0 auto 16px; display: block;" alt="Mobil Pengantin" loading="lazy" decoding="async">
                     <h2 class="arun-section-subtitle">Matur Nuwun</h2>
                     <p style="font-size: 0.9rem; line-height: 1.8; color: var(--arun-muted); max-width: 360px; margin: 0 auto 18px;">
                         Merupakan suatu kehormatan dan kebahagiaan bagi kami sekeluarga apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.<br><br>
                         Kami yang berbahagia,<br>
                         <strong style="color: var(--arun-burgundy); font-family: var(--arun-font-serif); font-size: 1.35rem;" data-live="couple-title-reverse">
-                            {{ $groom?->call_name ?? 'Kaesang' }} & {{ $bride?->call_name ?? 'Erina' }}
+                            {{ $coupleDisplayNamesReverse ?: $invitation->title }}
                         </strong><br>
                         Beserta Keluarga Besar
                     </p>
 
-                    <img src="{{ asset('templates/arunika/footer-frame.png') }}" style="max-width: 220px; margin: 16px auto;" alt="Bingkai Ornamen Penutup" loading="lazy" decoding="async">
+                    <img src="{{ asset('templates/arunika/footer-frame.webp') }}" style="max-width: 220px; margin: 16px auto;" alt="Bingkai Ornamen Penutup" loading="lazy" decoding="async">
 
                     <div style="font-family: var(--arun-font-sans); font-size: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--arun-muted); margin-top: 24px;">
-                        Gempita Invitation &bull; Arunika Edition
+                        Invitation by Ragnala &bull; Arunika Edition
                     </div>
                 </footer>
 
@@ -2002,29 +2083,29 @@
                 <div class="kreasi-group-title">Mempelai Pria (Groom)</div>
                 <div class="kreasi-field">
                     <label for="skGroomCall" class="kreasi-label">Nama Panggilan Pria</label>
-                    <input type="text" id="skGroomCall" class="kreasi-input" placeholder="Contoh: Kaesang" value="{{ $groom?->call_name ?? 'Kaesang' }}">
+                    <input type="text" id="skGroomCall" class="kreasi-input" placeholder="Contoh: Kaesang" value="{{ $groomCall }}">
                 </div>
                 <div class="kreasi-field">
                     <label for="skGroomFull" class="kreasi-label">Nama Lengkap & Gelar Pria</label>
-                    <input type="text" id="skGroomFull" class="kreasi-input" placeholder="Contoh: Kaesang Pangarep, B.Sc." value="{{ $groom?->name ?? 'Kaesang Pangarep, B.Sc.' }}">
+                    <input type="text" id="skGroomFull" class="kreasi-input" placeholder="Contoh: Kaesang Pangarep, B.Sc." value="{{ $groomFull }}">
                 </div>
                 <div class="kreasi-field">
                     <label for="skGroomParents" class="kreasi-label">Nama Orang Tua Pria</label>
-                    <input type="text" id="skGroomParents" class="kreasi-input" placeholder="Ayah & Ibu Pria" value="{{ ($groom?->father_name ?? 'Ir. H. Joko Widodo') . ' & ' . ($groom?->mother_name ?? 'Hj. Iriana') }}">
+                    <input type="text" id="skGroomParents" class="kreasi-input" placeholder="Ayah & Ibu Pria" value="{{ $groomParentsText }}">
                 </div>
 
                 <div class="kreasi-group-title" style="margin-top: 24px;">Mempelai Wanita (Bride)</div>
                 <div class="kreasi-field">
                     <label for="skBrideCall" class="kreasi-label">Nama Panggilan Wanita</label>
-                    <input type="text" id="skBrideCall" class="kreasi-input" placeholder="Contoh: Erina" value="{{ $bride?->call_name ?? 'Erina' }}">
+                    <input type="text" id="skBrideCall" class="kreasi-input" placeholder="Contoh: Erina" value="{{ $brideCall }}">
                 </div>
                 <div class="kreasi-field">
                     <label for="skBrideFull" class="kreasi-label">Nama Lengkap & Gelar Wanita</label>
-                    <input type="text" id="skBrideFull" class="kreasi-input" placeholder="Contoh: Erina Sofia Gudono, B.A., M.P.A." value="{{ $bride?->name ?? 'Erina Sofia Gudono, B.A., M.P.A.' }}">
+                    <input type="text" id="skBrideFull" class="kreasi-input" placeholder="Contoh: Erina Sofia Gudono, B.A., M.P.A." value="{{ $brideFull }}">
                 </div>
                 <div class="kreasi-field">
                     <label for="skBrideParents" class="kreasi-label">Nama Orang Tua Wanita</label>
-                    <input type="text" id="skBrideParents" class="kreasi-input" placeholder="Ayah & Ibu Wanita" value="{{ ($bride?->father_name ?? 'Alm. Prof. Dr. Mohammad Gudono, MBA.') . ' & ' . ($bride?->mother_name ?? 'Dra. Sofiatun Gudono, M.Si.') }}">
+                    <input type="text" id="skBrideParents" class="kreasi-input" placeholder="Ayah & Ibu Wanita" value="{{ $brideParentsText }}">
                 </div>
             </div>
 
@@ -2064,12 +2145,12 @@
 
                 <div class="kreasi-field" style="margin-top: 20px;">
                     <label for="skQuoteText" class="kreasi-label">Kutipan Ayat / Doa</label>
-                    <textarea id="skQuoteText" rows="4" class="kreasi-input" style="height: auto; resize: vertical;">"And of His signs is that He created for you from yourselves mates that you may find tranquillity in them, and He placed between you affection and mercy. Indeed in that are signs for a people who give thought"</textarea>
+                    <textarea id="skQuoteText" rows="4" class="kreasi-input" style="height: auto; resize: vertical;">{{ $quoteContentText }}</textarea>
                 </div>
 
                 <div class="kreasi-field">
                     <label for="skQuoteRef" class="kreasi-label">Referensi Kutipan</label>
-                    <input type="text" id="skQuoteRef" class="kreasi-input" placeholder="Contoh: QS. Ar-Rum: 21" value="{{ $invitation->quote_title ?? 'QS. Ar-Rum: 21' }}">
+                    <input type="text" id="skQuoteRef" class="kreasi-input" placeholder="Contoh: QS. Ar-Rum: 21" value="{{ $quoteRefText }}">
                 </div>
             </div>
         </div>
@@ -2340,17 +2421,17 @@
             const kreasiBackdrop = document.getElementById('kreasiBackdrop');
 
             const defaultState = {
-                groomCall: '{{ $groom?->call_name ?? 'Kaesang' }}',
-                groomFull: '{{ $groom?->name ?? 'Kaesang Pangarep, B.Sc.' }}',
-                groomParents: '{{ ($groom?->father_name ?? 'Ir. H. Joko Widodo') . ' & ' . ($groom?->mother_name ?? 'Hj. Iriana') }}',
-                groomPhoto: '{{ $groomPhoto }}',
-                brideCall: '{{ $bride?->call_name ?? 'Erina' }}',
-                brideFull: '{{ $bride?->name ?? 'Erina Sofia Gudono, B.A., M.P.A.' }}',
-                brideParents: '{{ ($bride?->father_name ?? 'Alm. Prof. Dr. Mohammad Gudono, MBA.') . ' & ' . ($bride?->mother_name ?? 'Dra. Sofiatun Gudono, M.Si.') }}',
-                bridePhoto: '{{ $bridePhoto }}',
-                guestName: '{{ $guestName }}',
-                quoteText: 'And of His signs is that He created for you from yourselves mates that you may find tranquillity in them, and He placed between you affection and mercy. Indeed in that are signs for a people who give thought',
-                quoteRef: '{{ $invitation->quote_title ?? 'QS. Ar-Rum: 21' }}'
+                groomCall: @json($groomCall),
+                groomFull: @json($groomFull),
+                groomParents: @json($groomParentsText),
+                groomPhoto: @json($groomPhoto),
+                brideCall: @json($brideCall),
+                brideFull: @json($brideFull),
+                brideParents: @json($brideParentsText),
+                bridePhoto: @json($bridePhoto),
+                guestName: @json($guestName),
+                quoteText: @json($quoteContentText),
+                quoteRef: @json($quoteRefText)
             };
 
             function openKreasi() {

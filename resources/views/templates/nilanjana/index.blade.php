@@ -2,12 +2,12 @@
     $bride = $couple->firstWhere('gender', 'female') ?? $couple->first();
     $groom = $couple->firstWhere('gender', 'male') ?? $couple->last();
 
+    $isDemoMode = ! empty($isDemo);
     $guestName = $guest?->name ?? ($demoGuestName ?? request()->query('to') ?? request()->query('code') ?? 'Tamu Undangan');
     $firstEvent = $events->first();
-    $mainEventDate = $firstEvent?->event_date ? \Carbon\Carbon::parse($firstEvent->event_date)->format('Y-m-d') : '2026-12-10';
-    $mainEventTime = $firstEvent?->start_time ? \Carbon\Carbon::parse($firstEvent->start_time)->format('H:i') : '12:30';
+    $mainEventDate = $firstEvent?->event_date ? \Carbon\Carbon::parse($firstEvent->event_date)->format('Y-m-d') : ($isDemoMode ? '2026-12-10' : '');
+    $mainEventTime = $firstEvent?->start_time ? \Carbon\Carbon::parse($firstEvent->start_time)->format('H:i') : ($isDemoMode ? '12:30' : '08:00');
 
-    $isDemoMode = $isDemo ?? false;
     $rsvpRoute = $isDemoMode
         ? route('template.demo.rsvp', $invitation->slug ?? 'nilanjana')
         : route('invitation.rsvp', $invitation->slug);
@@ -15,18 +15,36 @@
         ? route('template.demo.wish', $invitation->slug ?? 'nilanjana')
         : route('invitation.wish', $invitation->slug);
 
+    $brideCall   = $bride?->call_name ?: ($isDemoMode ? 'Erina' : '');
+    $brideFull   = $bride?->full_name ?: ($isDemoMode ? 'Erina Sofia Gudono, B.A., M.P.A.' : '');
+    $brideOrder  = $bride?->order_text ?: ($isDemoMode ? 'Putri ketiga dari' : '');
+    $brideFather = $bride?->father_name ?: ($isDemoMode ? 'Prof. Dr. Gudono, MBA' : '');
+    $brideMother = $bride?->mother_name ?: ($isDemoMode ? 'Dra. Sofiatun Gudono, M.Si' : '');
+
+    $groomCall   = $groom?->call_name ?: ($isDemoMode ? 'Kaesang' : '');
+    $groomFull   = $groom?->full_name ?: ($isDemoMode ? 'Kaesang Pangarep, B.Sc.' : '');
+    $groomOrder  = $groom?->order_text ?: ($isDemoMode ? 'Putra bungsu dari' : '');
+    $groomFather = $groom?->father_name ?: ($isDemoMode ? 'Ir. H. Joko Widodo' : '');
+    $groomMother = $groom?->mother_name ?: ($isDemoMode ? 'Hj. Iriana Joko Widodo' : '');
+
+    $coupleDisplayNames = trim(implode(' & ', array_filter([$brideCall, $groomCall])));
+    $quoteContentText = $invitation->quote_content ?: ($isDemoMode ? 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.' : '');
+    $quoteRefText     = $invitation->quote_title ?: ($isDemoMode ? 'QS. Ar-Rum: 21' : '');
+
     $bgMusic = $invitation->music_url ?? asset('templates/nilanjana/bg-sound.mp3');
 
-    $bridePhoto = $bride?->photo_url ?: asset('templates/nilanjana/bride.jpg');
-    $groomPhoto = $groom?->photo_url ?: asset('templates/nilanjana/groom.jpg');
-    $coverPhoto = $invitation->cover_photo ?: asset('templates/nilanjana/prewedding-desktop.jpg');
+    $bridePhoto = $bride?->photo_url ?: ($isDemoMode ? asset('templates/nilanjana/bride.jpg') : '');
+    $groomPhoto = $groom?->photo_url ?: ($isDemoMode ? asset('templates/nilanjana/groom.jpg') : '');
+    $coverPhoto = $invitation->cover_photo
+        ? (str_starts_with($invitation->cover_photo, 'http') || str_starts_with($invitation->cover_photo, '/') ? $invitation->cover_photo : asset('storage/' . $invitation->cover_photo))
+        : asset('templates/nilanjana/prewedding-desktop.jpg');
 
     $primaryEvent = $events->firstWhere('is_main_event', true) ?? $firstEvent;
-    $calendarTitle = urlencode("Pernikahan " . ($bride?->call_name ?? 'Erina') . " & " . ($groom?->call_name ?? 'Kaesang'));
-    $calendarLocation = urlencode(($primaryEvent?->location_name ?? '') . ', ' . ($primaryEvent?->location_address ?? ''));
-    $calStart = \Carbon\Carbon::parse($mainEventDate . ' ' . $mainEventTime);
-    $calEnd = (clone $calStart)->addHours(4);
-    $calendarDates = $calStart->format('Ymd\THis') . '/' . $calEnd->format('Ymd\THis');
+    $calendarTitle = urlencode($invitation->title ?: ($coupleDisplayNames ? "Pernikahan {$coupleDisplayNames}" : 'Undangan Pernikahan'));
+    $calendarLocation = urlencode(trim(($primaryEvent?->location_name ?? '') . ' ' . ($primaryEvent?->location_address ?? '')));
+    $calStart = $mainEventDate !== '' ? \Carbon\Carbon::parse($mainEventDate . ' ' . $mainEventTime) : null;
+    $calEnd = $calStart ? (clone $calStart)->addHours(4) : null;
+    $calendarDates = $calStart ? ($calStart->format('Ymd\THis') . '/' . $calEnd->format('Ymd\THis')) : '';
     $googleCalUrl = "https://www.google.com/calendar/render?action=TEMPLATE&text={$calendarTitle}&dates={$calendarDates}&location={$calendarLocation}&details=" . urlencode("Undangan Pernikahan: {$invitation->title}");
 @endphp
 <!DOCTYPE html>
@@ -35,11 +53,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $invitation->title ?? 'The Wedding of Kaesang & Erina' }}</title>
-    <meta name="description" content="Undangan Pernikahan Digital {{ $bride?->call_name ?? 'Erina' }} & {{ $groom?->call_name ?? 'Kaesang' }}">
+    <title>{{ $invitation->title ?? ($isDemoMode ? 'The Wedding of Kaesang & Erina' : 'Undangan Pernikahan') }}</title>
+    <meta name="description" content="Undangan Pernikahan Digital {{ $invitation->title ?? $coupleDisplayNames }}">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="{{ $invitation->title ?? 'The Wedding of Kaesang & Erina' }}">
+    <meta property="og:title" content="{{ $invitation->title ?? ($isDemoMode ? 'The Wedding of Kaesang & Erina' : 'Undangan Pernikahan') }}">
     <meta property="og:description" content="Menjadi sebuah kebahagiaan bagi kami untuk mengumumkan awal dari babak baru kehidupan kami bersama.">
     <meta property="og:image" content="{{ $coverPhoto }}">
     <meta property="og:type" content="website">
@@ -1534,7 +1552,7 @@
 <body class="is-locked">
 
     <!-- Audio Element -->
-    <audio id="invitationAudio" loop preload="auto">
+    <audio id="invitationAudio" loop preload="none">
         <source src="{{ $bgMusic }}" type="audio/mp3">
     </audio>
 
@@ -1552,7 +1570,7 @@
 
             <div>
                 <p class="desktop-left-title">The Wedding of</p>
-                <h1 class="desktop-left-names">{{ $bride?->call_name ?? 'Erina' }} & {{ $groom?->call_name ?? 'Kaesang' }}</h1>
+                <h1 class="desktop-left-names">{{ $coupleDisplayNames ?: $invitation->title }}</h1>
                 <p class="desktop-left-desc">
                     Maha Suci Allah yang telah menciptakan makhluk-Nya berpasang-pasangan.
                     Dengan rasa syukur kami mengundang Anda untuk merayakan cinta suci kami.
@@ -1560,7 +1578,7 @@
             </div>
 
             <div class="desktop-left-footer">
-                <p>&copy; {{ date('Y') }} Gempita Invitation. All Rights Reserved.</p>
+                <p>&copy; {{ date('Y') }} Invitation by Ragnala. All Rights Reserved.</p>
             </div>
         </aside>
 
@@ -1574,20 +1592,20 @@
                 <div class="nil-gate-overlay" id="invitationGate">
                     <div class="nil-gate-card">
                         <!-- Top Floral Ornaments -->
-                        <img src="{{ asset('templates/nilanjana/blue_bottom_left.png') }}" class="nil-orn-corner-tl animation__flower" alt="Flower Left">
-                        <img src="{{ asset('templates/nilanjana/blue_bottom_right.png') }}" class="nil-orn-corner-tr animation__flower" alt="Flower Right">
+                        <img src="{{ asset('templates/nilanjana/blue_bottom_left.webp') }}" class="nil-orn-corner-tl animation__flower" alt="Flower Left">
+                        <img src="{{ asset('templates/nilanjana/blue_bottom_right.webp') }}" class="nil-orn-corner-tr animation__flower" alt="Flower Right">
 
                         <!-- Bottom Classical Fountain & Carpet -->
-                        <img src="{{ asset('templates/nilanjana/fountain.png') }}" class="nil-fountain-center" alt="Fountain Ornament">
-                        <img src="{{ asset('templates/nilanjana/white_bottom_left.png') }}" class="nil-orn-bot-left" alt="Corner Flower Left">
-                        <img src="{{ asset('templates/nilanjana/white_bottom_right.png') }}" class="nil-orn-bot-right" alt="Corner Flower Right">
+                        <img src="{{ asset('templates/nilanjana/fountain.webp') }}" class="nil-fountain-center" alt="Fountain Ornament">
+                        <img src="{{ asset('templates/nilanjana/white_bottom_left.webp') }}" class="nil-orn-bot-left" alt="Corner Flower Left">
+                        <img src="{{ asset('templates/nilanjana/white_bottom_right.webp') }}" class="nil-orn-bot-right" alt="Corner Flower Right">
 
                         <!-- Top Brand / Motif -->
                         <div style="z-index: 5;">
                             <!-- Fluttering Butterfly -->
                             <img src="{{ asset('templates/nilanjana/butterfly.png') }}" class="nil-butterfly-badge animation__butterfly" alt="Butterfly">
                             <p class="nil-gate-subtitle">The Wedding Celebration</p>
-                            <h2 class="nil-gate-names">{{ $bride?->call_name ?? 'Erina' }} & {{ $groom?->call_name ?? 'Kaesang' }}</h2>
+                            <h2 class="nil-gate-names">{{ $coupleDisplayNames ?: $invitation->title }}</h2>
                         </div>
 
                         <!-- Guest Salutation Box -->
@@ -1620,8 +1638,8 @@
                     <div class="nil-sticky-header" id="nilStickyHeader" aria-hidden="true">
                         <div class="nil-sticky-inner">
                             <img src="{{ asset('templates/nilanjana/glitter.png') }}" class="nil-sticky-glitter" alt="">
-                            <img src="{{ asset('templates/nilanjana/fixed_top_left.png') }}" class="nil-sticky-flower-left animation__flower" alt="">
-                            <img src="{{ asset('templates/nilanjana/fixed_top_right.png') }}" class="nil-sticky-flower-right animation__flower-invert" alt="">
+                            <img src="{{ asset('templates/nilanjana/fixed_top_left.webp') }}" class="nil-sticky-flower-left animation__flower" alt="">
+                            <img src="{{ asset('templates/nilanjana/fixed_top_right.webp') }}" class="nil-sticky-flower-right animation__flower-invert" alt="">
                         </div>
                     </div>
 
@@ -1635,7 +1653,7 @@
                                    playsinline
                                    muted
                                    loop
-                                   preload="auto"
+                                   preload="metadata"
                                    class="nil-motion-video">
                                 <source src="{{ asset('templates/nilanjana/motion.mp4') }}" type="video/mp4">
                                 <img src="{{ asset('templates/nilanjana/thumbnail-video.jpg') }}" alt="Welcoming Video Poster" style="width: 100%; height: 100%; object-fit: cover;">
@@ -1684,34 +1702,40 @@
                     <!-- ══════════════════════════════════════════════════════════════ -->
                     <section class="nil-hero" id="home">
                         <p class="nil-tagline">THE WEDDING OF</p>
-                        <h2 class="nil-hero-names">{{ $bride?->call_name ?? 'Erina' }} &amp; {{ $groom?->call_name ?? 'Kaesang' }}</h2>
+                        <h2 class="nil-hero-names">{{ $coupleDisplayNames ?: $invitation->title }}</h2>
 
                         <!-- Arched Prewedding Portrait -->
                         <div class="nil-hero-arch-frame">
                             <img src="{{ $coverPhoto }}" class="nil-hero-arch-img" alt="Prewedding Portrait" onerror="this.onerror=null; this.src='{{ asset('templates/nilanjana/prewedding-desktop.jpg') }}';">
                         </div>
 
+                        @if($mainEventDate !== '')
                         <div class="nil-hero-date-badge">
                             <i data-lucide="calendar" style="width: 14px; height: 14px;"></i>
                             <span>{{ \Carbon\Carbon::parse($mainEventDate)->translatedFormat('l, d F Y') }}</span>
                         </div>
+                        @endif
                     </section>
 
                     <!-- SECTION: QUOTE / AYAT SUCI -->
-                    @if($invitation->isSectionVisible('quote'))
+                    @if($invitation->isSectionVisible('quote') && ($quoteContentText !== '' || $quoteRefText !== ''))
                     <section class="nil-section" id="quote">
                         <div class="nil-quote-card">
                             <i data-lucide="quote" class="nil-quote-icon" style="width: 28px; height: 28px;"></i>
+                            @if($quoteContentText !== '')
                             <p class="nil-quote-text">
-                                "{{ $invitation->quote_content ?? 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.' }}"
+                                "{{ $quoteContentText }}"
                             </p>
-                            <p class="nil-quote-source">{{ $invitation->quote_title ?? 'QS. Ar-Rum: 21' }}</p>
+                            @endif
+                            @if($quoteRefText !== '')
+                            <p class="nil-quote-source">{{ $quoteRefText }}</p>
+                            @endif
                         </div>
                     </section>
                     @endif
 
                     <!-- SECTION: MEMPELAI (BRIDE & GROOM) -->
-                    @if($invitation->isSectionVisible('couple'))
+                    @if($invitation->isSectionVisible('couple') && ($brideCall !== '' || $brideFull !== '' || $groomCall !== '' || $groomFull !== '' || $isDemoMode))
                     <section class="nil-section nil-section-alt" id="couple">
                         <div class="nil-section-header">
                             <span class="nil-tagline">Pasangan Mempelai</span>
@@ -1724,17 +1748,23 @@
                         </div>
 
                         <!-- Bride Card -->
+                        @if($brideCall !== '' || $brideFull !== '' || $bridePhoto !== '' || $isDemoMode)
                         <div class="nil-couple-card">
+                            @if($bridePhoto !== '')
                             <div class="nil-couple-photo-wrap">
-                                <img src="{{ $bridePhoto }}" class="nil-couple-photo" alt="{{ $bride?->call_name ?? 'Erina' }}" onerror="this.onerror=null; this.src='{{ asset('templates/nilanjana/bride.jpg') }}';">
+                                <img src="{{ $bridePhoto }}" class="nil-couple-photo" alt="{{ $brideCall }}"@if($isDemoMode) onerror="this.onerror=null; this.src='{{ asset('templates/nilanjana/bride.jpg') }}';"@endif>
                             </div>
-                            <h3 class="nil-couple-name">{{ $bride?->call_name ?? 'Erina' }}</h3>
-                            <p class="nil-couple-fullname">{{ $bride?->full_name ?? 'Erina Sofia Gudono, B.A., M.P.A.' }}</p>
+                            @endif
+                            @if($brideCall !== '')<h3 class="nil-couple-name">{{ $brideCall }}</h3>@endif
+                            @if($brideFull !== '')<p class="nil-couple-fullname">{{ $brideFull }}</p>@endif
+                            @if($brideOrder !== '' || $brideFather !== '' || $brideMother !== '')
                             <p class="nil-couple-parents">
-                                {{ $bride?->order_text ?? 'Putri ketiga dari' }}<br>
-                                <strong>{{ $bride?->father_name ?? 'Prof. Dr. Gudono, MBA' }}</strong><br>
-                                &amp; <strong>{{ $bride?->mother_name ?? 'Dra. Sofiatun Gudono, M.Si' }}</strong>
+                                @if($brideOrder !== ''){{ $brideOrder }}<br>@endif
+                                @if($brideFather !== '')<strong>{{ $brideFather }}</strong>@endif
+                                @if($brideFather !== '' && $brideMother !== '')<br>&amp; @endif
+                                @if($brideMother !== '')<strong>{{ $brideMother }}</strong>@endif
                             </p>
+                            @endif
                             @if($bride?->instagram)
                             <a href="https://instagram.com/{{ ltrim($bride->instagram, '@') }}" target="_blank" rel="noopener noreferrer" class="nil-social-pill">
                                 <i data-lucide="instagram" style="width: 14px; height: 14px;"></i>
@@ -1742,21 +1772,30 @@
                             </a>
                             @endif
                         </div>
+                        @endif
 
+                        @if(($brideCall !== '' || $brideFull !== '' || $isDemoMode) && ($groomCall !== '' || $groomFull !== '' || $isDemoMode))
                         <div class="nil-ampersand-divider">&amp;</div>
+                        @endif
 
                         <!-- Groom Card -->
+                        @if($groomCall !== '' || $groomFull !== '' || $groomPhoto !== '' || $isDemoMode)
                         <div class="nil-couple-card">
+                            @if($groomPhoto !== '')
                             <div class="nil-couple-photo-wrap">
-                                <img src="{{ $groomPhoto }}" class="nil-couple-photo" alt="{{ $groom?->call_name ?? 'Kaesang' }}" onerror="this.onerror=null; this.src='{{ asset('templates/nilanjana/groom.jpg') }}';">
+                                <img src="{{ $groomPhoto }}" class="nil-couple-photo" alt="{{ $groomCall }}"@if($isDemoMode) onerror="this.onerror=null; this.src='{{ asset('templates/nilanjana/groom.jpg') }}';"@endif>
                             </div>
-                            <h3 class="nil-couple-name">{{ $groom?->call_name ?? 'Kaesang' }}</h3>
-                            <p class="nil-couple-fullname">{{ $groom?->full_name ?? 'Kaesang Pangarep, B.Sc.' }}</p>
+                            @endif
+                            @if($groomCall !== '')<h3 class="nil-couple-name">{{ $groomCall }}</h3>@endif
+                            @if($groomFull !== '')<p class="nil-couple-fullname">{{ $groomFull }}</p>@endif
+                            @if($groomOrder !== '' || $groomFather !== '' || $groomMother !== '')
                             <p class="nil-couple-parents">
-                                {{ $groom?->order_text ?? 'Putra bungsu dari' }}<br>
-                                <strong>{{ $groom?->father_name ?? 'Ir. H. Joko Widodo' }}</strong><br>
-                                &amp; <strong>{{ $groom?->mother_name ?? 'Hj. Iriana Joko Widodo' }}</strong>
+                                @if($groomOrder !== ''){{ $groomOrder }}<br>@endif
+                                @if($groomFather !== '')<strong>{{ $groomFather }}</strong>@endif
+                                @if($groomFather !== '' && $groomMother !== '')<br>&amp; @endif
+                                @if($groomMother !== '')<strong>{{ $groomMother }}</strong>@endif
                             </p>
+                            @endif
                             @if($groom?->instagram)
                             <a href="https://instagram.com/{{ ltrim($groom->instagram, '@') }}" target="_blank" rel="noopener noreferrer" class="nil-social-pill">
                                 <i data-lucide="instagram" style="width: 14px; height: 14px;"></i>
@@ -1764,11 +1803,12 @@
                             </a>
                             @endif
                         </div>
+                        @endif
                     </section>
                     @endif
 
                     <!-- SECTION: COUNTDOWN & SAVE THE DATE -->
-                    @if($invitation->isSectionVisible('countdown'))
+                    @if($invitation->isSectionVisible('countdown') && $mainEventDate !== '')
                     <section class="nil-section nil-section-slate" id="countdown">
                         <div class="nil-section-header">
                             <span class="nil-tagline">Save The Date</span>
@@ -1809,7 +1849,7 @@
                     @endif
 
                     <!-- SECTION: JADWAL ACARA (EVENTS) -->
-                    @if($invitation->isSectionVisible('events'))
+                    @if($invitation->isSectionVisible('events') && ($events->isNotEmpty() || $isDemoMode))
                     <section class="nil-section" id="events">
                         <div class="nil-section-header">
                             <span class="nil-tagline">Rangkaian Acara</span>
@@ -1854,6 +1894,7 @@
                             @endif
                         </div>
                         @empty
+                        @if($isDemoMode)
                         <div class="nil-event-card">
                             <span class="nil-event-badge">Akad Nikah</span>
                             <h3 class="nil-event-title">Akad Nikah</h3>
@@ -1864,6 +1905,7 @@
                             <p class="nil-event-loc-name">Pendopo Agung Royal Ambarrukmo</p>
                             <p class="nil-event-loc-address">Jl. Laksda Adisucipto No.81, Sleman, D.I. Yogyakarta</p>
                         </div>
+                        @endif
                         @endforelse
                     </section>
                     @endif
@@ -1897,7 +1939,10 @@
                     @endif
 
                     <!-- SECTION: GALERI (GALLERY) -->
-                    @if($invitation->isSectionVisible('gallery') && $galleries->count() > 0)
+                    @php
+                        $nilImageGalleries = $galleries->filter(fn ($g) => in_array($g->media_type, ['image', 'photo']) || empty($g->media_type));
+                    @endphp
+                    @if($invitation->isSectionVisible('gallery') && $nilImageGalleries->isNotEmpty())
                     <section class="nil-section" id="gallery">
                         <div class="nil-section-header">
                             <span class="nil-tagline">Potret Bahagia</span>
@@ -1910,14 +1955,23 @@
                         </div>
 
                         <div class="nil-gallery-grid">
-                            @foreach($galleries as $gallery)
-                            <div class="nil-gallery-item" onclick="openLightbox('{{ $gallery->media_url }}')">
-                                <img src="{{ $gallery->media_url }}" class="nil-gallery-img" alt="{{ $gallery->caption ?? 'Foto Galeri' }}" loading="lazy" onerror="this.onerror=null; this.src='{{ asset('templates/nilanjana/gallery-1.jpg') }}';">
+                            @foreach($nilImageGalleries as $gallery)
+                            @php
+                                $galUrl = $gallery->media_url ?? '';
+                                $galSrc = (str_starts_with($galUrl, 'http://') || str_starts_with($galUrl, 'https://') || str_starts_with($galUrl, '/'))
+                                    ? $galUrl
+                                    : '/storage/' . ltrim($galUrl, '/');
+                            @endphp
+                            <div class="nil-gallery-item" onclick="openLightbox('{{ $galSrc }}')">
+                                <img src="{{ $galSrc }}" class="nil-gallery-img" alt="{{ $gallery->caption ?? 'Foto Galeri' }}" loading="lazy"@if($isDemoMode) onerror="this.onerror=null; this.src='{{ asset('templates/nilanjana/gallery-1.jpg') }}';"@endif>
                             </div>
                             @endforeach
                         </div>
                     </section>
                     @endif
+
+                    <!-- SECTION: WEDDING PHOTOBOOTH (Toggleable) -->
+                    <x-wedding-photobooth theme="nilanjana" :invitation="$invitation" :couple="$couple" :events="$events" />
 
                     <!-- SECTION: RSVP -->
                     @if($invitation->isSectionVisible('rsvp'))
@@ -2057,7 +2111,7 @@
                     <!-- SECTION: CLOSING & FOOTER -->
                     <section class="nil-section" style="padding-bottom: 40px; text-align: center;">
                         <div style="max-width: 380px; margin: 0 auto 30px;">
-                            <img src="{{ asset('templates/nilanjana/flower_center_left.png') }}" style="width: 50px; margin-bottom: 12px; opacity: 0.8;" alt="Flower">
+                            <img src="{{ asset('templates/nilanjana/flower_center_left.webp') }}" style="width: 50px; margin-bottom: 12px; opacity: 0.8;" alt="Flower">
                             <p style="font-family: var(--nil-font-body); font-size: 1.25rem; color: var(--nil-text-dark); line-height: 1.6; margin-bottom: 20px;">
                                 Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir serta memberikan doa restu kepada kami.
                             </p>
@@ -2065,7 +2119,7 @@
                                 Kami yang berbahagia,
                             </p>
                             <h3 style="font-family: var(--nil-font-script); font-size: 3.8rem; color: var(--nil-primary-dark); line-height: 1.1;">
-                                {{ $bride?->call_name ?? 'Erina' }} &amp; {{ $groom?->call_name ?? 'Kaesang' }}
+                                {{ $coupleDisplayNames ?: $invitation->title }}
                             </h3>
                         </div>
 

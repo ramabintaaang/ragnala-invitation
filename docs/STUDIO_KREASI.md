@@ -2,8 +2,8 @@
 ## Live Interactive Playground & Client-Side Sandbox untuk Seluruh Template
 
 **Versi Dokumen:** 1.1.0  
-**Status:** Wajib (*Mandatory*) untuk seluruh template undangan digital "Gempita Invitation"  
-**Penulis:** Rekayasa Platform Gempita Invitation  
+**Status:** Wajib (*Mandatory*) untuk seluruh template undangan digital "Invitation by Ragnala"  
+**Penulis:** Rekayasa Platform Invitation by Ragnala  
 > *Tagline: "Setiap kabar bahagia layak dirayakan dengan meriah."*
 
 ---
@@ -12,7 +12,7 @@
 
 Pada platform undangan digital komersial (seperti Invitato yang menggunakan nama *"Imagination Room"*), calon pengantin menginginkan kemampuan untuk **mencoba (*test-drive*) template secara langsung** sebelum memutuskan untuk membeli.
 
-Untuk membedakan platform **Gempita Invitation** dengan identitas yang lebih orisinal, anggun, dan profesional, fitur ini resmi dinamai:
+Untuk membedakan platform **Invitation by Ragnala** dengan identitas yang lebih orisinal, anggun, dan profesional, fitur ini resmi dinamai:
 
 > ### 🎨 **Studio Kreasi**
 > *Simulasi Interaktif & Pratinjau Kustomisasi Langsung (In-Browser Playground)*

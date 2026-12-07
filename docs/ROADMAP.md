@@ -1,5 +1,5 @@
 # Rencana Kerja & Roadmap Implementasi (Implementation Roadmap)
-## Tahapan Pengembangan Platform Undangan Digital "Gempita Invitation" (Fokus MVP)
+## Tahapan Pengembangan Platform Undangan Digital "Invitation by Ragnala" (Fokus MVP)
 
 **Versi Dokumen:** 1.1.0  
 **Status:** Disesuaikan Berdasarkan Keputusan Model Pembelian & Batasan Scope MVP  
@@ -31,7 +31,7 @@ Fokus utama MVP adalah menghadirkan alur bisnis inti yang stabil, aman, dan dapa
 
 ```mermaid
 gantt
-    title Roadmap Implementasi MVP Platform Gempita Invitation
+    title Roadmap Implementasi MVP Platform Invitation by Ragnala
     dateFormat  YYYY-MM-DD
     section Fase 0
     Audit Teknis & Dokumentasi PRD/Arsitektur :done, f0, 2026-10-30, 2d

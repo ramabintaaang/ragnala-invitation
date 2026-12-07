@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dashboard') — Gempita Invitation</title>
+    <title>@yield('title', 'Dashboard') — Invitation by Ragnala</title>
     <meta name="description" content="Platform undangan digital pernikahan terpercaya.">
 
     <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -573,36 +573,51 @@
         {{-- Left Sidebar --}}
         <aside class="app-sidebar" id="appSidebar">
             {{-- Brand Logo matching byutie layout --}}
-            <a href="{{ route('customer.dashboard') }}" class="brand-logo">
-                <img src="/images/branding/gempita-symbol-gold.svg" alt="Gempita Invitation" style="width: 28px; height: 28px; object-fit: contain;" />
-                <div class="brand-name">gempita<span style="color: #B3823E;">invitation</span></div>
+            <a href="{{ Auth::user()?->isAdmin() ? route('admin.dashboard') : route('customer.dashboard') }}" class="brand-logo">
+                <img src="/images/branding/ragnala-symbol-gold.svg" alt="Invitation by Ragnala" style="width: 28px; height: 28px; object-fit: contain;" />
+                <div class="brand-name" style="font-size: 1.08rem;">invitation<span style="color: #B3823E;">.ragnala</span></div>
             </a>
 
             {{-- Navigation Items --}}
             <nav class="sidebar-menu">
-                <a href="{{ route('customer.dashboard') }}"
-                   class="nav-item {{ request()->routeIs('dashboard', 'customer.dashboard') ? 'active' : '' }}">
-                    <i data-lucide="layout-grid"></i>
-                    <span>Dashboard</span>
-                </a>
+                @if(Auth::user()?->isAdmin())
+                    <a href="{{ route('admin.dashboard') }}" class="nav-item">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Admin Dashboard</span>
+                    </a>
+                    <a href="{{ route('admin.invitations.index') }}" class="nav-item active">
+                        <i data-lucide="mail-plus"></i>
+                        <span>Undangan Klien</span>
+                    </a>
+                    <a href="{{ route('admin.templates.index') }}" class="nav-item">
+                        <i data-lucide="palette"></i>
+                        <span>Katalog &amp; Landing</span>
+                    </a>
+                @else
+                    <a href="{{ route('customer.dashboard') }}"
+                       class="nav-item {{ request()->routeIs('dashboard', 'customer.dashboard') ? 'active' : '' }}">
+                        <i data-lucide="layout-grid"></i>
+                        <span>Dashboard</span>
+                    </a>
 
-                <a href="{{ route('customer.invitations.index') }}"
-                   class="nav-item {{ (request()->routeIs('customer.invitations.*') && !request()->routeIs('customer.invitations.create')) ? 'active' : '' }}">
-                    <i data-lucide="mail"></i>
-                    <span>Undangan Saya</span>
-                </a>
+                    <a href="{{ route('customer.invitations.index') }}"
+                       class="nav-item {{ (request()->routeIs('customer.invitations.*') && !request()->routeIs('customer.invitations.create')) ? 'active' : '' }}">
+                        <i data-lucide="mail"></i>
+                        <span>Undangan Saya</span>
+                    </a>
 
-                <a href="{{ route('customer.invitations.create') }}"
-                   class="nav-item {{ request()->routeIs('customer.invitations.create') ? 'active' : '' }}">
-                    <i data-lucide="sparkles"></i>
-                    <span>Beli Template</span>
-                </a>
+                    <a href="{{ route('customer.invitations.create') }}"
+                       class="nav-item {{ request()->routeIs('customer.invitations.create') ? 'active' : '' }}">
+                        <i data-lucide="sparkles"></i>
+                        <span>Beli Template</span>
+                    </a>
 
-                <a href="{{ route('customer.wallet.index') }}"
-                   class="nav-item {{ request()->routeIs('customer.wallet.*') ? 'active' : '' }}">
-                    <i data-lucide="credit-card"></i>
-                    <span>Dompet & Saldo</span>
-                </a>
+                    <a href="{{ route('customer.wallet.index') }}"
+                       class="nav-item {{ request()->routeIs('customer.wallet.*') ? 'active' : '' }}">
+                        <i data-lucide="credit-card"></i>
+                        <span>Dompet & Saldo</span>
+                    </a>
+                @endif
 
                 <a href="{{ route('profile.edit') }}"
                    class="nav-item {{ request()->routeIs('profile.*') ? 'active' : '' }}">
@@ -653,7 +668,7 @@
                         </div>
                         <div class="user-info-text">
                             <span class="user-info-name">{{ Auth::user()->name }}</span>
-                            <span class="user-info-role">Pelanggan</span>
+                            <span class="user-info-role">{{ Auth::user()?->isAdmin() ? 'Administrator' : 'Pelanggan' }}</span>
                         </div>
                     </a>
                 </div>

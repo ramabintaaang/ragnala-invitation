@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>{{ $invitation->title ?? 'The Wedding of Kaesang & Erina' }}</title>
-    <meta name="description" content="Undangan Pernikahan Digital {{ $invitation->title ?? 'Kaesang & Erina' }}">
+    <title>{{ $invitation->title ?? ($isDemo ? 'The Wedding of Kaesang & Erina' : 'Undangan Pernikahan') }}</title>
+    <meta name="description" content="Undangan Pernikahan Digital {{ $invitation->title ?? '' }}">
 
     {{-- Favicon --}}
     <link rel="icon" type="image/webp" href="/templates/asmaraloka/bg-header-1.webp">
@@ -2364,23 +2364,848 @@
         .music-widget.playing svg {
             animation: spinSlow 4s linear infinite;
         }
+
+        /* ── Section Photobooth Asmaraloka ──────────────────────────────── */
+        .sekar-photobooth-section {
+            padding: 58px 24px 64px;
+            background: linear-gradient(180deg, rgba(255, 247, 237, 0.94) 0%, #f7efe2 100%);
+            border-top: 1px solid rgba(171, 142, 92, 0.2);
+            border-bottom: 1px solid rgba(171, 142, 92, 0.2);
+            text-align: center;
+            position: relative;
+        }
+        .sekar-pb-card {
+            max-width: 390px;
+            margin: 22px auto 0;
+            padding: 26px 20px 24px;
+            background: #fffdf9;
+            border: 1px solid rgba(171, 142, 92, 0.35);
+            border-radius: 20px;
+            box-shadow: 0 14px 36px rgba(64, 51, 33, 0.08);
+            position: relative;
+        }
+        .sekar-pb-card::before {
+            content: '';
+            position: absolute;
+            inset: 7px;
+            border: 1px dashed rgba(171, 142, 92, 0.28);
+            border-radius: 14px;
+            pointer-events: none;
+        }
+        .sekar-pb-preview-strip {
+            width: 142px;
+            margin: 0 auto 18px;
+            padding: 12px 10px 10px;
+            background: #636345;
+            border-radius: 12px;
+            border: 1.5px solid #cfaa64;
+            box-shadow: 0 10px 24px rgba(39, 36, 33, 0.18);
+            transform: rotate(-2deg);
+        }
+        .sekar-pb-preview-head {
+            font-family: var(--font-script);
+            font-size: 1.05rem;
+            color: #f6e7c8;
+            line-height: 1.1;
+            margin-bottom: 8px;
+        }
+        .sekar-pb-preview-slots {
+            display: grid;
+            gap: 6px;
+        }
+        .sekar-pb-preview-slot {
+            height: 44px;
+            border-radius: 5px;
+            border: 1px solid rgba(207, 170, 100, 0.55);
+            overflow: hidden;
+            background: #2b2924;
+        }
+        .sekar-pb-preview-slot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: sepia(0.22) saturate(1.1);
+        }
+        .sekar-pb-preview-foot {
+            margin-top: 7px;
+            font-size: 0.52rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(246, 231, 200, 0.78);
+        }
+        .sekar-pb-desc {
+            font-family: var(--font-serif);
+            font-size: 0.92rem;
+            color: var(--color-dark-muted);
+            line-height: 1.55;
+            margin-bottom: 14px;
+        }
+        .sekar-pb-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+        .sekar-pb-tag {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: #636345;
+            background: rgba(99, 99, 69, 0.08);
+            border: 1px solid rgba(99, 99, 69, 0.18);
+            border-radius: 999px;
+            padding: 4px 10px;
+        }
+        .sekar-pb-launch-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 13px 20px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #636345 0%, #4b4b32 100%);
+            color: #fff7ed;
+            font-family: var(--font-sans);
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(99, 99, 69, 0.28);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            z-index: 1;
+        }
+        .sekar-pb-launch-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 24px rgba(99, 99, 69, 0.34);
+        }
+
+        /* ── Native Top-Layer Photobooth Dialog ─────────────────────────── */
+        dialog#pbDialog {
+            width: min(468px, calc(100vw - 20px));
+            max-width: 100vw;
+            max-height: calc(100dvh - 20px);
+            margin: auto;
+            padding: 0;
+            border: 1px solid rgba(207, 170, 100, 0.42);
+            border-radius: 22px;
+            background: #1b1815;
+            color: #faf6ee;
+            box-shadow: 0 28px 65px rgba(0, 0, 0, 0.72);
+            overflow: hidden;
+        }
+        dialog#pbDialog[open] {
+            display: flex;
+            flex-direction: column;
+        }
+        dialog#pbDialog:modal {
+            overscroll-behavior: contain;
+        }
+        dialog#pbDialog::backdrop {
+            overflow: hidden;
+            overscroll-behavior: contain;
+            background: rgba(12, 10, 9, 0.84);
+            backdrop-filter: blur(8px);
+        }
+        .pb-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid rgba(207, 170, 100, 0.18);
+            flex-shrink: 0;
+        }
+        .pb-header-title-wrap {
+            text-align: left;
+        }
+        .pb-header-eyebrow {
+            font-size: 0.62rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #d8c29d;
+            font-weight: 600;
+        }
+        .pb-header-title {
+            font-family: var(--font-serif);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #fff8ec;
+            margin: 1px 0 0;
+        }
+        .pb-close-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.06);
+            color: #f5efe6;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        .pb-close-btn:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+        .pb-body {
+            padding: 14px 16px 18px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .pb-mode-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            padding: 4px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+        }
+        .pb-mode-btn {
+            border: none;
+            border-radius: 9px;
+            padding: 8px 10px;
+            background: transparent;
+            color: #cfc6b8;
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .pb-mode-btn.active {
+            background: linear-gradient(135deg, #cfaa64, #ab8e5c);
+            color: #1b1815;
+            box-shadow: 0 3px 10px rgba(207, 170, 100, 0.28);
+        }
+        .pb-stage-box {
+            position: relative;
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #100e0c;
+            border: 1px solid rgba(207, 170, 100, 0.24);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .pb-stage-box.mode-single {
+            aspect-ratio: 4 / 5;
+            max-height: 50dvh;
+        }
+        .pb-stage-box.mode-strip {
+            aspect-ratio: 4 / 3;
+            max-height: 44dvh;
+        }
+        .pb-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: filter 0.2s ease;
+        }
+        .pb-video.mirrored {
+            transform: scaleX(-1);
+        }
+        .pb-camera-placeholder {
+            padding: 26px 18px;
+            text-align: center;
+            color: #cfc6b8;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .pb-countdown-overlay {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 13, 11, 0.42);
+            font-family: var(--font-serif);
+            font-size: 4.4rem;
+            font-weight: 700;
+            color: #fff8ec;
+            text-shadow: 0 6px 24px rgba(0,0,0,0.65);
+            z-index: 4;
+        }
+        .pb-countdown-overlay.visible {
+            display: flex;
+        }
+        .pb-flash-overlay {
+            position: absolute;
+            inset: 0;
+            background: #ffffff;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 5;
+            transition: opacity 0.18s ease-out;
+        }
+        .pb-flash-overlay.flash {
+            opacity: 0.92;
+            transition: none;
+        }
+        .pb-pose-pill {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 3;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(18, 16, 14, 0.72);
+            border: 1px solid rgba(207, 170, 100, 0.4);
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: #f6e7c8;
+        }
+        .pb-flip-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 3;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(18, 16, 14, 0.72);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .pb-strip-slots-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .pb-slot-thumb {
+            aspect-ratio: 4 / 3;
+            border-radius: 10px;
+            border: 1px dashed rgba(207, 170, 100, 0.35);
+            background: rgba(255, 255, 255, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-size: 0.68rem;
+            color: #a89f91;
+            position: relative;
+        }
+        .pb-slot-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .pb-result-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .pb-result-canvas {
+            max-width: 100%;
+            max-height: 48dvh;
+            width: auto;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(207, 170, 100, 0.25);
+        }
+        .pb-control-label {
+            font-size: 0.66rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #b7ad9f;
+            font-weight: 600;
+            text-align: left;
+            margin-bottom: 6px;
+        }
+        .pb-pills-row {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            scrollbar-width: none;
+        }
+        .pb-pills-row::-webkit-scrollbar {
+            display: none;
+        }
+        .pb-chip-btn {
+            flex: 0 0 auto;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.05);
+            color: #e6dfd3;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-family: var(--font-sans);
+            font-size: 0.72rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .pb-chip-btn.active {
+            border-color: #d8c29d;
+            background: rgba(207, 170, 100, 0.2);
+            color: #fce9c2;
+            font-weight: 600;
+        }
+        .pb-swatch {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+        .pb-actions-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 2px;
+        }
+        .pb-btn-secondary {
+            flex: 1;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.07);
+            color: #f5efe6;
+            font-family: var(--font-sans);
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .pb-btn-primary {
+            flex: 1.3;
+            padding: 11px 16px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #d6b26e 0%, #ab8e5c 100%);
+            color: #1a1612;
+            font-family: var(--font-sans);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .pb-btn-primary:disabled,
+        .pb-btn-secondary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .pb-shutter-btn {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            border: 3px solid #d8c29d;
+            background: #fff7ed;
+            padding: 4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+            transition: transform 0.15s ease;
+        }
+        .pb-shutter-btn:active {
+            transform: scale(0.93);
+        }
+        .pb-shutter-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #cfaa64;
+        }
+        .pb-status-note {
+            font-size: 0.71rem;
+            color: #cfc6b8;
+            text-align: center;
+            line-height: 1.45;
+        }
+        /* ── Studio Kreasi Triggers & Drawer (Asmaraloka Theme) ───────── */
+        .desktop-kreasi-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 42px;
+            padding: 0 18px;
+            border-radius: 9999px;
+            background: rgba(99, 99, 69, 0.9);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(216, 194, 157, 0.55);
+            color: #fff8ec;
+            font-family: var(--font-sans);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        .desktop-kreasi-pill:hover {
+            background: #636345;
+            transform: translateY(-2px);
+        }
+        .mobile-kreasi-pill {
+            display: none;
+        }
+        @media (max-width: 991px) {
+            .mobile-kreasi-pill {
+                position: fixed;
+                bottom: 78px;
+                right: 20px;
+                z-index: 92;
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                padding: 10px 16px;
+                border-radius: 9999px;
+                background: rgba(39, 36, 33, 0.92);
+                backdrop-filter: blur(8px);
+                border: 1.5px solid var(--color-gold);
+                color: #f6e7c8;
+                font-family: var(--font-sans);
+                font-size: 0.78rem;
+                font-weight: 600;
+                letter-spacing: 0.03em;
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+                cursor: pointer;
+                transition: transform 0.2s ease, background 0.2s ease;
+            }
+            .mobile-kreasi-pill:hover {
+                background: #272421;
+                transform: translateY(-2px);
+            }
+        }
+        .studio-kreasi-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(18, 16, 14, 0.68);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 10000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .studio-kreasi-backdrop.is-active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .studio-kreasi-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 440px;
+            max-width: 94vw;
+            height: 100vh;
+            height: 100dvh;
+            background: #fffdf8;
+            box-shadow: 20px 0 50px rgba(0, 0, 0, 0.45);
+            border-right: 1px solid rgba(171, 142, 92, 0.25);
+            z-index: 10001;
+            transform: translateX(-100%);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            color: var(--color-dark);
+        }
+        @media (max-width: 991px) {
+            .studio-kreasi-panel {
+                top: auto;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                width: 100%;
+                max-width: 100%;
+                height: auto;
+                max-height: 88vh;
+                max-height: 88dvh;
+                border-radius: 24px 24px 0 0;
+                border-right: none;
+                border-top: 1px solid rgba(171, 142, 92, 0.28);
+                box-shadow: 0 -15px 40px rgba(0, 0, 0, 0.45);
+                transform: translateY(100%);
+            }
+        }
+        .studio-kreasi-panel.is-active {
+            transform: translate(0, 0);
+        }
+        .kreasi-header {
+            padding: 22px 22px 16px;
+            border-bottom: 1px solid rgba(171, 142, 92, 0.2);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            background: #fff7ed;
+        }
+        .kreasi-badge {
+            display: inline-block;
+            font-family: var(--font-sans);
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            background: rgba(171, 142, 92, 0.16);
+            color: var(--color-gold-dark);
+            margin-bottom: 6px;
+        }
+        .kreasi-title {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #636345;
+            margin: 0 0 4px;
+            line-height: 1.2;
+        }
+        .kreasi-desc {
+            font-family: var(--font-sans);
+            font-size: 0.78rem;
+            line-height: 1.45;
+            color: var(--color-dark-muted);
+            margin: 0;
+        }
+        .kreasi-close-btn {
+            background: transparent;
+            border: none;
+            color: #636345;
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            min-width: 44px;
+            transition: background 0.2s ease;
+        }
+        .kreasi-close-btn:hover {
+            background: rgba(99, 99, 69, 0.1);
+        }
+        .kreasi-tabs {
+            display: flex;
+            padding: 6px 14px;
+            background: #f6efe2;
+            border-bottom: 1px solid rgba(171, 142, 92, 0.18);
+            gap: 6px;
+        }
+        .kreasi-tab-btn {
+            flex: 1;
+            padding: 10px 8px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            font-family: var(--font-sans);
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--color-dark-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 42px;
+        }
+        .kreasi-tab-btn.active {
+            background: #ffffff;
+            color: #636345;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        .kreasi-body {
+            padding: 20px 22px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .kreasi-group-title {
+            font-family: var(--font-sans);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--color-gold-dark);
+            margin-bottom: 12px;
+            padding-bottom: 4px;
+            border-bottom: 1px dashed rgba(171, 142, 92, 0.35);
+        }
+        .kreasi-field {
+            margin-bottom: 14px;
+        }
+        .kreasi-label {
+            display: block;
+            font-family: var(--font-sans);
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #3f3b36;
+            margin-bottom: 6px;
+        }
+        .kreasi-input {
+            width: 100%;
+            padding: 10px 13px;
+            border-radius: 10px;
+            border: 1px solid #d9cbb6;
+            background: #ffffff;
+            font-family: var(--font-sans);
+            font-size: 0.84rem;
+            color: var(--color-dark);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .kreasi-input:focus {
+            border-color: #636345;
+            box-shadow: 0 0 0 3px rgba(99, 99, 69, 0.14);
+        }
+        .kreasi-file-tip {
+            font-family: var(--font-sans);
+            font-size: 0.71rem;
+            color: #78716c;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+        .kreasi-info-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            background: rgba(207, 170, 100, 0.12);
+            border: 1px solid rgba(171, 142, 92, 0.3);
+            border-radius: 10px;
+            color: var(--color-gold-dark);
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            line-height: 1.45;
+            margin-top: 12px;
+        }
+        .kreasi-footer {
+            padding: 14px 18px;
+            background: #fff7ed;
+            border-top: 1px solid rgba(171, 142, 92, 0.22);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .kreasi-btn-reset {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #d9cbb6;
+            background: #ffffff;
+            color: #59534c;
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            min-height: 42px;
+            white-space: nowrap;
+        }
+        .kreasi-btn-reset:hover {
+            background: #f6efe2;
+        }
+        .kreasi-btn-apply {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: none;
+            background: #636345;
+            color: #ffffff;
+            font-family: var(--font-sans);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            min-height: 42px;
+            text-align: center;
+        }
+        .kreasi-btn-apply:hover {
+            background: #4e4e35;
+        }
+        .kreasi-btn-order {
+            padding: 10px 13px;
+            border-radius: 10px;
+            border: none;
+            background: var(--color-gold-dark);
+            color: #ffffff;
+            font-family: var(--font-sans);
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            white-space: nowrap;
+        }
     </style>
 </head>
 <body>
 
 @php
+    $isDemoMode = ! empty($isDemo);
     $groom = $couple->where('gender', 'male')->first();
     $bride = $couple->where('gender', 'female')->first();
     $firstEvent = $events->first();
     $secondEvent = $events->count() > 1 ? $events->skip(1)->first() : null;
+    $guestName = $guest?->name ?? request('to', 'Tamu Undangan');
+
+    $brideCall    = $bride?->call_name ?: ($isDemoMode ? 'Erina' : '');
+    $brideFull    = ($bride?->full_name ?? $bride?->name) ?: ($isDemoMode ? 'Erina Sofia Gudono, B.A., M.P.A.' : '');
+    $brideOrder   = $bride?->order_text ?: ($isDemoMode ? 'Putri Ketiga dari' : '');
+    $brideFather  = $bride?->father_name ?: ($isDemoMode ? 'Alm. Prof. Dr. Mohammad Gudono, MBA.' : '');
+    $brideMother  = $bride?->mother_name ?: ($isDemoMode ? 'Dra. Sofiatun Gudono, M.Si.' : '');
+    $brideParents = trim(implode(' & ', array_filter([$brideFather, $brideMother])));
+
+    $groomCall    = $groom?->call_name ?: ($isDemoMode ? 'Kaesang' : '');
+    $groomFull    = ($groom?->full_name ?? $groom?->name) ?: ($isDemoMode ? 'Kaesang Pangarep, B.Sc.' : '');
+    $groomOrder   = $groom?->order_text ?: ($isDemoMode ? 'Putra Bungsu dari' : '');
+    $groomFather  = $groom?->father_name ?: ($isDemoMode ? 'Ir. H. Joko Widodo' : '');
+    $groomMother  = $groom?->mother_name ?: ($isDemoMode ? 'Hj. Iriana Joko Widodo' : '');
+    $groomParents = trim(implode(' & ', array_filter([$groomFather, $groomMother])));
+
+    $bridePhoto = $isDemoMode ? '/templates/asmaraloka/bride.jpg' : '';
+    if ($bride && !empty($bride->photo_url)) {
+        $bridePhoto = (str_starts_with($bride->photo_url, 'http://') || str_starts_with($bride->photo_url, 'https://') || str_starts_with($bride->photo_url, '/'))
+            ? $bride->photo_url
+            : \Illuminate\Support\Facades\Storage::url($bride->photo_url);
+    }
+
+    $groomPhoto = $isDemoMode ? '/templates/asmaraloka/groom.jpg' : '';
+    if ($groom && !empty($groom->photo_url)) {
+        $groomPhoto = (str_starts_with($groom->photo_url, 'http://') || str_starts_with($groom->photo_url, 'https://') || str_starts_with($groom->photo_url, '/'))
+            ? $groom->photo_url
+            : \Illuminate\Support\Facades\Storage::url($groom->photo_url);
+    }
+
+    $quoteTextDefault = $invitation->quote_content ?: ($isDemoMode ? 'Di antara tanda-tanda (kebesaran)-Nya ialah bahwa Dia menciptakan pasangan-pasangan untukmu dari (jenis) dirimu sendiri agar kamu merasa tenteram kepadanya. Dia menjadikan di antaramu rasa cinta dan kasih sayang. Sesungguhnya pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir.' : '');
+    $quoteRefDefault = $invitation->quote_title ?: ($isDemoMode ? 'QS. Ar-Rum: 21' : '');
 
     // Dynamic Title & Sublabel resolution from $invitation->title and couple names
     $displayLabel = 'THE WEDDING OF';
-    $displayNames = ($bride?->call_name && $groom?->call_name)
-        ? ($bride->order_index <= $groom->order_index 
-            ? "{$bride->call_name} & {$groom->call_name}" 
-            : "{$groom->call_name} & {$bride->call_name}")
-        : ($bride?->call_name ?? $groom?->call_name ?? 'Kaesang & Erina');
+    $displayNames = ($brideCall !== '' && $groomCall !== '')
+        ? (($bride?->order_index ?? 1) <= ($groom?->order_index ?? 2)
+            ? "{$brideCall} & {$groomCall}"
+            : "{$groomCall} & {$brideCall}")
+        : ($brideCall ?: ($groomCall ?: ($isDemoMode ? 'Kaesang & Erina' : '')));
 
     if (!empty($invitation->title)) {
         $rawTitle = trim($invitation->title);
@@ -2413,29 +3238,42 @@
             $displayNames = $rawTitle;
         }
     }
+    $coverBgUrl = $invitation->cover_photo
+        ? ((str_starts_with($invitation->cover_photo, 'http://') || str_starts_with($invitation->cover_photo, 'https://') || str_starts_with($invitation->cover_photo, '/'))
+            ? $invitation->cover_photo
+            : '/storage/' . ltrim($invitation->cover_photo, '/'))
+        : '';
 @endphp
 
 <div class="sekar-layout">
 
     {{-- ── DESKTOP LEFT SIDE HERO ─────────────────────────────────────── --}}
-    <div class="sekar-desktop-left" style="{{ $invitation->cover_photo ? 'background-image: url(' . Storage::url($invitation->cover_photo) . ');' : '' }}">
+    <div class="sekar-desktop-left" style="{{ $coverBgUrl !== '' ? 'background-image: url(\'' . e($coverBgUrl) . '\');' : '' }}">
         <div class="sekar-desktop-overlay"></div>
         <div class="sekar-desktop-content">
             <div class="sekar-desktop-label">{{ $displayLabel }}</div>
-            <h1 class="sekar-desktop-title">
+            <h1 class="sekar-desktop-title" data-live="couple-title">
                 {!! e($displayNames) !!}
             </h1>
-            <div class="sekar-desktop-quote">
-                "{{ $invitation->quote_content ?? 'Di antara tanda-tanda (kebesaran)-Nya ialah bahwa Dia menciptakan pasangan-pasangan untukmu dari (jenis) dirimu sendiri agar kamu merasa tenteram kepadanya. Dia menjadikan di antaramu rasa cinta dan kasih sayang. Sesungguhnya pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir.' }}"
+            @if($quoteTextDefault !== '' || $quoteRefDefault !== '')
+            <div class="sekar-desktop-quote" data-live="quote-text">
+                @if($quoteTextDefault !== '') "{{ $quoteTextDefault }}" @endif
             </div>
-            <div class="sekar-desktop-source">
-                {{ $invitation->quote_title ?? '(Q.S. Ar-Rum: 21)' }}
+            <div class="sekar-desktop-source" data-live="quote-ref">
+                @if($quoteRefDefault !== '') ({{ trim($quoteRefDefault, '()') }}) @endif
             </div>
+            @endif
         </div>
         <div class="sekar-desktop-controls">
             <div class="sekar-ctrl-btn" onclick="toggleAudio()" title="Musik">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
             </div>
+            <button type="button" class="desktop-kreasi-pill" id="btnOpenStudioKreasi" aria-label="Buka Studio Kreasi Simulasi Desain">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+                <span>Studio Kreasi</span>
+            </button>
         </div>
     </div>
 
@@ -2452,7 +3290,7 @@
                    autoplay
                    playsinline
                    muted
-                   preload="auto"
+                   preload="metadata"
                    class="sekar-motion-video">
                 <source src="/templates/asmaraloka/motion.mp4" type="video/mp4">
                 <img src="/templates/asmaraloka/thumbnail-motion.webp" alt="Wedding Motion Landscape" class="sekar-motion-fallback">
@@ -2514,22 +3352,24 @@
             <section class="intro-section reveal" id="introSection">
             <div class="intro-guest-box">
                 <p class="intro-guest-label">Kepada Bapak/Ibu/Saudara/i,</p>
-                <p class="intro-guest-name">{{ $guest?->name ?? 'Tamu Undangan' }}</p>
+                <p class="intro-guest-name" data-live="guest-name">{{ $guestName }}</p>
             </div>
 
-            <div class="intro-couple-names">
+            <div class="intro-couple-names" data-live="couple-title">
                 {!! e($displayNames) !!}
             </div>
+            @if($firstEvent?->event_date || $isDemoMode)
             <div class="intro-date-text">
                 {{ \Carbon\Carbon::parse($firstEvent?->event_date ?? '2026-12-20')->translatedFormat('l, d F Y') }}
             </div>
+            @endif
 
-            @if($invitation->isSectionVisible('quote'))
+            @if($invitation->isSectionVisible('quote') && ($quoteTextDefault !== '' || $quoteRefDefault !== ''))
             <div class="intro-frame-wrap">
                 <img src="/templates/asmaraloka/frame-welcome.webp" class="intro-frame-img" alt="Frame Welcome">
                 <div class="intro-frame-quote">
-                    <p>"{{ $invitation->quote_content ?? 'Di antara tanda-tanda (kebesaran)-Nya ialah bahwa Dia menciptakan pasangan-pasangan untukmu dari (jenis) dirimu sendiri agar kamu merasa tenteram kepadanya. Dia menjadikan di antaramu rasa cinta dan kasih sayang. Sesungguhnya pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir.' }}"</p>
-                    <p class="intro-frame-source">{{ $invitation->quote_title ?? '(Q.S. Ar-Rum: 21)' }}</p>
+                    <p data-live="quote-text">@if($quoteTextDefault !== '') "{{ $quoteTextDefault }}" @endif</p>
+                    <p class="intro-frame-source" data-live="quote-ref">@if($quoteRefDefault !== '') ({{ trim($quoteRefDefault, '()') }}) @endif</p>
                 </div>
             </div>
             @endif
@@ -2546,27 +3386,23 @@
             </div>
 
             {{-- Bride --}}
+            @if($brideCall !== '' || $brideFull !== '' || $bridePhoto !== '' || $isDemoMode)
             <div class="couple-card">
+                @if($bridePhoto !== '')
                 <div class="couple-frame-wrap">
-                    @php
-                        $bridePhoto = '/templates/asmaraloka/bride.jpg';
-                        if ($bride && !empty($bride->photo_url)) {
-                            $bridePhoto = (str_starts_with($bride->photo_url, 'http://') || str_starts_with($bride->photo_url, 'https://') || str_starts_with($bride->photo_url, '/'))
-                                ? $bride->photo_url
-                                : \Illuminate\Support\Facades\Storage::url($bride->photo_url);
-                        }
-                    @endphp
                     <img src="{{ $bridePhoto }}"
-                         class="couple-photo" alt="{{ $bride?->call_name ?? 'Erina' }}">
+                         class="couple-photo" data-live="bride-photo" alt="{{ $brideCall }}">
                     <div class="couple-frame-svg"></div>
                 </div>
-                <div class="couple-callname">{{ $bride?->call_name ?? 'Erina' }}</div>
-                <div class="couple-fullname">{{ $bride?->full_name ?? 'Erina Sofia Gudono, B.Sc., M.P.A.' }}</div>
+                @endif
+                @if($brideCall !== '')<div class="couple-callname" data-live="bride-call">{{ $brideCall }}</div>@endif
+                @if($brideFull !== '')<div class="couple-fullname" data-live="bride-full">{{ $brideFull }}</div>@endif
+                @if($brideOrder !== '' || $brideParents !== '')
                 <div class="couple-desc">
-                    {{ $bride?->order_text ?? 'Putri Ketiga dari' }}<br>
-                    <strong>Bapak {{ $bride?->father_name ?? 'Alm. Prof. Dr. Gudono, MBA.' }}</strong> &<br>
-                    <strong>Ibu {{ $bride?->mother_name ?? 'Dra. Sofiatun Gudono, M.Si.' }}</strong>
+                    @if($brideOrder !== ''){{ $brideOrder }}<br>@endif
+                    @if($brideParents !== '')<strong data-live="bride-parents">{{ $brideParents }}</strong>@endif
                 </div>
+                @endif
                 @if($bride?->instagram)
                 <a href="https://instagram.com/{{ $bride->instagram }}" target="_blank" class="couple-ig">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
@@ -2574,31 +3410,30 @@
                 </a>
                 @endif
             </div>
+            @endif
 
+            @if(($brideCall !== '' || $brideFull !== '' || $isDemoMode) && ($groomCall !== '' || $groomFull !== '' || $isDemoMode))
             <div class="couple-ampersand">&</div>
+            @endif
 
             {{-- Groom --}}
+            @if($groomCall !== '' || $groomFull !== '' || $groomPhoto !== '' || $isDemoMode)
             <div class="couple-card">
+                @if($groomPhoto !== '')
                 <div class="couple-frame-wrap">
-                    @php
-                        $groomPhoto = '/templates/asmaraloka/groom.jpg';
-                        if ($groom && !empty($groom->photo_url)) {
-                            $groomPhoto = (str_starts_with($groom->photo_url, 'http://') || str_starts_with($groom->photo_url, 'https://') || str_starts_with($groom->photo_url, '/'))
-                                ? $groom->photo_url
-                                : \Illuminate\Support\Facades\Storage::url($groom->photo_url);
-                        }
-                    @endphp
                     <img src="{{ $groomPhoto }}"
-                         class="couple-photo" alt="{{ $groom?->call_name ?? 'Kaesang' }}">
+                         class="couple-photo" data-live="groom-photo" alt="{{ $groomCall }}">
                     <div class="couple-frame-svg"></div>
                 </div>
-                <div class="couple-callname">{{ $groom?->call_name ?? 'Kaesang' }}</div>
-                <div class="couple-fullname">{{ $groom?->full_name ?? 'Kaesang Pangarep, B.Sc.' }}</div>
+                @endif
+                @if($groomCall !== '')<div class="couple-callname" data-live="groom-call">{{ $groomCall }}</div>@endif
+                @if($groomFull !== '')<div class="couple-fullname" data-live="groom-full">{{ $groomFull }}</div>@endif
+                @if($groomOrder !== '' || $groomParents !== '')
                 <div class="couple-desc">
-                    {{ $groom?->order_text ?? 'Putra Bungsu dari' }}<br>
-                    <strong>Bapak {{ $groom?->father_name ?? 'Ir. H. Joko Widodo' }}</strong> &<br>
-                    <strong>Ibu {{ $groom?->mother_name ?? 'Hj. Iriana Joko Widodo' }}</strong>
+                    @if($groomOrder !== ''){{ $groomOrder }}<br>@endif
+                    @if($groomParents !== '')<strong data-live="groom-parents">{{ $groomParents }}</strong>@endif
                 </div>
+                @endif
                 @if($groom?->instagram)
                 <a href="https://instagram.com/{{ $groom->instagram }}" target="_blank" class="couple-ig">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
@@ -2606,10 +3441,11 @@
                 </a>
                 @endif
             </div>
+            @endif
         </section>
 
         {{-- ── SECTION 3: OUR LOVE STORY (Invitato Exact) ────────────────── --}}
-        @if($invitation->isSectionVisible('love_story') && ($stories->isNotEmpty() || isset($isDemo)))
+        @if($invitation->isSectionVisible('love_story') && ($stories->isNotEmpty() || $isDemoMode))
         {{-- Spacer before Love Story (Invitato Exact) --}}
         <div class="sekar-story-spacer"></div>
 
@@ -2717,13 +3553,13 @@
             }
 
             $firstEvt = $events->first();
-            $evtDateStr = $firstEvt?->event_date ? \Carbon\Carbon::parse($firstEvt->event_date)->format('Y-m-d') : '2026-12-20';
+            $evtDateStr = $firstEvt?->event_date ? \Carbon\Carbon::parse($firstEvt->event_date)->format('Y-m-d') : ($isDemoMode ? '2026-12-20' : '');
             $evtStartStr = $firstEvt?->start_time ? \Carbon\Carbon::parse($firstEvt->start_time)->format('H:i:s') : '08:00:00';
             $evtEndStr = $firstEvt?->end_time ? \Carbon\Carbon::parse($firstEvt->end_time)->format('H:i:s') : '12:00:00';
-            $calDatesFormatted = \Carbon\Carbon::parse($evtDateStr . ' ' . $evtStartStr)->format('Ymd\THis') . '/' . \Carbon\Carbon::parse($evtDateStr . ' ' . $evtEndStr)->format('Ymd\THis');
-            $calLocation = $firstEvt ? ($firstEvt->location_name . ', ' . $firstEvt->location_address) : 'Masjid Agung Jawa Tengah, Semarang';
+            $calDatesFormatted = $evtDateStr !== '' ? \Carbon\Carbon::parse($evtDateStr . ' ' . $evtStartStr)->format('Ymd\THis') . '/' . \Carbon\Carbon::parse($evtDateStr . ' ' . $evtEndStr)->format('Ymd\THis') : '';
+            $calLocation = $firstEvt ? trim(($firstEvt->location_name ?? '') . ' ' . ($firstEvt->location_address ?? '')) : ($isDemoMode ? 'Masjid Agung Jawa Tengah, Semarang' : '');
         @endphp
-        @if($invitation->isSectionVisible('countdown'))
+        @if($invitation->isSectionVisible('countdown') && ($firstEvt?->event_date || $isDemoMode))
         <section class="sekar-save-date-section reveal" id="saveTheDateSection">
             {{-- Background Prewedding Couple Photo --}}
             <img src="{{ $countingBg }}" alt="{{ $invitation->title ?? 'Save The Date' }}" class="sekar-counting-bg">
@@ -2756,7 +3592,7 @@
                 </div>
 
                 <div class="sekar-reminder-wrap">
-                    <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text={{ urlencode($invitation->title ?? 'The Wedding of Kaesang & Erina') }}&dates={{ $calDatesFormatted }}&location={{ urlencode($calLocation) }}"
+                    <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text={{ urlencode($invitation->title ?? ($displayNames ?: 'Undangan Pernikahan')) }}&dates={{ $calDatesFormatted }}&location={{ urlencode($calLocation) }}"
                        target="_blank" rel="noopener noreferrer" class="sekar-reminder-btn">
                         Ingatkan Acara
                     </a>
@@ -2766,6 +3602,7 @@
         @endif
 
         {{-- ── SECTION 5: WAKTU & TEMPAT ACARA (Invitato Exact) ───────────── --}}
+        @if($events->isNotEmpty() || $isDemoMode)
         <section class="sekar-events-section" id="eventsSection">
             {{-- Sticky Gerbang Arch at Top --}}
             <div class="sekar-events-gate-sticky">
@@ -2862,9 +3699,10 @@
                 <img src="/templates/asmaraloka/frame-wedding-castle.webp" alt="Gedung Pernikahan" class="sekar-events-castle-img">
             </div>
         </section>
+        @endif
 
         {{-- ── SECTION 6: GALERI FOTO ───────────────────────────────────── --}}
-        @if($invitation->isSectionVisible('gallery') && ($galleries->isNotEmpty() || isset($isDemo)))
+        @if($invitation->isSectionVisible('gallery') && ($galleries->isNotEmpty() || $isDemoMode))
         <section class="content-section">
             <div class="section-label">Dokumentasi</div>
             <h2 class="section-title">Galeri Momen</h2>
@@ -2886,23 +3724,69 @@
                             : \Illuminate\Support\Facades\Storage::url($img->media_url);
                     @endphp
                     <div class="gallery-item" onclick="openPhotoModal('{{ $imgUrl }}')">
-                        <img src="{{ $imgUrl }}" alt="Galeri">
+                        <img src="{{ $imgUrl }}" alt="Galeri" loading="lazy" decoding="async">
                     </div>
                     @endforeach
                 @else
                     <div class="gallery-item" onclick="openPhotoModal('/templates/asmaraloka/gallery-2.jpg')">
-                        <img src="/templates/asmaraloka/gallery-2.jpg" alt="Gallery 1">
+                        <img src="/templates/asmaraloka/gallery-2.jpg" alt="Gallery 1" loading="lazy" decoding="async">
                     </div>
                     <div class="gallery-item" onclick="openPhotoModal('/templates/asmaraloka/gallery-3.jpg')">
-                        <img src="/templates/asmaraloka/gallery-3.jpg" alt="Gallery 2">
+                        <img src="/templates/asmaraloka/gallery-3.jpg" alt="Gallery 2" loading="lazy" decoding="async">
                     </div>
                     <div class="gallery-item" onclick="openPhotoModal('/templates/asmaraloka/gallery-4.jpg')">
-                        <img src="/templates/asmaraloka/gallery-4.jpg" alt="Gallery 3">
+                        <img src="/templates/asmaraloka/gallery-4.jpg" alt="Gallery 3" loading="lazy" decoding="async">
                     </div>
                     <div class="gallery-item" onclick="openPhotoModal('/templates/asmaraloka/gallery-5.jpg')">
-                        <img src="/templates/asmaraloka/gallery-5.jpg" alt="Gallery 4">
+                        <img src="/templates/asmaraloka/gallery-5.jpg" alt="Gallery 4" loading="lazy" decoding="async">
                     </div>
                 @endif
+            </div>
+        </section>
+        @endif
+
+        {{-- ── SECTION 6B: WEDDING PHOTOBOOTH (Toggleable via Dashboard) ──── --}}
+        @if($invitation->isSectionVisible('photobooth'))
+        <section class="sekar-photobooth-section reveal" id="photoboothSection">
+            <div class="section-label">Kenangan Interaktif</div>
+            <h2 class="section-title">Wedding Photobooth</h2>
+            <div class="section-divider">
+                <div class="divider-bar"></div>
+                <div class="divider-icon">✦</div>
+                <div class="divider-bar"></div>
+            </div>
+
+            <div class="sekar-pb-card">
+                <div class="sekar-pb-preview-strip" aria-hidden="true">
+                    <div class="sekar-pb-preview-head">{{ $displayNames }}</div>
+                    <div class="sekar-pb-preview-slots">
+                        <div class="sekar-pb-preview-slot">
+                            <img src="/templates/asmaraloka/gallery-2.jpg" alt="">
+                        </div>
+                        <div class="sekar-pb-preview-slot">
+                            <img src="/templates/asmaraloka/gallery-3.jpg" alt="">
+                        </div>
+                        <div class="sekar-pb-preview-slot">
+                            <img src="/templates/asmaraloka/gallery-4.jpg" alt="">
+                        </div>
+                    </div>
+                    <div class="sekar-pb-preview-foot">Invitation by Ragnala</div>
+                </div>
+
+                <p class="sekar-pb-desc">
+                    Abadikan momen spesialmu langsung dari kamera atau galeri HP dengan filter estetik &amp; bingkai resmi pernikahan <strong>{{ $displayNames }}</strong>.
+                </p>
+
+                <div class="sekar-pb-tags">
+                    <span class="sekar-pb-tag">Single &amp; Photostrip 3-Pose</span>
+                    <span class="sekar-pb-tag">5 Filter Warna</span>
+                    <span class="sekar-pb-tag">Siap Unduh HD</span>
+                </div>
+
+                <button type="button" class="sekar-pb-launch-btn" id="pbOpenBtn" onclick="openPhotobooth()">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    Buka Wedding Photobooth
+                </button>
             </div>
         </section>
         @endif
@@ -3074,7 +3958,7 @@
         </section>
 
         {{-- ── SECTION 8: WEDDING GIFT ──────────────────────────────────── --}}
-        @if($invitation->isSectionVisible('gift') && ($gifts->isNotEmpty() || isset($isDemo)))
+        @if($invitation->isSectionVisible('gift') && ($gifts->isNotEmpty() || $isDemoMode))
         <section class="content-section" style="background:rgba(255,255,255,0.4);">
             <div class="section-label">Tanda Kasih</div>
             <h2 class="section-title">Wedding Gift</h2>
@@ -3100,7 +3984,7 @@
                         </button>
                     </div>
                     @endforeach
-                @else
+                @elseif($isDemoMode)
                     <div class="gift-card">
                         <div class="gift-bank-title">Bank BCA</div>
                         <div class="gift-number">1234567890</div>
@@ -3118,13 +4002,14 @@
 
             {{-- Physical Gift Content --}}
             <div id="giftPhysicalContent" style="display:none;">
+                @php
+                    $physGift = $gifts->where('gift_type', 'physical_address')->first();
+                    $recvName = $physGift?->receiver_name ?: $displayNames;
+                    $physAddr = $physGift?->physical_address ?: ($isDemoMode ? 'Jl. Laksda Adisucipto No.81, Sleman, D.I. Yogyakarta (Kediaman Kaesang & Erina)' : '');
+                @endphp
+                @if($physAddr !== '')
                 <div class="gift-card">
                     <div class="gift-bank-title">Alamat Pengiriman Kado</div>
-                    @php
-                        $physGift = $gifts->where('gift_type', 'physical_address')->first();
-                        $recvName = $physGift?->receiver_name ?: $displayNames;
-                        $physAddr = $physGift?->physical_address ?: 'Jl. Laksda Adisucipto No.81, Sleman, D.I. Yogyakarta (Kediaman Kaesang & Erina)';
-                    @endphp
                     <p style="font-size:0.84rem;color:#333;margin:10px 0;line-height:1.6;">
                         <strong>Penerima:</strong> {{ $recvName }}<br>
                         <strong>Alamat:</strong> {{ $physAddr }}
@@ -3133,6 +4018,7 @@
                         📋 Salin Alamat Pengiriman
                     </button>
                 </div>
+                @endif
             </div>
         </section>
         @endif
@@ -3149,7 +4035,7 @@
                 ];
             })->values();
 
-            if ($wishesData->isEmpty()) {
+            if ($wishesData->isEmpty() && $isDemoMode) {
                 $wishesData = collect([
                     [
                         'id' => 1,
@@ -3240,7 +4126,7 @@
                     </div>
 
                     <div class="sekar-field-group">
-                        <label class="sekar-field-label">Dear {{ $bride?->call_name ?? 'Erina' }} &amp; {{ $groom?->call_name ?? 'Kaesang' }}...</label>
+                        <label class="sekar-field-label">Pesan &amp; Doa untuk {{ ($brideCall || $groomCall) ? trim(implode(' & ', array_filter([$brideCall, $groomCall]))) : 'Mempelai' }}...</label>
                         <textarea class="sekar-field-textarea" id="wishMsg" rows="3" placeholder="..."></textarea>
                     </div>
 
@@ -3303,11 +4189,11 @@
             <h2 class="section-title">Kartu Akses Masuk</h2>
 
             <div class="ticket-card">
-                <div style="font-family:var(--font-serif);font-size:1.15rem;font-weight:700;color:#272421;">
+                <div style="font-family:var(--font-serif);font-size:1.15rem;font-weight:700;color:#272421;" data-live="couple-title-reverse">
                     {{ $displayNames }}
                 </div>
                 <div style="font-size:0.75rem;color:var(--color-dark-muted);margin:4px 0 14px;">
-                    {{ $firstEvent?->location_name ?? 'Grand Ballroom Hotel Ciputra' }}
+                    {{ $firstEvent?->location_name ?? ($isDemoMode ? 'Grand Ballroom Hotel Ciputra' : '') }}
                 </div>
 
                 <div class="ticket-qr">
@@ -3316,8 +4202,8 @@
                 </div>
 
                 <div style="font-size:0.76rem;color:var(--color-dark-muted);">Tamu Terhormat:</div>
-                <div style="font-family:var(--font-serif);font-size:1.1rem;font-weight:700;color:var(--color-gold-dark);margin-bottom:6px;">
-                    {{ $guest?->name ?? 'Bpk. Budi Santoso & Rekan' }}
+                <div style="font-family:var(--font-serif);font-size:1.1rem;font-weight:700;color:var(--color-gold-dark);margin-bottom:6px;" data-live="guest-name">
+                    {{ $guestName }}
                 </div>
                 <div style="font-size:0.72rem;color:#78716c;letter-spacing:0.1em;">
                     KODE: {{ $guest?->code ?? 'DUMMY-P0001' }}
@@ -3487,7 +4373,7 @@
     {{-- 6. Gate Titles & Buka Undangan Button --}}
     <div class="gate-titles-wrap">
         <p class="gate-title-sublabel">{{ $displayLabel }}</p>
-        <p class="gate-title-names">{!! e($displayNames) !!}</p>
+        <p class="gate-title-names" data-live="couple-title">{!! e($displayNames) !!}</p>
     </div>
 
     <div class="gate-btn-container">
@@ -3522,10 +4408,130 @@
 </div>
 
 {{-- ── FLOATING MUSIC PLAYER ─────────────────────────────────────────── --}}
-<audio id="bgMusic" src="{{ $invitation->music_url ?? '/templates/asmaraloka/bg-sound.mp3' }}" loop preload="auto"></audio>
+<audio id="bgMusic" src="{{ $invitation->music_url ?? '/templates/asmaraloka/bg-sound.mp3' }}" loop preload="none"></audio>
 <div class="music-widget" id="musicWidget" onclick="toggleAudio()" title="Musik">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
 </div>
+
+{{-- FLOATING STUDIO KREASI BUTTON (MOBILE ONLY) --}}
+<button id="btnMobileStudioKreasi" type="button" class="mobile-kreasi-pill" title="Studio Kreasi" aria-label="Buka Studio Kreasi Simulasi Undangan">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+    </svg>
+    <span>Studio Kreasi</span>
+</button>
+
+{{-- ═════════════════════════════════════════════════════════════════════ --}}
+{{-- STUDIO KREASI (LIVE PLAYGROUND CUSTOMIZER / CLIENT-SIDE SANDBOX)       --}}
+{{-- ═════════════════════════════════════════════════════════════════════ --}}
+<div id="kreasiBackdrop" class="studio-kreasi-backdrop" aria-hidden="true"></div>
+
+<aside id="kreasiPanel" class="studio-kreasi-panel" aria-label="Studio Kreasi Simulasi Undangan" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="kreasi-header">
+        <div>
+            <span class="kreasi-badge">Simulasi Interaktif</span>
+            <h2 class="kreasi-title">Studio Kreasi</h2>
+            <p class="kreasi-desc">Coba kustomisasi nama, teks &amp; foto pengantin secara langsung di browser tanpa menyimpan ke database.</p>
+        </div>
+        <button type="button" id="btnCloseKreasi" class="kreasi-close-btn" aria-label="Tutup Studio Kreasi">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+    </div>
+
+    <div class="kreasi-tabs" role="tablist">
+        <button type="button" class="kreasi-tab-btn active" data-tab="tabMempelai" role="tab" aria-selected="true">Mempelai</button>
+        <button type="button" class="kreasi-tab-btn" data-tab="tabFoto" role="tab" aria-selected="false">Foto</button>
+        <button type="button" class="kreasi-tab-btn" data-tab="tabTamu" role="tab" aria-selected="false">Tamu &amp; Kutipan</button>
+    </div>
+
+    <div class="kreasi-body">
+        <div id="tabMempelai" class="kreasi-tab-content active" role="tabpanel">
+            <div class="kreasi-group-title">Mempelai Pria (Groom)</div>
+            <div class="kreasi-field">
+                <label for="skGroomCall" class="kreasi-label">Nama Panggilan Pria</label>
+                <input type="text" id="skGroomCall" class="kreasi-input" placeholder="Contoh: Kaesang" value="{{ $groomCall }}">
+            </div>
+            <div class="kreasi-field">
+                <label for="skGroomFull" class="kreasi-label">Nama Lengkap &amp; Gelar Pria</label>
+                <input type="text" id="skGroomFull" class="kreasi-input" placeholder="Contoh: Kaesang Pangarep, B.Sc." value="{{ $groomFull }}">
+            </div>
+            <div class="kreasi-field">
+                <label for="skGroomParents" class="kreasi-label">Nama Orang Tua Pria</label>
+                <input type="text" id="skGroomParents" class="kreasi-input" placeholder="Ayah &amp; Ibu Pria" value="{{ $groomParents }}">
+            </div>
+
+            <div class="kreasi-group-title" style="margin-top: 22px;">Mempelai Wanita (Bride)</div>
+            <div class="kreasi-field">
+                <label for="skBrideCall" class="kreasi-label">Nama Panggilan Wanita</label>
+                <input type="text" id="skBrideCall" class="kreasi-input" placeholder="Contoh: Erina" value="{{ $brideCall }}">
+            </div>
+            <div class="kreasi-field">
+                <label for="skBrideFull" class="kreasi-label">Nama Lengkap &amp; Gelar Wanita</label>
+                <input type="text" id="skBrideFull" class="kreasi-input" placeholder="Contoh: Erina Sofia Gudono, B.A., M.P.A." value="{{ $brideFull }}">
+            </div>
+            <div class="kreasi-field">
+                <label for="skBrideParents" class="kreasi-label">Nama Orang Tua Wanita</label>
+                <input type="text" id="skBrideParents" class="kreasi-input" placeholder="Ayah &amp; Ibu Wanita" value="{{ $brideParents }}">
+            </div>
+        </div>
+
+        <div id="tabFoto" class="kreasi-tab-content" role="tabpanel" style="display: none;">
+            <div class="kreasi-field">
+                <label for="skGroomPhoto" class="kreasi-label">Ganti Foto Mempelai Pria</label>
+                <input type="file" id="skGroomPhoto" accept="image/*" class="kreasi-input">
+                <div class="kreasi-file-tip">Unggah foto dari perangkat Anda untuk melihat pratinjau avatar pria secara instan.</div>
+            </div>
+
+            <div class="kreasi-field" style="margin-top: 20px;">
+                <label for="skBridePhoto" class="kreasi-label">Ganti Foto Mempelai Wanita</label>
+                <input type="file" id="skBridePhoto" accept="image/*" class="kreasi-input">
+                <div class="kreasi-file-tip">Unggah foto dari perangkat Anda untuk melihat pratinjau avatar wanita secara instan.</div>
+            </div>
+
+            <div class="kreasi-info-card">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span>Foto diproses langsung di memori browser Anda (tidak diunggah ke server / database).</span>
+            </div>
+        </div>
+
+        <div id="tabTamu" class="kreasi-tab-content" role="tabpanel" style="display: none;">
+            <div class="kreasi-field">
+                <label for="skGuestName" class="kreasi-label">Nama Tamu Kehormatan</label>
+                <input type="text" id="skGuestName" class="kreasi-input" placeholder="Contoh: Bapak Joko &amp; Ibu Iriana" value="{{ $guestName }}">
+                <div class="kreasi-file-tip">Uji bagaimana nama tamu Anda tampil di undangan dan kartu akses masuk.</div>
+            </div>
+
+            <div class="kreasi-field" style="margin-top: 20px;">
+                <label for="skQuoteText" class="kreasi-label">Kutipan Ayat / Doa</label>
+                <textarea id="skQuoteText" rows="4" class="kreasi-input" style="height: auto; resize: vertical;">{{ $quoteTextDefault }}</textarea>
+            </div>
+
+            <div class="kreasi-field">
+                <label for="skQuoteRef" class="kreasi-label">Referensi Kutipan</label>
+                <input type="text" id="skQuoteRef" class="kreasi-input" placeholder="Contoh: QS. Ar-Rum: 21" value="{{ trim($quoteRefDefault, '()') }}">
+            </div>
+        </div>
+    </div>
+
+    <div class="kreasi-footer">
+        <button type="button" id="btnResetKreasi" class="kreasi-btn-reset">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            Reset Semula
+        </button>
+        <button type="button" id="btnApplyKreasi" class="kreasi-btn-apply">
+            Tutup &amp; Lihat
+        </button>
+        <a href="{{ auth()->check() ? route('customer.invitations.create') : route('register') }}" class="kreasi-btn-order" target="_blank">
+            Pakai Template Ini
+        </a>
+    </div>
+</aside>
 
 {{-- ── FLOATING DEMO PREVIEW BADGE (FOR VISITORS WITHOUT ACCOUNT) ────── --}}
 @if(isset($isDemo) && $isDemo)
@@ -3539,6 +4545,139 @@
         Gunakan Template Ini ➔
     </a>
 </div>
+@endif
+
+{{-- ── WEDDING PHOTOBOOTH NATIVE DIALOG ───────────────────────────────── --}}
+@if($invitation->isSectionVisible('photobooth'))
+<dialog id="pbDialog" aria-labelledby="pbDialogTitle" closedby="any">
+    <div class="pb-header">
+        <div class="pb-header-title-wrap">
+            <div class="pb-header-eyebrow">Photobooth by Ragnala</div>
+            <h1 id="pbDialogTitle" class="pb-header-title">{{ $displayNames }}</h1>
+        </div>
+        <button type="button" class="pb-close-btn" id="pbCloseBtn" onclick="closePhotobooth()" aria-label="Tutup Photobooth">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+    </div>
+
+    <div class="pb-body">
+        {{-- Mode Switcher --}}
+        <div class="pb-mode-switch" role="group" aria-label="Pilih Format Photobooth">
+            <button type="button" class="pb-mode-btn active" data-pb-mode="strip" onclick="setPhotoboothMode('strip')">
+                Photostrip (3 Pose)
+            </button>
+            <button type="button" class="pb-mode-btn" data-pb-mode="single" onclick="setPhotoboothMode('single')">
+                Single Frame (4:5)
+            </button>
+        </div>
+
+        {{-- CAPTURE STAGE --}}
+        <div id="pbCaptureStage">
+            <div class="pb-stage-box mode-strip" id="pbStageBox">
+                <video id="pbVideo" class="pb-video mirrored" autoplay playsinline muted></video>
+                <div class="pb-camera-placeholder" id="pbCamPlaceholder" style="display:none;">
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#d8c29d" stroke-width="1.6"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    <div id="pbCamMessage">Mengaktifkan kamera... atau unggah foto langsung dari galeri HP Anda.</div>
+                    <button type="button" class="pb-chip-btn active" onclick="startPhotoboothCamera()">Coba Aktifkan Kamera</button>
+                </div>
+                <div class="pb-pose-pill" id="pbPosePill">Siap • Pose 1/3</div>
+                <button type="button" class="pb-flip-btn" id="pbFlipBtn" onclick="flipPhotoboothCamera()" title="Ganti Kamera" aria-label="Ganti Kamera Depan atau Belakang">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                </button>
+                <div class="pb-countdown-overlay" id="pbCountdown" aria-live="assertive">3</div>
+                <div class="pb-flash-overlay" id="pbFlash"></div>
+            </div>
+
+            {{-- 3-Pose Slot Thumbnails (Strip Mode) --}}
+            <div class="pb-strip-slots-bar" id="pbStripSlotsBar" style="margin-top: 10px;">
+                <div class="pb-slot-thumb" id="pbSlot0">Pose 1</div>
+                <div class="pb-slot-thumb" id="pbSlot1">Pose 2</div>
+                <div class="pb-slot-thumb" id="pbSlot2">Pose 3</div>
+            </div>
+        </div>
+
+        {{-- RESULT STAGE --}}
+        <div id="pbResultStage" class="pb-result-wrap" style="display:none;">
+            <canvas id="pbResultCanvas" class="pb-result-canvas"></canvas>
+        </div>
+
+        {{-- COLOR FILTER SELECTOR (Works live & on result) --}}
+        <div>
+            <div class="pb-control-label">Filter Warna</div>
+            <div class="pb-pills-row" id="pbFilterRow">
+                <button type="button" class="pb-chip-btn active" data-pb-filter="original" onclick="setPhotoboothFilter('original')">
+                    <span class="pb-swatch" style="background:#f3efe6;"></span> Original
+                </button>
+                <button type="button" class="pb-chip-btn" data-pb-filter="royal_gold" onclick="setPhotoboothFilter('royal_gold')">
+                    <span class="pb-swatch" style="background:#e5b963;"></span> Royal Gold
+                </button>
+                <button type="button" class="pb-chip-btn" data-pb-filter="vintage_film" onclick="setPhotoboothFilter('vintage_film')">
+                    <span class="pb-swatch" style="background:#c59b76;"></span> Vintage Film
+                </button>
+                <button type="button" class="pb-chip-btn" data-pb-filter="classic_bw" onclick="setPhotoboothFilter('classic_bw')">
+                    <span class="pb-swatch" style="background:linear-gradient(135deg,#111,#eee);"></span> Classic B&amp;W
+                </button>
+                <button type="button" class="pb-chip-btn" data-pb-filter="soft_cream" onclick="setPhotoboothFilter('soft_cream')">
+                    <span class="pb-swatch" style="background:#fff5df;"></span> Soft Cream
+                </button>
+            </div>
+        </div>
+
+        {{-- FRAME THEME SELECTOR --}}
+        <div>
+            <div class="pb-control-label">Tema Bingkai Asmaraloka</div>
+            <div class="pb-pills-row" id="pbThemeRow">
+                <button type="button" class="pb-chip-btn active" data-pb-theme="ivory" onclick="setPhotoboothTheme('ivory')">
+                    <span class="pb-swatch" style="background:#fff7ed;"></span> Ivory Floral
+                </button>
+                <button type="button" class="pb-chip-btn" data-pb-theme="olive" onclick="setPhotoboothTheme('olive')">
+                    <span class="pb-swatch" style="background:#636345;"></span> Royal Olive
+                </button>
+                <button type="button" class="pb-chip-btn" data-pb-theme="velvet" onclick="setPhotoboothTheme('velvet')">
+                    <span class="pb-swatch" style="background:#231f1c;"></span> Velvet Keraton
+                </button>
+            </div>
+        </div>
+
+        {{-- CAPTURE CONTROLS --}}
+        <div class="pb-actions-bar" id="pbCaptureActions">
+            <label class="pb-btn-secondary" for="pbFileInput" style="cursor:pointer;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                Upload Foto
+            </label>
+            <input type="file" id="pbFileInput" accept="image/*" multiple hidden onchange="handlePhotoboothUpload(event)">
+
+            <button type="button" class="pb-shutter-btn" id="pbShutterBtn" onclick="triggerPhotoboothCapture()" aria-label="Ambil Foto">
+                <span class="pb-shutter-inner"></span>
+            </button>
+
+            <button type="button" class="pb-btn-secondary" id="pbQuickFillBtn" onclick="duplicateCurrentSlotToStrip()" style="display:none;">
+                Isi 3 Pose
+            </button>
+            <button type="button" class="pb-btn-secondary" id="pbTimerToggleBtn" onclick="togglePhotoboothTimer()">
+                Timer: 3d
+            </button>
+        </div>
+
+        {{-- RESULT CONTROLS --}}
+        <div class="pb-actions-bar" id="pbResultActions" style="display:none;">
+            <button type="button" class="pb-btn-secondary" onclick="resetPhotobooth(true)">
+                Foto Ulang
+            </button>
+            <button type="button" class="pb-btn-secondary" id="pbShareBtn" onclick="sharePhotoboothResult()" style="display:none;">
+                Bagikan
+            </button>
+            <button type="button" class="pb-btn-primary" onclick="downloadPhotoboothResult()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Simpan PNG
+            </button>
+        </div>
+
+        <div class="pb-status-note" id="pbStatusNote">
+            Tip: Jika akses kamera dibatasi di browser WhatsApp/IG, gunakan tombol <strong>Upload Foto</strong>.
+        </div>
+    </div>
+</dialog>
 @endif
 
 <script>
@@ -4013,6 +5152,1039 @@
     window.addEventListener('load', updateStickyDecorScale);
     document.addEventListener('DOMContentLoaded', updateStickyDecorScale);
     updateStickyDecorScale();
+
+    // ── WEDDING PHOTOBOOTH ENGINE (Client-Side Canvas & Camera) ────────
+    @if($invitation->isSectionVisible('photobooth'))
+    const PHOTOBOOTH_CONFIG = {
+        coupleNames: @json($displayNames),
+        eventDate: @json(\Carbon\Carbon::parse($firstEvent?->event_date ?? '2026-12-20')->translatedFormat('d F Y')),
+        eventLocation: @json($firstEvent?->location_name ?? ($isDemoMode ? 'Grand Ballroom Hotel Ciputra' : '')),
+        slug: @json($invitation->slug),
+        customFrameUrl: @json($invitation->custom_config['photobooth_frame_url'] ?? null),
+    };
+
+    const PB_FILTERS = {
+        original:     { css: 'none', label: 'Original' },
+        royal_gold:   { css: 'sepia(0.28) saturate(1.24) contrast(1.06) brightness(1.04)', label: 'Royal Gold' },
+        vintage_film: { css: 'sepia(0.36) contrast(0.94) brightness(1.03) saturate(0.84)', label: 'Vintage Film' },
+        classic_bw:   { css: 'grayscale(1) contrast(1.18) brightness(1.02)', label: 'Classic B&W' },
+        soft_cream:   { css: 'brightness(1.09) contrast(0.94) saturate(1.08)', label: 'Soft Cream' },
+    };
+
+    const PB_THEMES = {
+        ivory: {
+            bg: '#fff7ed',
+            cardBorder: '#cfaa64',
+            photoBorder: 'rgba(171, 142, 92, 0.55)',
+            titleColor: '#636345',
+            subColor: '#8c7347',
+            watermarkBg: 'rgba(99, 99, 69, 0.1)',
+            watermarkText: '#636345',
+        },
+        olive: {
+            bg: '#56583c',
+            cardBorder: '#d8c29d',
+            photoBorder: 'rgba(216, 194, 157, 0.65)',
+            titleColor: '#fff8ec',
+            subColor: '#e8d4ad',
+            watermarkBg: 'rgba(255, 248, 236, 0.12)',
+            watermarkText: '#f5e6c8',
+        },
+        velvet: {
+            bg: '#201c18',
+            cardBorder: '#d6a850',
+            photoBorder: 'rgba(214, 168, 80, 0.6)',
+            titleColor: '#f8eedb',
+            subColor: '#d6a850',
+            watermarkBg: 'rgba(214, 168, 80, 0.14)',
+            watermarkText: '#e6c989',
+        },
+    };
+
+    const pbState = {
+        mode: 'strip', // 'strip' | 'single'
+        filter: 'original',
+        theme: 'ivory',
+        facingMode: 'user',
+        timerEnabled: true,
+        stream: null,
+        photos: [],
+        isCapturing: false,
+        cancelSequence: false,
+        assetsLoaded: false,
+        decorTopImg: null,
+        decorBottomImg: null,
+        customFrameImg: null,
+        canvasFilterSupported: null,
+    };
+
+    function supportsCanvasFilter() {
+        if (pbState.canvasFilterSupported !== null) return pbState.canvasFilterSupported;
+        try {
+            const c = document.createElement('canvas');
+            c.width = 2;
+            c.height = 2;
+            const ctx = c.getContext('2d');
+            if (!ctx || typeof ctx.filter === 'undefined') {
+                pbState.canvasFilterSupported = false;
+                return false;
+            }
+            ctx.filter = 'grayscale(1)';
+            ctx.fillStyle = '#ff0000';
+            ctx.fillRect(0, 0, 2, 2);
+            const data = ctx.getImageData(0, 0, 1, 1).data;
+            pbState.canvasFilterSupported = (data[0] === data[1] && data[1] === data[2]);
+        } catch (e) {
+            pbState.canvasFilterSupported = false;
+        }
+        return pbState.canvasFilterSupported;
+    }
+
+    function loadPbImage(src) {
+        return new Promise((resolve) => {
+            if (!src) return resolve(null);
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = src;
+        });
+    }
+
+    async function ensurePhotoboothAssets() {
+        if (pbState.assetsLoaded) return;
+        const [topImg, bottomImg, customImg] = await Promise.all([
+            loadPbImage('/templates/asmaraloka/header-3.webp'),
+            loadPbImage('/templates/asmaraloka/footer-3.webp'),
+            PHOTOBOOTH_CONFIG.customFrameUrl ? loadPbImage(PHOTOBOOTH_CONFIG.customFrameUrl) : Promise.resolve(null),
+        ]);
+        pbState.decorTopImg = topImg;
+        pbState.decorBottomImg = bottomImg;
+        pbState.customFrameImg = customImg;
+        pbState.assetsLoaded = true;
+    }
+
+    function setupPhotoboothDialogDismiss() {
+        const dialog = document.getElementById('pbDialog');
+        if (!dialog) return;
+
+        dialog.addEventListener('close', () => {
+            pbState.cancelSequence = true;
+            pbState.isCapturing = false;
+            stopPhotoboothCamera();
+        });
+
+        // Progressive enhancement light-dismiss fallback when closedBy is unsupported
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+            const outside = (e) => {
+                const r = dialog.getBoundingClientRect();
+                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            let pressedOutside = false;
+            dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+            dialog.addEventListener('pointerup', (e) => {
+                if (pressedOutside && outside(e)) dialog.close();
+            });
+        }
+    }
+    document.addEventListener('DOMContentLoaded', setupPhotoboothDialogDismiss);
+
+    function openPhotobooth() {
+        const dialog = document.getElementById('pbDialog');
+        if (!dialog) return;
+        if (!dialog.open) {
+            dialog.showModal();
+        }
+        resetPhotobooth(true);
+        ensurePhotoboothAssets();
+    }
+
+    function closePhotobooth() {
+        const dialog = document.getElementById('pbDialog');
+        if (dialog && dialog.open) {
+            dialog.close();
+        }
+    }
+
+    async function startPhotoboothCamera() {
+        const video = document.getElementById('pbVideo');
+        const placeholder = document.getElementById('pbCamPlaceholder');
+        const msg = document.getElementById('pbCamMessage');
+        const shutterBtn = document.getElementById('pbShutterBtn');
+        const flipBtn = document.getElementById('pbFlipBtn');
+
+        stopPhotoboothCamera();
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            if (video) video.style.display = 'none';
+            if (placeholder) placeholder.style.display = 'flex';
+            if (msg) msg.textContent = 'Kamera tidak tersedia di browser ini. Silakan unggah foto dari galeri HP Anda.';
+            if (shutterBtn) shutterBtn.disabled = true;
+            if (flipBtn) flipBtn.style.display = 'none';
+            return;
+        }
+
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                    facingMode: pbState.facingMode,
+                    width: { ideal: 1080 },
+                    height: { ideal: 1440 },
+                },
+                audio: false,
+            });
+            pbState.stream = stream;
+            if (video) {
+                video.srcObject = stream;
+                video.style.display = 'block';
+                video.classList.toggle('mirrored', pbState.facingMode === 'user');
+                applyVideoPreviewFilter();
+                await video.play().catch(() => {});
+            }
+            if (placeholder) placeholder.style.display = 'none';
+            if (shutterBtn) shutterBtn.disabled = false;
+            if (flipBtn) flipBtn.style.display = 'inline-flex';
+        } catch (err) {
+            if (video) video.style.display = 'none';
+            if (placeholder) placeholder.style.display = 'flex';
+            if (msg) msg.textContent = 'Izin kamera dibatasi/ditolak. Gunakan tombol Upload Foto di bawah untuk membuat photobooth dari galeri.';
+            if (shutterBtn) shutterBtn.disabled = true;
+            if (flipBtn) flipBtn.style.display = 'none';
+        }
+    }
+
+    function stopPhotoboothCamera() {
+        if (pbState.stream) {
+            pbState.stream.getTracks().forEach(track => track.stop());
+            pbState.stream = null;
+        }
+        const video = document.getElementById('pbVideo');
+        if (video) video.srcObject = null;
+    }
+
+    function flipPhotoboothCamera() {
+        if (pbState.isCapturing) return;
+        pbState.facingMode = pbState.facingMode === 'user' ? 'environment' : 'user';
+        startPhotoboothCamera();
+    }
+
+    function setPhotoboothMode(mode) {
+        if (pbState.isCapturing || pbState.mode === mode) return;
+        pbState.mode = mode;
+
+        document.querySelectorAll('[data-pb-mode]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-pb-mode') === mode);
+        });
+
+        const stageBox = document.getElementById('pbStageBox');
+        const slotsBar = document.getElementById('pbStripSlotsBar');
+        const fileInput = document.getElementById('pbFileInput');
+        if (stageBox) {
+            stageBox.classList.toggle('mode-strip', mode === 'strip');
+            stageBox.classList.toggle('mode-single', mode === 'single');
+        }
+        if (slotsBar) slotsBar.style.display = mode === 'strip' ? 'grid' : 'none';
+        if (fileInput) fileInput.multiple = (mode === 'strip');
+
+        const needed = mode === 'strip' ? 3 : 1;
+        if (isResultVisible() && pbState.photos.length >= needed) {
+            renderPhotoboothResult();
+        } else {
+            resetPhotobooth(true, pbState.photos.length > 0);
+        }
+    }
+
+    function setPhotoboothFilter(filterKey) {
+        pbState.filter = filterKey;
+        document.querySelectorAll('[data-pb-filter]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-pb-filter') === filterKey);
+        });
+        applyVideoPreviewFilter();
+        if (isResultVisible()) {
+            renderPhotoboothResult();
+        }
+    }
+
+    function setPhotoboothTheme(themeKey) {
+        pbState.theme = themeKey;
+        document.querySelectorAll('[data-pb-theme]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-pb-theme') === themeKey);
+        });
+        if (isResultVisible()) {
+            renderPhotoboothResult();
+        }
+    }
+
+    function togglePhotoboothTimer() {
+        pbState.timerEnabled = !pbState.timerEnabled;
+        const btn = document.getElementById('pbTimerToggleBtn');
+        if (btn) btn.textContent = pbState.timerEnabled ? 'Timer: 3d' : 'Timer: Off';
+    }
+
+    function applyVideoPreviewFilter() {
+        const video = document.getElementById('pbVideo');
+        if (!video) return;
+        const cfg = PB_FILTERS[pbState.filter] || PB_FILTERS.original;
+        video.style.filter = cfg.css;
+    }
+
+    function isResultVisible() {
+        const res = document.getElementById('pbResultStage');
+        return res && res.style.display !== 'none';
+    }
+
+    function updateStripSlotsUI() {
+        const slotsBar = document.getElementById('pbStripSlotsBar');
+        const posePill = document.getElementById('pbPosePill');
+        const quickFillBtn = document.getElementById('pbQuickFillBtn');
+        const timerBtn = document.getElementById('pbTimerToggleBtn');
+        const targetCount = pbState.mode === 'strip' ? 3 : 1;
+
+        for (let i = 0; i < 3; i++) {
+            const slotEl = document.getElementById('pbSlot' + i);
+            if (!slotEl) continue;
+            if (pbState.photos[i]) {
+                slotEl.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = pbState.photos[i].toDataURL('image/jpeg', 0.75);
+                img.alt = 'Pose ' + (i + 1);
+                slotEl.appendChild(img);
+            } else {
+                slotEl.textContent = 'Pose ' + (i + 1);
+            }
+        }
+
+        if (posePill) {
+            const current = Math.min(pbState.photos.length + 1, targetCount);
+            posePill.textContent = pbState.mode === 'strip'
+                ? `Siap • Pose ${current}/3`
+                : 'Siap • Single Frame';
+        }
+
+        if (quickFillBtn && timerBtn) {
+            const showQuickFill = pbState.mode === 'strip' && pbState.photos.length > 0 && pbState.photos.length < 3;
+            quickFillBtn.style.display = showQuickFill ? 'inline-flex' : 'none';
+            timerBtn.style.display = showQuickFill ? 'none' : 'inline-flex';
+        }
+        if (slotsBar) {
+            slotsBar.style.display = pbState.mode === 'strip' ? 'grid' : 'none';
+        }
+    }
+
+    function sleepMs(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function triggerFlashEffect() {
+        const flash = document.getElementById('pbFlash');
+        if (!flash) return;
+        flash.classList.add('flash');
+        requestAnimationFrame(() => {
+            setTimeout(() => flash.classList.remove('flash'), 60);
+        });
+    }
+
+    async function runCountdown(seconds) {
+        const el = document.getElementById('pbCountdown');
+        if (!el || seconds <= 0) return true;
+        el.classList.add('visible');
+        for (let s = seconds; s >= 1; s--) {
+            if (pbState.cancelSequence) {
+                el.classList.remove('visible');
+                return false;
+            }
+            el.textContent = String(s);
+            await sleepMs(850);
+        }
+        el.classList.remove('visible');
+        return !pbState.cancelSequence;
+    }
+
+    function captureVideoFrameRaw() {
+        const video = document.getElementById('pbVideo');
+        if (!video || !video.videoWidth || !video.videoHeight) return null;
+
+        const c = document.createElement('canvas');
+        c.width = video.videoWidth;
+        c.height = video.videoHeight;
+        const ctx = c.getContext('2d');
+        if (!ctx) return null;
+
+        if (pbState.facingMode === 'user') {
+            ctx.translate(c.width, 0);
+            ctx.scale(-1, 1);
+        }
+        ctx.drawImage(video, 0, 0, c.width, c.height);
+        return c;
+    }
+
+    async function triggerPhotoboothCapture() {
+        if (pbState.isCapturing || !pbState.stream) return;
+        pbState.isCapturing = true;
+        pbState.cancelSequence = false;
+
+        const shutterBtn = document.getElementById('pbShutterBtn');
+        const posePill = document.getElementById('pbPosePill');
+        if (shutterBtn) shutterBtn.disabled = true;
+
+        try {
+            if (pbState.mode === 'single') {
+                if (pbState.timerEnabled) {
+                    const ok = await runCountdown(3);
+                    if (!ok) return;
+                }
+                triggerFlashEffect();
+                const frame = captureVideoFrameRaw();
+                if (frame) {
+                    pbState.photos = [frame];
+                    await showPhotoboothResult();
+                }
+            } else {
+                // Strip 3-Pose: capture remaining slots automatically
+                while (pbState.photos.length < 3 && !pbState.cancelSequence) {
+                    const poseIdx = pbState.photos.length + 1;
+                    if (posePill) posePill.textContent = `Bersiap • Pose ${poseIdx}/3`;
+                    const secs = pbState.timerEnabled ? (poseIdx === 1 ? 3 : 2) : 1;
+                    const ok = await runCountdown(secs);
+                    if (!ok) break;
+
+                    triggerFlashEffect();
+                    const frame = captureVideoFrameRaw();
+                    if (frame) {
+                        pbState.photos.push(frame);
+                        updateStripSlotsUI();
+                    }
+                    if (pbState.photos.length < 3) {
+                        await sleepMs(550);
+                    }
+                }
+                if (pbState.photos.length >= 3 && !pbState.cancelSequence) {
+                    await showPhotoboothResult();
+                }
+            }
+        } finally {
+            pbState.isCapturing = false;
+            if (shutterBtn) shutterBtn.disabled = !pbState.stream;
+        }
+    }
+
+    async function handlePhotoboothUpload(event) {
+        const files = Array.from(event.target.files || []);
+        event.target.value = '';
+        if (!files.length) return;
+
+        const maxNeeded = pbState.mode === 'strip' ? 3 : 1;
+        const selected = files.slice(0, maxNeeded);
+
+        for (const file of selected) {
+            const url = URL.createObjectURL(file);
+            const img = await loadPbImage(url);
+            URL.revokeObjectURL(url);
+            if (!img) continue;
+
+            const c = document.createElement('canvas');
+            c.width = img.naturalWidth || img.width;
+            c.height = img.naturalHeight || img.height;
+            const ctx = c.getContext('2d');
+            if (ctx) {
+                ctx.drawImage(img, 0, 0);
+                if (pbState.mode === 'single') {
+                    pbState.photos = [c];
+                } else if (pbState.photos.length < 3) {
+                    pbState.photos.push(c);
+                }
+            }
+        }
+
+        updateStripSlotsUI();
+        if (pbState.photos.length >= maxNeeded) {
+            await showPhotoboothResult();
+        }
+    }
+
+    async function duplicateCurrentSlotToStrip() {
+        if (pbState.mode !== 'strip' || !pbState.photos.length) return;
+        const source = pbState.photos[0];
+        while (pbState.photos.length < 3) {
+            pbState.photos.push(source);
+        }
+        updateStripSlotsUI();
+        await showPhotoboothResult();
+    }
+
+    async function showPhotoboothResult() {
+        stopPhotoboothCamera();
+        document.getElementById('pbCaptureStage').style.display = 'none';
+        document.getElementById('pbCaptureActions').style.display = 'none';
+        document.getElementById('pbResultStage').style.display = 'flex';
+        document.getElementById('pbResultActions').style.display = 'flex';
+
+        const shareBtn = document.getElementById('pbShareBtn');
+        if (shareBtn) {
+            shareBtn.style.display = (typeof navigator.share === 'function') ? 'inline-flex' : 'none';
+        }
+        const statusNote = document.getElementById('pbStatusNote');
+        if (statusNote) {
+            statusNote.innerHTML = 'Ganti <strong>Filter Warna</strong> atau <strong>Tema Bingkai</strong> di atas sebelum menyimpan PNG.';
+        }
+
+        await renderPhotoboothResult();
+    }
+
+    function resetPhotobooth(restartCam = true, keepPhotos = false) {
+        pbState.cancelSequence = true;
+        pbState.isCapturing = false;
+        if (!keepPhotos) {
+            pbState.photos = [];
+        }
+
+        document.getElementById('pbResultStage').style.display = 'none';
+        document.getElementById('pbResultActions').style.display = 'none';
+        document.getElementById('pbCaptureStage').style.display = 'block';
+        document.getElementById('pbCaptureActions').style.display = 'flex';
+        const countdown = document.getElementById('pbCountdown');
+        if (countdown) countdown.classList.remove('visible');
+
+        const statusNote = document.getElementById('pbStatusNote');
+        if (statusNote) {
+            statusNote.innerHTML = 'Tip: Jika akses kamera dibatasi di browser WhatsApp/IG, gunakan tombol <strong>Upload Foto</strong>.';
+        }
+
+        updateStripSlotsUI();
+        if (restartCam) {
+            startPhotoboothCamera();
+        }
+    }
+
+    function applyPixelFilterFallback(ctx, w, h, filterKey) {
+        if (filterKey === 'original') return;
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+            let r = d[i], g = d[i + 1], b = d[i + 2];
+            if (filterKey === 'classic_bw') {
+                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                const c = Math.min(255, Math.max(0, (lum - 128) * 1.18 + 132));
+                r = g = b = c;
+            } else if (filterKey === 'royal_gold') {
+                r = Math.min(255, r * 1.09 + 10);
+                g = Math.min(255, g * 1.03 + 4);
+                b = Math.max(0, b * 0.86);
+            } else if (filterKey === 'vintage_film') {
+                const tr = 0.393 * r + 0.769 * g + 0.189 * b;
+                const tg = 0.349 * r + 0.686 * g + 0.168 * b;
+                const tb = 0.272 * r + 0.534 * g + 0.131 * b;
+                r = Math.min(255, r * 0.62 + tr * 0.38 + 8);
+                g = Math.min(255, g * 0.62 + tg * 0.38 + 6);
+                b = Math.min(255, b * 0.62 + tb * 0.38 + 4);
+            } else if (filterKey === 'soft_cream') {
+                r = Math.min(255, r * 1.04 + 14);
+                g = Math.min(255, g * 1.04 + 12);
+                b = Math.min(255, b * 1.02 + 10);
+            }
+            d[i] = r; d[i + 1] = g; d[i + 2] = b;
+        }
+        ctx.putImageData(imgData, 0, 0);
+    }
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+    }
+
+    function drawFilteredPhotoCover(targetCtx, srcCanvas, dx, dy, dw, dh, radius, filterKey) {
+        const slotCanvas = document.createElement('canvas');
+        slotCanvas.width = Math.round(dw);
+        slotCanvas.height = Math.round(dh);
+        const sctx = slotCanvas.getContext('2d');
+        if (!sctx) return;
+
+        const sw = srcCanvas.width;
+        const sh = srcCanvas.height;
+        const srcRatio = sw / sh;
+        const dstRatio = dw / dh;
+
+        let sx = 0, sy = 0, cw = sw, ch = sh;
+        if (srcRatio > dstRatio) {
+            cw = sh * dstRatio;
+            sx = (sw - cw) / 2;
+        } else {
+            ch = sw / dstRatio;
+            sy = (sh - ch) / 2;
+        }
+
+        const filterCfg = PB_FILTERS[filterKey] || PB_FILTERS.original;
+        const useNativeFilter = supportsCanvasFilter();
+        if (useNativeFilter) {
+            sctx.filter = filterCfg.css;
+        }
+        sctx.drawImage(srcCanvas, sx, sy, cw, ch, 0, 0, slotCanvas.width, slotCanvas.height);
+        if (useNativeFilter) {
+            sctx.filter = 'none';
+        } else {
+            applyPixelFilterFallback(sctx, slotCanvas.width, slotCanvas.height, filterKey);
+        }
+
+        // Subtle warm vignette for Royal Gold / Vintage Film
+        if (filterKey === 'royal_gold') {
+            sctx.fillStyle = 'rgba(207, 170, 100, 0.08)';
+            sctx.fillRect(0, 0, slotCanvas.width, slotCanvas.height);
+        } else if (filterKey === 'vintage_film') {
+            sctx.fillStyle = 'rgba(130, 96, 62, 0.08)';
+            sctx.fillRect(0, 0, slotCanvas.width, slotCanvas.height);
+        }
+
+        targetCtx.save();
+        drawRoundedRectPath(targetCtx, dx, dy, dw, dh, radius);
+        targetCtx.clip();
+        targetCtx.drawImage(slotCanvas, dx, dy, dw, dh);
+        targetCtx.restore();
+    }
+
+    function drawRagnalaWatermark(ctx, W, y, theme) {
+        const text = '✦  INVITATION BY RAGNALA';
+        ctx.save();
+        ctx.font = '600 18px "Montserrat", sans-serif';
+        const metrics = ctx.measureText(text);
+        const pillW = metrics.width + 44;
+        const pillH = 34;
+        const px = (W - pillW) / 2;
+
+        drawRoundedRectPath(ctx, px, y - pillH / 2, pillW, pillH, 17);
+        ctx.fillStyle = theme.watermarkBg;
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = theme.photoBorder;
+        ctx.stroke();
+
+        ctx.fillStyle = theme.watermarkText;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, W / 2, y + 1);
+        ctx.restore();
+    }
+
+    async function renderPhotoboothResult() {
+        await ensurePhotoboothAssets();
+        if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready.catch(() => {});
+        }
+
+        const canvas = document.getElementById('pbResultCanvas');
+        if (!canvas || !pbState.photos.length) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const theme = PB_THEMES[pbState.theme] || PB_THEMES.ivory;
+        const isStrip = pbState.mode === 'strip';
+        const W = isStrip ? 900 : 1080;
+        const H = isStrip ? 2100 : 1350;
+        canvas.width = W;
+        canvas.height = H;
+
+        // Background
+        ctx.fillStyle = theme.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle outer & inner border
+        ctx.strokeStyle = theme.cardBorder;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(24, 24, W - 48, H - 48);
+        ctx.lineWidth = 1.5;
+        ctx.globalAlpha = 0.45;
+        ctx.strokeRect(36, 36, W - 72, H - 72);
+        ctx.globalAlpha = 1;
+
+        // Decorative Asmaraloka corner flowers
+        if (pbState.decorTopImg) {
+            ctx.save();
+            ctx.globalAlpha = 0.85;
+            ctx.drawImage(pbState.decorTopImg, 18, 12, 230, 136);
+            ctx.translate(W - 18, 12);
+            ctx.scale(-1, 1);
+            ctx.drawImage(pbState.decorTopImg, 0, 0, 230, 136);
+            ctx.restore();
+        }
+
+        if (isStrip) {
+            // Header
+            ctx.fillStyle = theme.subColor;
+            ctx.textAlign = 'center';
+            ctx.font = '600 18px "Montserrat", sans-serif';
+            ctx.fillText('THE WEDDING OF', W / 2, 108);
+
+            ctx.fillStyle = theme.titleColor;
+            ctx.font = '68px "Hatolie", "Cormorant Upright", serif';
+            ctx.fillText(PHOTOBOOTH_CONFIG.coupleNames, W / 2, 178, W - 140);
+
+            ctx.fillStyle = theme.subColor;
+            ctx.font = '500 22px "Cambo", serif';
+            ctx.fillText(PHOTOBOOTH_CONFIG.eventDate, W / 2, 218, W - 140);
+
+            // 3 Photo Slots
+            const slotX = 80;
+            const slotW = W - 160;
+            const slotH = 515;
+            const startY = 262;
+            const gapY = 34;
+
+            for (let i = 0; i < 3; i++) {
+                const src = pbState.photos[i] || pbState.photos[0];
+                const y = startY + i * (slotH + gapY);
+                drawFilteredPhotoCover(ctx, src, slotX, y, slotW, slotH, 16, pbState.filter);
+
+                ctx.save();
+                drawRoundedRectPath(ctx, slotX, y, slotW, slotH, 16);
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = theme.photoBorder;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Bottom florals & caption
+            if (pbState.decorBottomImg) {
+                ctx.save();
+                ctx.globalAlpha = 0.72;
+                ctx.drawImage(pbState.decorBottomImg, 22, H - 205, 195, 160);
+                ctx.translate(W - 22, H - 205);
+                ctx.scale(-1, 1);
+                ctx.drawImage(pbState.decorBottomImg, 0, 0, 195, 160);
+                ctx.restore();
+            }
+
+            ctx.fillStyle = theme.titleColor;
+            ctx.textAlign = 'center';
+            ctx.font = 'italic 24px "Cormorant Upright", Georgia, serif';
+            ctx.fillText(PHOTOBOOTH_CONFIG.eventLocation, W / 2, 1955, W - 260);
+
+            if (pbState.customFrameImg) {
+                ctx.drawImage(pbState.customFrameImg, 0, 0, W, H);
+            }
+            drawRagnalaWatermark(ctx, W, 2022, theme);
+        } else {
+            // Single Portrait 4:5 (1080 x 1350)
+            const photoX = 84;
+            const photoY = 128;
+            const photoW = W - 168;
+            const photoH = 920;
+            const src = pbState.photos[0];
+
+            drawFilteredPhotoCover(ctx, src, photoX, photoY, photoW, photoH, 22, pbState.filter);
+
+            ctx.save();
+            drawRoundedRectPath(ctx, photoX, photoY, photoW, photoH, 22);
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = theme.photoBorder;
+            ctx.stroke();
+            ctx.restore();
+
+            if (pbState.decorBottomImg) {
+                ctx.save();
+                ctx.globalAlpha = 0.78;
+                ctx.drawImage(pbState.decorBottomImg, 22, H - 210, 210, 172);
+                ctx.translate(W - 22, H - 210);
+                ctx.scale(-1, 1);
+                ctx.drawImage(pbState.decorBottomImg, 0, 0, 210, 172);
+                ctx.restore();
+            }
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = theme.subColor;
+            ctx.font = '600 18px "Montserrat", sans-serif';
+            ctx.fillText('THE WEDDING OF', W / 2, 86);
+
+            ctx.fillStyle = theme.titleColor;
+            ctx.font = '76px "Hatolie", "Cormorant Upright", serif';
+            ctx.fillText(PHOTOBOOTH_CONFIG.coupleNames, W / 2, 1140, W - 200);
+
+            ctx.fillStyle = theme.subColor;
+            ctx.font = '500 24px "Cambo", serif';
+            ctx.fillText(`${PHOTOBOOTH_CONFIG.eventDate}  •  ${PHOTOBOOTH_CONFIG.eventLocation}`, W / 2, 1188, W - 220);
+
+            if (pbState.customFrameImg) {
+                ctx.drawImage(pbState.customFrameImg, 0, 0, W, H);
+            }
+            drawRagnalaWatermark(ctx, W, 1264, theme);
+        }
+    }
+
+    function downloadPhotoboothResult() {
+        const canvas = document.getElementById('pbResultCanvas');
+        if (!canvas) return;
+        const suffix = pbState.mode === 'strip' ? 'photostrip' : 'frame';
+        const link = document.createElement('a');
+        link.download = `photobooth-${PHOTOBOOTH_CONFIG.slug}-${suffix}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    }
+
+    async function sharePhotoboothResult() {
+        const canvas = document.getElementById('pbResultCanvas');
+        if (!canvas || typeof navigator.share !== 'function') {
+            downloadPhotoboothResult();
+            return;
+        }
+        canvas.toBlob(async (blob) => {
+            if (!blob) return downloadPhotoboothResult();
+            const file = new File([blob], `photobooth-${PHOTOBOOTH_CONFIG.slug}.png`, { type: 'image/png' });
+            try {
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        title: `Wedding Photobooth - ${PHOTOBOOTH_CONFIG.coupleNames}`,
+                        text: `Momen bahagia di pernikahan ${PHOTOBOOTH_CONFIG.coupleNames}`,
+                        files: [file],
+                    });
+                } else {
+                    downloadPhotoboothResult();
+                }
+            } catch (e) {
+                if (e && e.name !== 'AbortError') {
+                    downloadPhotoboothResult();
+                }
+            }
+        }, 'image/png');
+    }
+    @endif
+    // ── Studio Kreasi Live Playground (Client-Side Sandbox) ───────────
+    document.addEventListener('DOMContentLoaded', function () {
+        const btnOpenKreasi = document.getElementById('btnOpenStudioKreasi');
+        const btnMobileKreasi = document.getElementById('btnMobileStudioKreasi');
+        const btnCloseKreasi = document.getElementById('btnCloseKreasi');
+        const btnApplyKreasi = document.getElementById('btnApplyKreasi');
+        const btnResetKreasi = document.getElementById('btnResetKreasi');
+        const kreasiPanel = document.getElementById('kreasiPanel');
+        const kreasiBackdrop = document.getElementById('kreasiBackdrop');
+
+        const defaultState = {
+            groomCall: @json($groomCall),
+            groomFull: @json($groomFull),
+            groomParents: @json($groomParents),
+            groomPhoto: @json($groomPhoto),
+            brideCall: @json($brideCall),
+            brideFull: @json($brideFull),
+            brideParents: @json($brideParents),
+            bridePhoto: @json($bridePhoto),
+            guestName: @json($guestName),
+            quoteText: @json($quoteTextDefault),
+            quoteRef: @json(trim($quoteRefDefault, '()')),
+        };
+
+        function openKreasi() {
+            if (kreasiPanel) {
+                kreasiPanel.classList.add('is-active');
+                kreasiPanel.setAttribute('aria-hidden', 'false');
+            }
+            if (kreasiBackdrop) {
+                kreasiBackdrop.classList.add('is-active');
+                kreasiBackdrop.setAttribute('aria-hidden', 'false');
+            }
+        }
+
+        function closeKreasi() {
+            if (kreasiPanel) {
+                kreasiPanel.classList.remove('is-active');
+                kreasiPanel.setAttribute('aria-hidden', 'true');
+            }
+            if (kreasiBackdrop) {
+                kreasiBackdrop.classList.remove('is-active');
+                kreasiBackdrop.setAttribute('aria-hidden', 'true');
+            }
+        }
+
+        if (btnOpenKreasi) btnOpenKreasi.addEventListener('click', openKreasi);
+        if (btnMobileKreasi) btnMobileKreasi.addEventListener('click', openKreasi);
+        if (btnCloseKreasi) btnCloseKreasi.addEventListener('click', closeKreasi);
+        if (btnApplyKreasi) btnApplyKreasi.addEventListener('click', closeKreasi);
+        if (kreasiBackdrop) kreasiBackdrop.addEventListener('click', closeKreasi);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && kreasiPanel && kreasiPanel.classList.contains('is-active')) {
+                closeKreasi();
+            }
+        });
+
+        document.querySelectorAll('.kreasi-tab-btn').forEach(tabBtn => {
+            tabBtn.addEventListener('click', function () {
+                document.querySelectorAll('.kreasi-tab-btn').forEach(b => {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-selected', 'false');
+                });
+                document.querySelectorAll('.kreasi-tab-content').forEach(c => {
+                    c.classList.remove('active');
+                    c.style.display = 'none';
+                });
+                this.classList.add('active');
+                this.setAttribute('aria-selected', 'true');
+                const targetTab = document.getElementById(this.getAttribute('data-tab'));
+                if (targetTab) {
+                    targetTab.classList.add('active');
+                    targetTab.style.display = 'block';
+                }
+            });
+        });
+
+        function updateCoupleTitles() {
+            const bCall = document.getElementById('skBrideCall')?.value.trim() || defaultState.brideCall;
+            const gCall = document.getElementById('skGroomCall')?.value.trim() || defaultState.groomCall;
+            const combined = `${bCall} & ${gCall}`;
+            const reversed = `${gCall} & ${bCall}`;
+
+            document.querySelectorAll('[data-live="couple-title"]').forEach(el => {
+                el.textContent = combined;
+            });
+            document.querySelectorAll('[data-live="couple-title-reverse"]').forEach(el => {
+                el.textContent = reversed;
+            });
+            if (typeof PHOTOBOOTH_CONFIG !== 'undefined') {
+                PHOTOBOOTH_CONFIG.coupleNames = combined;
+            }
+        }
+
+        const inputGroomCall = document.getElementById('skGroomCall');
+        if (inputGroomCall) {
+            inputGroomCall.addEventListener('input', function () {
+                const val = this.value.trim() || defaultState.groomCall;
+                document.querySelectorAll('[data-live="groom-call"]').forEach(el => el.textContent = val);
+                updateCoupleTitles();
+            });
+        }
+
+        const inputGroomFull = document.getElementById('skGroomFull');
+        if (inputGroomFull) {
+            inputGroomFull.addEventListener('input', function () {
+                const val = this.value.trim() || defaultState.groomFull;
+                document.querySelectorAll('[data-live="groom-full"]').forEach(el => el.textContent = val);
+            });
+        }
+
+        const inputGroomParents = document.getElementById('skGroomParents');
+        if (inputGroomParents) {
+            inputGroomParents.addEventListener('input', function () {
+                const val = this.value.trim() || defaultState.groomParents;
+                document.querySelectorAll('[data-live="groom-parents"]').forEach(el => el.textContent = val);
+            });
+        }
+
+        const inputBrideCall = document.getElementById('skBrideCall');
+        if (inputBrideCall) {
+            inputBrideCall.addEventListener('input', function () {
+                const val = this.value.trim() || defaultState.brideCall;
+                document.querySelectorAll('[data-live="bride-call"]').forEach(el => el.textContent = val);
+                updateCoupleTitles();
+            });
+        }
+
+        const inputBrideFull = document.getElementById('skBrideFull');
+        if (inputBrideFull) {
+            inputBrideFull.addEventListener('input', function () {
+                const val = this.value.trim() || defaultState.brideFull;
+                document.querySelectorAll('[data-live="bride-full"]').forEach(el => el.textContent = val);
+            });
+        }
+
+        const inputBrideParents = document.getElementById('skBrideParents');
+        if (inputBrideParents) {
+            inputBrideParents.addEventListener('input', function () {
+                const val = this.value.trim() || defaultState.brideParents;
+                document.querySelectorAll('[data-live="bride-parents"]').forEach(el => el.textContent = val);
+            });
+        }
+
+        const inputGroomPhoto = document.getElementById('skGroomPhoto');
+        if (inputGroomPhoto) {
+            inputGroomPhoto.addEventListener('change', function () {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        document.querySelectorAll('[data-live="groom-photo"]').forEach(img => {
+                            img.src = e.target.result;
+                        });
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        const inputBridePhoto = document.getElementById('skBridePhoto');
+        if (inputBridePhoto) {
+            inputBridePhoto.addEventListener('change', function () {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        document.querySelectorAll('[data-live="bride-photo"]').forEach(img => {
+                            img.src = e.target.result;
+                        });
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        const inputGuest = document.getElementById('skGuestName');
+        if (inputGuest) {
+            inputGuest.addEventListener('input', function () {
+                const val = this.value.trim() || defaultState.guestName;
+                document.querySelectorAll('[data-live="guest-name"]').forEach(el => el.textContent = val);
+            });
+        }
+
+        const inputQuote = document.getElementById('skQuoteText');
+        if (inputQuote) {
+            inputQuote.addEventListener('input', function () {
+                const val = this.value.trim() || defaultState.quoteText;
+                document.querySelectorAll('[data-live="quote-text"]').forEach(el => {
+                    el.textContent = `"${val.replace(/^"+|"+$/g, '')}"`;
+                });
+            });
+        }
+
+        const inputRef = document.getElementById('skQuoteRef');
+        if (inputRef) {
+            inputRef.addEventListener('input', function () {
+                const val = this.value.trim() || defaultState.quoteRef;
+                document.querySelectorAll('[data-live="quote-ref"]').forEach(el => {
+                    el.textContent = val.startsWith('(') ? val : `(${val})`;
+                });
+            });
+        }
+
+        if (btnResetKreasi) {
+            btnResetKreasi.addEventListener('click', function () {
+                if (inputGroomCall) inputGroomCall.value = defaultState.groomCall;
+                if (inputGroomFull) inputGroomFull.value = defaultState.groomFull;
+                if (inputGroomParents) inputGroomParents.value = defaultState.groomParents;
+                if (inputBrideCall) inputBrideCall.value = defaultState.brideCall;
+                if (inputBrideFull) inputBrideFull.value = defaultState.brideFull;
+                if (inputBrideParents) inputBrideParents.value = defaultState.brideParents;
+                if (inputGuest) inputGuest.value = defaultState.guestName;
+                if (inputQuote) inputQuote.value = defaultState.quoteText;
+                if (inputRef) inputRef.value = defaultState.quoteRef;
+                if (inputGroomPhoto) inputGroomPhoto.value = '';
+                if (inputBridePhoto) inputBridePhoto.value = '';
+
+                document.querySelectorAll('[data-live="groom-call"]').forEach(el => el.textContent = defaultState.groomCall);
+                document.querySelectorAll('[data-live="groom-full"]').forEach(el => el.textContent = defaultState.groomFull);
+                document.querySelectorAll('[data-live="groom-parents"]').forEach(el => el.textContent = defaultState.groomParents);
+                document.querySelectorAll('[data-live="bride-call"]').forEach(el => el.textContent = defaultState.brideCall);
+                document.querySelectorAll('[data-live="bride-full"]').forEach(el => el.textContent = defaultState.brideFull);
+                document.querySelectorAll('[data-live="bride-parents"]').forEach(el => el.textContent = defaultState.brideParents);
+                document.querySelectorAll('[data-live="groom-photo"]').forEach(el => el.src = defaultState.groomPhoto);
+                document.querySelectorAll('[data-live="bride-photo"]').forEach(el => el.src = defaultState.bridePhoto);
+                document.querySelectorAll('[data-live="guest-name"]').forEach(el => el.textContent = defaultState.guestName);
+                document.querySelectorAll('[data-live="quote-text"]').forEach(el => el.textContent = `"${defaultState.quoteText}"`);
+                document.querySelectorAll('[data-live="quote-ref"]').forEach(el => el.textContent = `(${defaultState.quoteRef})`);
+                updateCoupleTitles();
+            });
+        }
+    });
+
 </script>
 </body>
 </html>

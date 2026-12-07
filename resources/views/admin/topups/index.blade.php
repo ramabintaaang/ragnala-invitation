@@ -12,7 +12,7 @@
 <div class="card" style="margin-bottom:28px;">
     <div class="card-header">
         <span class="card-title">
-            <i data-lucide="clock" style="width:15px;height:15px;vertical-align:middle;margin-right:6px;color:#fbbf24;"></i>
+            <i data-lucide="clock" style="width:15px;height:15px;vertical-align:middle;margin-right:6px;color:#d97706;"></i>
             Menunggu Verifikasi
         </span>
         @if($pending->total() > 0)
@@ -31,7 +31,7 @@
                     <div style="font-weight:600;">{{ $req->user->name }}</div>
                     <div style="font-size:.72rem;color:var(--text-3);">{{ $req->user->email }}</div>
                 </td>
-                <td style="font-weight:700;color:var(--brand-300);font-size:.92rem;">
+                <td style="font-weight:700;color:var(--mint-deep);font-size:.92rem;">
                     Rp {{ number_format($req->amount, 0, ',', '.') }}
                 </td>
                 <td>
@@ -104,8 +104,8 @@
 </div>
 
 {{-- Reject Modal --}}
-<div id="reject-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;align-items:center;justify-content:center;padding:20px;">
-    <div class="card" style="max-width:400px;width:100%;">
+<div id="reject-modal" style="display:none;position:fixed;inset:0;background:rgba(24,24,27,.45);backdrop-filter:blur(3px);z-index:300;align-items:center;justify-content:center;padding:20px;">
+    <div class="card" style="max-width:420px;width:100%;">
         <div class="card-header">
             <span class="card-title">Tolak Permintaan Top-up</span>
             <button onclick="closeRejectModal()" style="background:none;border:none;cursor:pointer;color:var(--text-3);">
@@ -115,9 +115,8 @@
         <div style="padding:20px;">
             <form id="reject-form" method="POST" action="">
                 @csrf
-                <label style="display:block;font-size:.8rem;font-weight:600;color:var(--text-2);margin-bottom:6px;">Alasan Penolakan <span style="color:var(--danger);">*</span></label>
-                <textarea name="admin_notes" required rows="3"
-                    style="width:100%;background:var(--surface-3);border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--text-1);font-size:.85rem;resize:vertical;font-family:inherit;outline:none;"
+                <label class="admin-label">Alasan Penolakan <span style="color:var(--danger);">*</span></label>
+                <textarea name="admin_notes" required rows="3" class="admin-textarea"
                     placeholder="Contoh: Bukti transfer tidak jelas / nominal tidak sesuai"></textarea>
                 <button type="submit" class="btn btn-danger" style="width:100%;justify-content:center;margin-top:14px;">
                     Konfirmasi Penolakan

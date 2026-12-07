@@ -2,13 +2,13 @@
 ## Cara Menambah & Mengembangkan Template Undangan Baru
 
 **Versi Dokumen:** 1.1.0  
-**Sasaran:** Pengembang Frontend & Desainer UI/UX Platform Gempita Invitation  
+**Sasaran:** Pengembang Frontend & Desainer UI/UX Platform Invitation by Ragnala  
 
 ---
 
 ## 1. Konsep Dasar Desain Template Modular
 
-Platform **Gempita Invitation** (*"Setiap kabar bahagia layak dirayakan dengan meriah."*) dirancang agar template baru dapat dibuat dan dipasang semudah menambahkan satu folder Blade view baru, **tanpa perlu memodifikasi controller backend, tanpa membuat tabel baru, dan tanpa mengubah skema routing**.
+Platform **Invitation by Ragnala** (*"Setiap kabar bahagia layak dirayakan dengan meriah."*) dirancang agar template baru dapat dibuat dan dipasang semudah menambahkan satu folder Blade view baru, **tanpa perlu memodifikasi controller backend, tanpa membuat tabel baru, dan tanpa mengubah skema routing**.
 
 Setiap template hanya bertindak sebagai 'lapisan presentasi' (*view presentation layer*) yang mengonsumsi kontrak data seragam dari backend Laravel.
 
@@ -49,7 +49,7 @@ Berkas manifes wajib ada di setiap folder template untuk mendaftarkan metadata k
   "name": "Asmaraloka (Javanese Modern Royal Flora)",
   "version": "1.0.0",
   "category": "Tradisional Jawa Modern",
-  "author": "Gempita Invitation",
+  "author": "Invitation by Ragnala",
   "thumbnail": "templates/asmaraloka/thumbnail-motion.webp",
   "supported_features": [
     "cover_gate",
@@ -259,7 +259,7 @@ Gunakan struktur kerangka dasar ini setiap kali membuat template baru atau menya
                 <p class="desktop-left-quote">"{{ $invitation->quote_content ?? 'Dan di antara tanda-tanda kekuasaan-Nya...' }}"</p>
             </div>
             <div class="desktop-left-footer">
-                <span>Gempita Invitation</span>
+                <span>Invitation by Ragnala</span>
             </div>
         </aside>
 
@@ -273,9 +273,30 @@ Gunakan struktur kerangka dasar ini setiap kali membuat template baru atau menya
                 @include('templates.' . $templateSlug . '.components.guest-honor')
 
                 {{-- Section 2 dst: Hero, Couple, Events, Gallery, RSVP, Wishes --}}
+                {{-- Komponen Bersama Wajib: Wedding Photobooth & Global Footer --}}
+                <x-wedding-photobooth :theme="$templateSlug" :invitation="$invitation" :couple="$couple" :events="$events" />
+                <x-invitation-footer :theme="$templateSlug" />
             </div>
         </main>
     </div>
 </body>
 </html>
 ```
+
+---
+
+## 6. Standar Optimasi Performa & Aset Template Baru (Wajib Diikuti)
+
+Agar setiap template baru tetap ringan dibuka di ponsel tamu pada jaringan 4G standar:
+
+1. **Lazy & Preload Media:**
+   - Elemen `<audio>` **wajib** memakai `preload="none"` agar file MP3 latar tidak diunduh sebelum pengguna membuka undangan / menekan tombol musik.
+   - Elemen `<video>` motion banner **wajib** memakai `preload="metadata"` disertai `poster` WebP/JPG ringan.
+   - Semua `<img>` galeri dan dekorasi di bawah layar pertama wajib memakai `loading="lazy" decoding="async"`.
+2. **Batas Ukuran & Format Aset (`public/templates/{slug}/`):**
+   - **Ornamen & Dekorasi Transparan:** Wajib format `.webp` (kompresi alpha, target `< 150 KB` per aset; hindari PNG ratusan KB/MB).
+   - **Foto Demo (`bride.jpg`, `groom.jpg`, `gallery-*.jpg`, `prewedding-desktop.jpg`):** Maksimal lebar/tinggi `1100px–1400px` dengan kompresi JPEG ~80% (target `< 350–450 KB`).
+   - **Video Motion (`motion.mp4`):** Resolusi maksimal lebar `720px` (H.264, CRF ~27, `+faststart`, tanpa stream audio jika *muted*, target `< 3 MB` untuk durasi 12–15 detik).
+   - **Larangan File Duplikat:** Dilarang meninggalkan file duplikat ber-hash MD5 atau file mentah `*_original*` di direktori `public/templates/`.
+3. **Komponen Bersama (Anti-Duplikasi):**
+   - Gunakan `<x-wedding-photobooth>` dan `<x-invitation-footer>` agar seluruh template berbagi mesin frontend yang sama tanpa menduplikasi ratusan baris HTML/CSS/JS.

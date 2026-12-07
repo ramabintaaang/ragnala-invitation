@@ -1,0 +1,45 @@
+{
+    "slug": "khitanan-1",
+    "name": "Khitanan 1",
+    "series": "Islamic Nusantara Heritage",
+    "version": "1.0.0",
+    "description": "Template undangan Walimatul Khitan bernuansa hijau zamrud (Emerald Sanctuary) berpadu emas & ivory hangat, dilengkapi ornamen lentera Islami, doa anak sholeh, Split-Screen Desktop, Studio Kreasi, serta Photobooth.",
+    "preview_url": null,
+    "thumbnail": "images/templates/covers/khitanan-1.svg",
+    "author": "Invitation by Ragnala",
+    "color_scheme": "emerald-gold-ivory",
+    "font_heading": "Cormorant Garamond",
+    "font_body": "Plus Jakarta Sans",
+    "supported_modules": [
+        "bride_groom",
+        "events",
+        "love_story",
+        "gallery",
+        "gifts",
+        "guests",
+        "rsvp",
+        "wishes",
+        "music",
+        "video"
+    ],
+    "default_config": {
+        "landing_category": "khitanan",
+        "category_label": "Khitanan & Walimah",
+        "series": "Islamic Nusantara Heritage",
+        "tag": "Khitanan Zamrud Emas",
+        "primary_color": "#0B4F3F",
+        "secondary_color": "#D4A84B",
+        "bg_cream": "#FBF7EE",
+        "cover": "/images/templates/covers/khitanan-1.svg",
+        "features": [
+            "Split-Screen Desktop",
+            "Doa Walimatul Khitan",
+            "Studio Kreasi",
+            "Photobooth Acara"
+        ],
+        "show_countdown": true,
+        "show_live_stream": true
+    },
+    "view": "templates.khitanan-1.index"
+}
+

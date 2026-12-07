@@ -5,48 +5,48 @@
 @section('content')
 <div class="page-header">
     <h1>Overview Platform</h1>
-    <p>Pantau aktivitas platform Gempita Invitation secara real-time.</p>
+    <p>Pantau aktivitas platform Invitation by Ragnala secara real-time.</p>
 </div>
 
 <div class="stats-grid">
     <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(99,102,241,.12);">
-            <i data-lucide="users" style="width:20px;height:20px;color:#818cf8;"></i>
+        <div class="stat-icon" style="background:var(--mint-soft);">
+            <i data-lucide="users" style="width:20px;height:20px;color:var(--mint-deep);"></i>
         </div>
         <div class="stat-value">{{ $stats['total_users'] }}</div>
         <div class="stat-label">Total Pelanggan</div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(184,105,26,.12);">
-            <i data-lucide="mail" style="width:20px;height:20px;color:var(--brand-400);"></i>
+        <div class="stat-icon" style="background:var(--peach-light);">
+            <i data-lucide="mail" style="width:20px;height:20px;color:#ea580c;"></i>
         </div>
         <div class="stat-value">{{ $stats['total_invitations'] }}</div>
         <div class="stat-label">Total Undangan</div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(34,197,94,.1);">
-            <i data-lucide="globe" style="width:20px;height:20px;color:#4ade80;"></i>
+        <div class="stat-icon" style="background:var(--mint-soft);">
+            <i data-lucide="globe" style="width:20px;height:20px;color:var(--mint-deep);"></i>
         </div>
         <div class="stat-value">{{ $stats['active_invitations'] }}</div>
         <div class="stat-label">Undangan Aktif</div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(245,158,11,.1);">
-            <i data-lucide="clock" style="width:20px;height:20px;color:#fbbf24;"></i>
+        <div class="stat-icon" style="background:#fef3c7;">
+            <i data-lucide="clock" style="width:20px;height:20px;color:#d97706;"></i>
         </div>
         <div class="stat-value">{{ $stats['pending_topups'] }}</div>
         <div class="stat-label">Topup Pending</div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(34,197,94,.1);">
-            <i data-lucide="trending-up" style="width:20px;height:20px;color:#4ade80;"></i>
+        <div class="stat-icon" style="background:var(--mint-soft);">
+            <i data-lucide="trending-up" style="width:20px;height:20px;color:var(--mint-deep);"></i>
         </div>
-        <div class="stat-value" style="font-size:1.15rem;">Rp {{ number_format($stats['revenue_total'], 0, ',', '.') }}</div>
+        <div class="stat-value" style="font-size:1.2rem;color:var(--mint-deep);">Rp {{ number_format($stats['revenue_total'], 0, ',', '.') }}</div>
         <div class="stat-label">Total Pendapatan</div>
     </div>
 </div>
 
-<div style="display:grid;grid-template-columns:3fr 2fr;gap:24px;">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;">
 
     {{-- Pending Topups Table --}}
     <div class="card">
@@ -71,7 +71,7 @@
                         <div style="font-weight:600;">{{ $topup->user->name }}</div>
                         <div style="font-size:.72rem;color:var(--text-3);">{{ $topup->user->email }}</div>
                     </td>
-                    <td style="font-weight:700;color:var(--brand-300);">Rp {{ number_format($topup->amount, 0, ',', '.') }}</td>
+                    <td style="font-weight:700;color:var(--mint-deep);">Rp {{ number_format($topup->amount, 0, ',', '.') }}</td>
                     <td style="color:var(--text-3);font-size:.78rem;">{{ $topup->created_at->diffForHumans() }}</td>
                     <td>
                         <div style="display:flex;gap:6px;">
@@ -105,7 +105,7 @@
         <div>
             @foreach($recentUsers as $user)
             <div style="display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);">
-                <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,rgba(99,102,241,.4),rgba(79,70,229,.4));display:grid;place-items:center;font-size:.82rem;font-weight:700;flex-shrink:0;">
+                <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#fcd5ce,#faede8);color:#991b1b;display:grid;place-items:center;font-size:.82rem;font-weight:700;flex-shrink:0;">
                     {{ strtoupper(substr($user->name, 0, 1)) }}
                 </div>
                 <div style="min-width:0;">

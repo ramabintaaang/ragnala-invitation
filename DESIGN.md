@@ -1,6 +1,6 @@
 ---
-name: Gempita Invitation Design System
-description: Sistem Desain Visual Undangan Digital Multi-Template & Dashboard Gempita Invitation ("Setiap kabar bahagia layak dirayakan dengan meriah.")
+name: Invitation by Ragnala Design System
+description: Sistem Desain Visual Undangan Digital Multi-Template & Dashboard Invitation by Ragnala ("Setiap kabar bahagia layak dirayakan dengan meriah.")
 colors:
   primary: "#636345"
   primary-light: "#8E8F51"
@@ -69,7 +69,7 @@ components:
 
 ## Overview
 
-Sistem Desain **Gempita Invitation** ("Setiap kabar bahagia layak dirayakan dengan meriah.") mencakup dua dunia antarmuka utama:
+Sistem Desain **Invitation by Ragnala** ("Setiap kabar bahagia layak dirayakan dengan meriah.") mencakup dua dunia antarmuka utama:
 1. **Undangan Pernikahan Publik (Visual Mode: Experience & Persuade):** Berfokus pada estetika sakral, romantis, dan berkarakter (misal: Jawa botanikal modern pada Asmaraloka, keemasan anggun pada Arunika, dan floral segar pada Nilanjana). Menolak kebiasaan desain AI generik (*anti-AI slop*) seperti pemakaian font sans-serif default (Inter/Roboto), card abu-abu membosankan, atau gradien ungu-biru.
 2. **Dashboard Pelanggan & Admin (Visual Mode: Operate):** Mengusung tema *Soft Pastel Luxury Minimalist* dengan nuansa blush peach lembut, kartu melengkung mewah (*super-rounded*), dan aksen hijau mint/peach untuk mempermudah pemantauan saldo serta undangan.
 

@@ -301,6 +301,17 @@ class PublicInvitationTest extends TestCase
             'expires_at'   => now()->addYear(),
         ]);
 
+        \App\Models\Event::create([
+            'invitation_id'    => $invitation->id,
+            'title'            => 'Akad Nikah',
+            'event_type'       => 'ceremony',
+            'event_date'       => now()->addMonths(2)->format('Y-m-d'),
+            'start_time'       => '08:00:00',
+            'location_name'    => 'Masjid Agung',
+            'location_address' => 'Jl. Sudirman No. 1',
+            'sort_order'       => 1,
+        ]);
+
         $response = $this->get('/u/' . $invitation->slug);
 
         $response->assertStatus(200);
@@ -393,6 +404,17 @@ class PublicInvitationTest extends TestCase
             'expires_at'   => now()->addYear(),
         ]);
 
+        \App\Models\Event::create([
+            'invitation_id'    => $invitation->id,
+            'title'            => 'Akad Nikah',
+            'event_type'       => 'ceremony',
+            'event_date'       => now()->addMonths(2)->format('Y-m-d'),
+            'start_time'       => '08:00:00',
+            'location_name'    => 'Masjid Agung',
+            'location_address' => 'Jl. Sudirman No. 1',
+            'sort_order'       => 1,
+        ]);
+
         $response = $this->get('/u/' . $invitation->slug);
 
         $response->assertStatus(200);
@@ -400,6 +422,177 @@ class PublicInvitationTest extends TestCase
         $response->assertSee('Buka Undangan');
         $response->assertSee('Akad Nikah');
         $response->assertSee('Studio Kreasi');
+    }
+
+    public function test_all_templates_render_wedding_photobooth_and_respect_visibility_toggle(): void
+    {
+        $category = TemplateCategory::firstOrCreate(['slug' => 'wedding'], ['name' => 'Pernikahan']);
+        $slugs = ['asmaraloka', 'arunika', 'gitasmara', 'nilanjana', 'renjana', 'khitanan-1', 'khitanan-2'];
+
+        foreach ($slugs as $slug) {
+            Template::firstOrCreate(
+                ['slug' => $slug],
+                [
+                    'category_id'       => $category->id,
+                    'name'              => ucfirst($slug),
+                    'price'             => 99000,
+                    'active_days'       => 365,
+                    'is_active'         => true,
+                    'supported_modules' => ['bride_groom', 'events', 'love_story', 'gallery', 'gifts', 'rsvp', 'wishes'],
+                ]
+            );
+
+            $demoRes = $this->get("/demo/{$slug}?to=Bpk.+Budi+Santoso");
+            $demoRes->assertStatus(200);
+            $demoRes->assertSee('id="photoboothSection"', false);
+            $demoRes->assertSee('id="pbDialog"', false);
+            $demoRes->assertSee('Wedding Photobooth');
+
+            if (in_array($slug, ['asmaraloka', 'arunika', 'gitasmara', 'renjana', 'khitanan-1', 'khitanan-2'], true)) {
+                $demoRes->assertSee('Studio Kreasi');
+                $demoRes->assertSee('id="kreasiPanel"', false);
+            }
+        }
+    }
+
+    public function test_khitanan_1_demo_and_published_empty_vs_populated(): void
+    {
+        $category = TemplateCategory::firstOrCreate(['slug' => 'khitanan'], ['name' => 'Khitanan & Walimah']);
+        $template = Template::firstOrCreate(
+            ['slug' => 'khitanan-1'],
+            [
+                'category_id'       => $category->id,
+                'name'              => 'Khitanan 1',
+                'price'             => 89000,
+                'active_days'       => 365,
+                'is_active'         => true,
+                'supported_modules' => ['bride_groom', 'events', 'love_story', 'gallery', 'gifts', 'rsvp', 'wishes'],
+            ]
+        );
+
+        // 1. Demo preview shows authentic Walimatul Khitan demo content
+        $demo = $this->get('/demo/khitanan-1?to=Ustadz+Ahmad');
+        $demo->assertStatus(200);
+        $demo->assertSee('Walimatul Khitan');
+        $demo->assertSee('Ahmad Rayyan Al-Fatih');
+        $demo->assertSee('Ustadz Ahmad');
+        $demo->assertSee('id="guestSection"', false);
+        $demo->assertSee('id="kreasiPanel"', false);
+
+        // 2. Empty published khitanan-1 invitation must NOT leak demo names/places
+        $customer = User::where('role', 'customer')->firstOrFail();
+        $emptyInv = Invitation::create([
+            'user_id'      => $customer->id,
+            'template_id'  => $template->id,
+            'title'        => 'Khitanan Kosong',
+            'slug'         => 'khitanan-kosong-test',
+            'status'       => 'published',
+            'price_paid'   => 89000,
+            'purchased_at' => now(),
+            'expires_at'   => now()->addYear(),
+        ]);
+
+        $emptyRes = $this->get('/u/' . $emptyInv->slug);
+        $emptyRes->assertStatus(200);
+        $emptyRes->assertSee('Khitanan Kosong');
+        $emptyRes->assertDontSee('Ahmad Rayyan Al-Fatih');
+        $emptyRes->assertDontSee('Bpk. H. Hendra Pratama');
+        $emptyRes->assertDontSee('Masjid Raya Al-Ikhlas');
+
+        // 3. Populated khitanan-1 invitation shows customer child & custom cover
+        $emptyInv->update(['cover_photo' => '/storage/invitations/cover/khitan-custom.jpg']);
+        \App\Models\BrideGroom::create([
+            'invitation_id' => $emptyInv->id,
+            'gender'        => 'male',
+            'call_name'     => 'Zayd',
+            'full_name'     => 'Muhammad Zayd Al-Kautsar',
+            'order_text'    => 'Putra kedua dari',
+            'father_name'   => 'Bpk. Budi Raharjo',
+            'mother_name'   => 'Ibu Ani Raharjo',
+            'order_index'   => 1,
+        ]);
+
+        $popRes = $this->get('/u/' . $emptyInv->slug);
+        $popRes->assertStatus(200);
+        $popRes->assertSee('Muhammad Zayd Al-Kautsar');
+        $popRes->assertSee('Bpk. Budi Raharjo &amp; Ibu Ani Raharjo', false);
+        $popRes->assertSee('/storage/invitations/cover/khitan-custom.jpg', false);
+    }
+
+    public function test_khitanan_2_demo_and_published_empty_vs_populated(): void
+    {
+        $category = TemplateCategory::firstOrCreate(['slug' => 'khitanan'], ['name' => 'Khitanan & Walimah']);
+        $template = Template::firstOrCreate(
+            ['slug' => 'khitanan-2'],
+            [
+                'category_id'       => $category->id,
+                'name'              => 'Khitanan 2',
+                'price'             => 89000,
+                'active_days'       => 365,
+                'is_active'         => true,
+                'supported_modules' => ['bride_groom', 'events', 'love_story', 'gallery', 'gifts', 'rsvp', 'wishes'],
+            ]
+        );
+
+        // 1. Demo preview shows Khitanan 2 Royal Sapphire content
+        $demo = $this->get('/demo/khitanan-2?to=Ustadz+Hakim');
+        $demo->assertStatus(200);
+        $demo->assertSee('Walimatul Khitan');
+        $demo->assertSee('Danish Farhan Al-Ghifari');
+        $demo->assertSee('Ustadz Hakim');
+        $demo->assertSee('id="guestSection"', false);
+        $demo->assertSee('id="kreasiPanel"', false);
+
+        // 2. Empty published khitanan-2 invitation must NOT leak demo content
+        $customer = User::where('role', 'customer')->firstOrFail();
+        $emptyInv = Invitation::create([
+            'user_id'      => $customer->id,
+            'template_id'  => $template->id,
+            'title'        => 'Khitanan Sapphire Kosong',
+            'slug'         => 'khitanan-2-kosong-test',
+            'status'       => 'published',
+            'price_paid'   => 89000,
+            'purchased_at' => now(),
+            'expires_at'   => now()->addYear(),
+        ]);
+
+        $emptyRes = $this->get('/u/' . $emptyInv->slug);
+        $emptyRes->assertStatus(200);
+        $emptyRes->assertSee('Khitanan Sapphire Kosong');
+        $emptyRes->assertDontSee('Danish Farhan Al-Ghifari');
+        $emptyRes->assertDontSee('Bpk. Ir. Rizky Darmawan');
+        $emptyRes->assertDontSee('Aula Masjid Agung Al-Azhar');
+
+        // 3. Populated khitanan-2 invitation renders customer data
+        $emptyInv->update(['cover_photo' => '/storage/invitations/cover/khitanan-2-custom.jpg']);
+        \App\Models\BrideGroom::create([
+            'invitation_id' => $emptyInv->id,
+            'gender'        => 'male',
+            'call_name'     => 'Faris',
+            'full_name'     => 'Faris Maulana Akbar',
+            'order_text'    => 'Putra pertama dari',
+            'father_name'   => 'Bpk. Hendro Wijaya',
+            'mother_name'   => 'Ibu Maya Sari',
+            'order_index'   => 1,
+        ]);
+
+        $popRes = $this->get('/u/' . $emptyInv->slug);
+        $popRes->assertStatus(200);
+        $popRes->assertSee('Faris Maulana Akbar');
+        $popRes->assertSee('Bpk. Hendro Wijaya &amp; Ibu Maya Sari', false);
+        $popRes->assertSee('/storage/invitations/cover/khitanan-2-custom.jpg', false);
+    }
+
+    public function test_public_invitation_footer_displays_ragnala_branding_and_ecosystem_links(): void
+    {
+        $response = $this->get('/u/' . $this->invitation->slug);
+
+        $response->assertStatus(200);
+        $response->assertSee('Invitation by Ragnala');
+        $response->assertSee('https://ragnala.com', false);
+        $response->assertSee('https://invitation.ragnala.com', false);
+        $response->assertSee('https://photobooth.ragnala.com', false);
+        $response->assertSee('https://tech.ragnala.com', false);
     }
 }
 

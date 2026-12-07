@@ -25,7 +25,7 @@
             </div>
             <div>
                 <div style="font-size:.75rem;color:var(--text-3);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">Jumlah</div>
-                <div style="font-size:1.4rem;font-weight:800;color:var(--brand-300);">Rp {{ number_format($topupRequest->amount, 0, ',', '.') }}</div>
+                <div style="font-size:1.4rem;font-weight:800;color:var(--mint-deep);">Rp {{ number_format($topupRequest->amount, 0, ',', '.') }}</div>
             </div>
             <div>
                 <div style="font-size:.75rem;color:var(--text-3);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">Waktu Pengajuan</div>
@@ -49,7 +49,7 @@
         @if($topupRequest->proof_image)
         <div style="padding:0 24px 24px;">
             <div style="font-size:.75rem;color:var(--text-3);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;">Bukti Transfer</div>
-            <div style="background:var(--surface-3);border-radius:10px;padding:12px;max-width:400px;">
+            <div style="background:#faf8f7;border:1px solid var(--border-card);border-radius:14px;padding:12px;max-width:400px;">
                 <img src="{{ Storage::disk('private')->url($topupRequest->proof_image) }}"
                      alt="Bukti Transfer"
                      style="width:100%;border-radius:8px;max-height:400px;object-fit:contain;"
@@ -81,9 +81,8 @@
         <div id="reject-inline" style="display:none;padding:16px 24px;border-top:1px solid var(--border);">
             <form method="POST" action="{{ route('admin.topups.reject', $topupRequest) }}">
                 @csrf
-                <label style="display:block;font-size:.8rem;font-weight:600;color:var(--text-2);margin-bottom:6px;">Alasan Penolakan</label>
-                <textarea name="admin_notes" required rows="2"
-                    style="width:100%;background:var(--surface-3);border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--text-1);font-size:.85rem;resize:vertical;font-family:inherit;outline:none;margin-bottom:10px;"
+                <label class="admin-label">Alasan Penolakan</label>
+                <textarea name="admin_notes" required rows="2" class="admin-textarea" style="margin-bottom:10px;"
                     placeholder="Jelaskan alasan penolakan..."></textarea>
                 <button type="submit" class="btn btn-danger">Konfirmasi Penolakan</button>
             </form>

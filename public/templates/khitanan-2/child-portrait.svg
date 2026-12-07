@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <defs>
+    <linearGradient id="portraitBg" x1="0" y1="0" x2="600" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EEF4FA"/>
+      <stop offset="60%" stop-color="#DCE8F5"/>
+      <stop offset="100%" stop-color="#C7D9EE"/>
+    </linearGradient>
+    <linearGradient id="kokoNavy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B3966"/>
+      <stop offset="100%" stop-color="#0D1E38"/>
+    </linearGradient>
+    <radialGradient id="softHalo" cx="0.5" cy="0.34" r="0.45">
+      <stop offset="0%" stop-color="#FFF9EB" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#DCE8F5" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="600" height="800" fill="url(#portraitBg)"/>
+  <rect width="600" height="800" fill="url(#softHalo)"/>
+
+  <!-- Decorative Celestial Arch -->
+  <path d="M44 764V260C44 135 162 60 300 42C438 60 556 135 556 260V764H44Z" stroke="#D4A553" stroke-width="2" stroke-opacity="0.55"/>
+
+  <!-- Geometric Emblem -->
+  <g transform="translate(300 180)" opacity="0.22" stroke="#122645" stroke-width="2">
+    <rect x="-85" y="-85" width="170" height="170"/>
+    <rect x="-85" y="-85" width="170" height="170" transform="rotate(45)"/>
+  </g>
+
+  <!-- Stylized Editorial Illustration: Boy Silhouette in Navy Baju Koko & Peci -->
+  <g transform="translate(300 470)">
+    <!-- Shoulders / Koko -->
+    <path d="M-165 330C-155 180 -95 125 0 125C95 125 155 180 165 330H-165Z" fill="url(#kokoNavy)"/>
+    <!-- Gold Collar & Placket Trim -->
+    <path d="M-34 126H34L26 250H-26L-34 126Z" fill="#122645" stroke="#D4A553" stroke-width="3"/>
+    <line x1="0" y1="138" x2="0" y2="236" stroke="#E6BF6B" stroke-width="2" stroke-dasharray="6 10"/>
+
+    <!-- Neck -->
+    <rect x="-26" y="75" width="52" height="58" rx="22" fill="#E8B896"/>
+    <!-- Ears -->
+    <ellipse cx="-66" cy="14" rx="12" ry="18" fill="#E2AF8C"/>
+    <ellipse cx="66" cy="14" rx="12" ry="18" fill="#E2AF8C"/>
+    <!-- Face -->
+    <ellipse cx="0" cy="8" rx="64" ry="78" fill="#F0C4A4"/>
+    <!-- Cheerful Eyes & Smile -->
+    <path d="M-30 -6C-26 -13 -16 -13 -12 -6" stroke="#2B1D14" stroke-width="4" stroke-linecap="round"/>
+    <path d="M12 -6C16 -13 26 -13 30 -6" stroke="#2B1D14" stroke-width="4" stroke-linecap="round"/>
+    <path d="M-22 26C-10 42 10 42 22 26" stroke="#9E5242" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- Hair -->
+    <path d="M-64 -26C-58 -68 58 -68 64 -26C36 -38 -36 -38 -64 -26Z" fill="#1C1917"/>
+    <!-- Velvet Peci with Gold Piping -->
+    <path d="M-56 -32L-48 -98C-24 -106 24 -106 48 -98L56 -32C22 -24 -22 -24 -56 -32Z" fill="#0B1320" stroke="#D4A553" stroke-width="2.5"/>
+  </g>
+</svg>
+

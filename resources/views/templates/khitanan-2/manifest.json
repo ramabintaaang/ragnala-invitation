@@ -1,0 +1,45 @@
+{
+    "slug": "khitanan-2",
+    "name": "Khitanan 2",
+    "series": "Seri Lentera Langit",
+    "version": "1.0.0",
+    "description": "Template undangan Walimatul Khitan bernuansa Royal Sapphire Sanctuary (#122645) berpadu champagne gold & sky ivory, lengkap dengan ornamen bintang segi delapan Islami, doa khitan, Split-Screen Desktop, Studio Kreasi, dan Photobooth.",
+    "preview_url": null,
+    "thumbnail": "images/templates/covers/khitanan-2.svg",
+    "author": "Invitation by Ragnala",
+    "color_scheme": "sapphire-gold-ivory",
+    "font_heading": "Cinzel",
+    "font_body": "Plus Jakarta Sans",
+    "supported_modules": [
+        "bride_groom",
+        "events",
+        "love_story",
+        "gallery",
+        "gifts",
+        "guests",
+        "rsvp",
+        "wishes",
+        "music",
+        "video"
+    ],
+    "default_config": {
+        "landing_category": "khitanan",
+        "category_label": "Khitanan & Walimah",
+        "series": "Seri Lentera Langit",
+        "tag": "Royal Sapphire Gold",
+        "primary_color": "#122645",
+        "secondary_color": "#D4A553",
+        "bg_cream": "#F6F9FC",
+        "cover": "/images/templates/covers/khitanan-2.svg",
+        "features": [
+            "Split-Screen Desktop",
+            "Sapphire Arch Gallery",
+            "Studio Kreasi",
+            "Photobooth Acara"
+        ],
+        "show_countdown": true,
+        "show_live_stream": true
+    },
+    "view": "templates.khitanan-2.index"
+}
+

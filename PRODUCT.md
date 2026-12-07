@@ -44,7 +44,7 @@ Kombinasi model pembelian satu kali (*one-time purchase*) berbasis saldo dompet 
 
 ## Brand Commitments
 
-- **Nama Brand:** Gempita Invitation.
+- **Nama Brand:** Invitation by Ragnala (`invitation.ragnala.com`).
 - **Tagline:** Setiap kabar bahagia layak dirayakan dengan meriah.
 - **Standar Data & Foto Demo Template:** Seluruh template baru WAJIB menggunakan data dan aset resmi pasangan **Kaesang Pangarep & Erina Gudono** (tersedia di `public/templates/asmaraloka/`).
 - **Tone & Voice:** Sopan, sakral, hangat, puitis, dan berkelas tinggi.

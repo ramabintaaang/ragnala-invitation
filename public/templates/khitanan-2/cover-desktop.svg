@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" fill="none">
+  <defs>
+    <linearGradient id="sapphireSky" x1="0" y1="0" x2="1200" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#09162B"/>
+      <stop offset="48%" stop-color="#122645"/>
+      <stop offset="100%" stop-color="#1B3966"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="0.78" cy="0.26" r="0.38">
+      <stop offset="0%" stop-color="#F6DC93" stop-opacity="0.36"/>
+      <stop offset="60%" stop-color="#D4A553" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#122645" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F7E6B6"/>
+      <stop offset="50%" stop-color="#D4A553"/>
+      <stop offset="100%" stop-color="#9A7127"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#sapphireSky)"/>
+  <rect width="1200" height="900" fill="url(#moonGlow)"/>
+
+  <!-- Subtle Starlight -->
+  <g fill="#F7E6B6" fill-opacity="0.55">
+    <circle cx="180" cy="140" r="1.5"/><circle cx="320" cy="95" r="2"/><circle cx="490" cy="160" r="1.5"/>
+    <circle cx="670" cy="110" r="2"/><circle cx="1050" cy="130" r="1.8"/><circle cx="1090" cy="240" r="1.4"/>
+    <circle cx="780" cy="210" r="1.2"/><circle cx="240" cy="310" r="1.2"/>
+  </g>
+
+  <!-- Architectural Courtyard Arches (Right-weighted for left typography room) -->
+  <g opacity="0.9">
+    <path d="M680 900V350C680 215 795 140 930 118C1065 140 1180 215 1180 350V900H680Z" fill="#0B1930" stroke="url(#goldLine)" stroke-width="2" stroke-opacity="0.65"/>
+    <path d="M720 900V365C720 245 818 178 930 158C1042 178 1140 245 1140 365V900H720Z" fill="#0E203D" stroke="#D4A553" stroke-width="1" stroke-opacity="0.35"/>
+
+    <!-- Rub el Hizb Lattice in Arch -->
+    <g transform="translate(930 330)" stroke="#E6BF6B" stroke-opacity="0.35" stroke-width="1.5">
+      <rect x="-78" y="-78" width="156" height="156"/>
+      <rect x="-78" y="-78" width="156" height="156" transform="rotate(45)"/>
+      <circle cx="0" cy="0" r="54"/>
+    </g>
+
+    <!-- Hanging Brass Lanterns -->
+    <g stroke="url(#goldLine)" stroke-width="1.8">
+      <line x1="825" y1="150" x2="825" y2="290" stroke-opacity="0.7"/>
+      <path d="M810 290H840L847 315V360L825 384L803 360V315L810 290Z" fill="#0E203D"/>
+      <rect x="817" y="314" width="16" height="40" rx="4" fill="#F6DC93" fill-opacity="0.85"/>
+
+      <line x1="1035" y1="150" x2="1035" y2="330" stroke-opacity="0.7"/>
+      <path d="M1022 330H1048L1054 352V392L1035 412L1016 392V352L1022 330Z" fill="#0E203D"/>
+      <rect x="1028" y="352" width="14" height="34" rx="4" fill="#F6DC93" fill-opacity="0.8"/>
+    </g>
+  </g>
+</svg>
+

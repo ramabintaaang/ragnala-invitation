@@ -1,5 +1,5 @@
 # Panduan Agen AI (Agent Guidelines)
-## Platform Undangan Digital Multi-Template "Gempita Invitation"
+## Platform Undangan Digital Multi-Template "Invitation by Ragnala"
 > *Tagline: "Setiap kabar bahagia layak dirayakan dengan meriah."*
 
 Dokumen ini berisi pedoman operasional dan standar rekayasa perangkat lunak untuk setiap agen AI (Antigravity, Claude Code, Cursor, GitHub Copilot) yang bekerja pada repositori ini.
@@ -118,15 +118,15 @@ Platform ini adalah sistem SaaS undangan pernikahan digital berbasis **Laravel 1
 
 Sebelum memulai implementasi modul apa pun, agen **wajib** merujuk pada dokumen teknis yang relevan di direktori `docs/`:
 
-- [PRD (Kebutuhan Produk)](file:///Users/Rama/gempitainvitation/docs/PRD.md)
-- [Arsitektur Sistem](file:///Users/Rama/gempitainvitation/docs/ARCHITECTURE.md)
-- [Rancangan Database & ERD](file:///Users/Rama/gempitainvitation/docs/DATABASE.md)
-- [Sistem Desain Visual](file:///Users/Rama/gempitainvitation/docs/DESIGN_SYSTEM.md)
-- [Palet Desain Landing Page](file:///Users/Rama/gempitainvitation/docs/LANDING_PAGE_PALETTE.md)
-- [Panduan Pembuatan Template](file:///Users/Rama/gempitainvitation/docs/TEMPLATE_GUIDE.md)
-- [Spesifikasi Studio Kreasi](file:///Users/Rama/gempitainvitation/docs/STUDIO_KREASI.md)
-- [Kebijakan Keamanan & Privasi](file:///Users/Rama/gempitainvitation/docs/SECURITY.md)
-- [Roadmap Implementasi](file:///Users/Rama/gempitainvitation/docs/ROADMAP.md)
+- [PRD (Kebutuhan Produk)](file:///Users/Rama/ragnala-invitation/docs/PRD.md)
+- [Arsitektur Sistem](file:///Users/Rama/ragnala-invitation/docs/ARCHITECTURE.md)
+- [Rancangan Database & ERD](file:///Users/Rama/ragnala-invitation/docs/DATABASE.md)
+- [Sistem Desain Visual](file:///Users/Rama/ragnala-invitation/docs/DESIGN_SYSTEM.md)
+- [Palet Desain Landing Page](file:///Users/Rama/ragnala-invitation/docs/LANDING_PAGE_PALETTE.md)
+- [Panduan Pembuatan Template](file:///Users/Rama/ragnala-invitation/docs/TEMPLATE_GUIDE.md)
+- [Spesifikasi Studio Kreasi](file:///Users/Rama/ragnala-invitation/docs/STUDIO_KREASI.md)
+- [Kebijakan Keamanan & Privasi](file:///Users/Rama/ragnala-invitation/docs/SECURITY.md)
+- [Roadmap Implementasi](file:///Users/Rama/ragnala-invitation/docs/ROADMAP.md)
 
 ---
 

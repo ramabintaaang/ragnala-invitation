@@ -760,7 +760,7 @@
                 <div class="profile-hero-meta">
                     <span class="profile-badge-pill {{ $user->role === 'admin' ? 'peach' : 'mint' }}">
                         <i data-lucide="{{ $user->role === 'admin' ? 'shield-check' : 'sparkles' }}" style="width: 12px; height: 12px;"></i>
-                        {{ $user->role === 'admin' ? 'Administrator' : 'Pelanggan Gempita' }}
+                        {{ $user->role === 'admin' ? 'Administrator' : 'Pelanggan Ragnala' }}
                     </span>
 
                     <span class="profile-badge-pill mint">

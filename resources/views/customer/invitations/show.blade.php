@@ -294,7 +294,11 @@
 <div class="manage-inv-header">
     <div>
         <div style="font-size: 0.75rem; color: #a1a1aa; margin-bottom: 4px;">
-            <a href="{{ route('customer.invitations.index') }}" style="color: #71717a; text-decoration: none;">Undangan Saya</a>
+            @if(Auth::user()?->isAdmin())
+                <a href="{{ route('admin.invitations.index') }}" style="color: #059669; font-weight: 700; text-decoration: none;">← Kembali ke Admin Undangan</a>
+            @else
+                <a href="{{ route('customer.invitations.index') }}" style="color: #71717a; text-decoration: none;">Undangan Saya</a>
+            @endif
             <span style="margin: 0 4px;">/</span>
             <span>Kelola Undangan</span>
         </div>
@@ -378,7 +382,44 @@
             <span style="font-size: 0.72rem; color: #a1a1aa;">Perubahan langsung tersimpan dengan AJAX</span>
         </div>
         <div class="card-body">
-            <form id="formBasicInfo" onsubmit="saveBasicInfo(event)">
+            <form id="formBasicInfo" onsubmit="saveBasicInfo(event)" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label class="form-label">Foto Sampul Utama / Cover Kiri Desktop (Opsional)</label>
+                    @php
+                        $rawCover = $invitation->cover_photo ?? '';
+                        $coverPreviewUrl = $rawCover
+                            ? ((str_starts_with($rawCover, 'http://') || str_starts_with($rawCover, 'https://') || str_starts_with($rawCover, '/')) ? $rawCover : '/storage/' . $rawCover)
+                            : '';
+                    @endphp
+                    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;border:1px solid #f0ebe8;border-radius:16px;background:#faf8f7;">
+                        <div style="width:116px;height:76px;border-radius:14px;overflow:hidden;border:1px solid #e4e4e7;background:#ffffff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <img id="coverPhotoPreview" src="{{ $coverPreviewUrl }}" alt="Preview Foto Cover"
+                                 style="width:100%;height:100%;object-fit:cover;display:{{ $coverPreviewUrl ? 'block' : 'none' }};">
+                            <i id="coverPhotoPlaceholder" data-lucide="image" style="width:26px;height:26px;color:#a1a1aa;display:{{ $coverPreviewUrl ? 'none' : 'block' }};"></i>
+                        </div>
+                        <div style="flex:1;min-width:220px;">
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                                <label for="coverPhotoFile" class="btn btn-mint btn-sm" style="cursor:pointer;margin:0;">
+                                    <i data-lucide="upload" style="width:14px;height:14px;"></i>
+                                    <span>Upload Foto Cover</span>
+                                </label>
+                                <input type="file" id="coverPhotoFile" name="cover_photo_file" accept="image/jpeg,image/png,image/webp"
+                                       style="display:none;" onchange="previewBasicCoverPhoto(this)">
+                                <button type="button" id="coverPhotoRemoveBtn" class="btn btn-ghost btn-sm"
+                                        style="display:{{ $coverPreviewUrl ? 'inline-flex' : 'none' }};color:#dc2626;"
+                                        onclick="clearBasicCoverPhoto()">
+                                    <i data-lucide="trash-2" style="width:13px;height:13px;"></i> Hapus
+                                </button>
+                                <span style="font-size:0.72rem;color:#71717a;">JPG/PNG/WEBP, maks. 3 MB (foto landscape disarankan)</span>
+                            </div>
+                            <input type="hidden" name="remove_cover_photo" id="removeCoverPhoto" value="0">
+                            <input type="text" name="cover_photo" id="coverPhotoUrlInput" class="form-control"
+                                   value="{{ $rawCover }}" placeholder="Atau tempel URL foto cover (opsional)"
+                                   oninput="syncBasicCoverPhotoUrl(this.value)"
+                                   style="font-size:0.78rem;padding:7px 10px;background:#ffffff;">
+                        </div>
+                    </div>
+                </div>
                 <div class="form-grid-2">
                     <div class="form-group">
                         <label class="form-label">Judul Undangan *</label>
@@ -466,6 +507,7 @@
                         ['key' => 'rsvp', 'label' => 'Formulir RSVP Kehadiran', 'desc' => 'Konfirmasi kehadiran dari tamu', 'icon' => 'check-circle'],
                         ['key' => 'wishes', 'label' => 'Buku Doa & Ucapan', 'desc' => 'Kolom ucapan selamat & doa restu', 'icon' => 'message-square'],
                         ['key' => 'livestream', 'label' => 'Siaran Langsung (Live)', 'desc' => 'Embed video YouTube live streaming', 'icon' => 'video'],
+                        ['key' => 'photobooth', 'label' => 'Wedding Photobooth', 'desc' => 'Kamera filter & frame foto kenangan tamu', 'icon' => 'camera'],
                     ];
                 @endphp
 
@@ -498,10 +540,15 @@
 <div class="tab-panel" id="tabCouples">
     <div class="card">
         <div class="card-header">
-            <span class="card-title">Data Mempelai Pria & Wanita</span>
+            <span class="card-title">{{ str_starts_with($invitation->template?->slug ?? '', 'khitanan') ? 'Data Anak yang Dikhitan & Orang Tua' : 'Data Mempelai Pria & Wanita' }}</span>
         </div>
         <div class="card-body">
-            <form id="formCouples" onsubmit="saveCouples(event)">
+            @if(str_starts_with($invitation->template?->slug ?? '', 'khitanan'))
+                <div style="margin-bottom:18px;padding:12px 14px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.8rem;line-height:1.5;">
+                    <strong>Panduan Template Khitanan:</strong> Isi data <strong>Ananda Putra</strong> pada kolom <strong>Mempelai Pria</strong> di bawah (atau gunakan kolom <strong>Mempelai Wanita</strong> jika untuk khitanan putri). Kolom yang dikosongkan tidak akan ditampilkan pada undangan.
+                </div>
+            @endif
+            <form id="formCouples" onsubmit="saveCouples(event)" enctype="multipart/form-data">
                 {{-- Mempelai Wanita --}}
                 <div style="padding-bottom: 20px; border-bottom: 1px solid #f3ece9; margin-bottom: 20px;">
                     <h3 style="font-size: 1rem; font-weight: 700; color: #991b1b; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
@@ -510,12 +557,12 @@
                     </h3>
                     <div class="form-grid-2">
                         <div class="form-group">
-                            <label class="form-label">Nama Lengkap & Gelar *</label>
-                            <input type="text" name="bride_full_name" class="form-control" value="{{ $bride->full_name ?? 'Sekar Ayu S.H., M.H.' }}" required>
+                            <label class="form-label">Nama Lengkap & Gelar</label>
+                            <input type="text" name="bride_full_name" class="form-control" value="{{ $bride->full_name ?? '' }}" placeholder="Nama lengkap mempelai wanita">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Nama Panggilan *</label>
-                            <input type="text" name="bride_call_name" class="form-control" value="{{ $bride->call_name ?? 'Sekar' }}" required>
+                            <label class="form-label">Nama Panggilan</label>
+                            <input type="text" name="bride_call_name" class="form-control" value="{{ $bride->call_name ?? '' }}" placeholder="Nama panggilan wanita">
                         </div>
                     </div>
                     <div class="form-grid-2">
@@ -531,7 +578,7 @@
                     <div class="form-grid-2">
                         <div class="form-group">
                             <label class="form-label">Keterangan Urutan Anak</label>
-                            <input type="text" name="bride_order_text" class="form-control" value="{{ $bride->order_text ?? 'Putri ketiga dari' }}" placeholder="Contoh: Putri ketiga dari">
+                            <input type="text" name="bride_order_text" class="form-control" value="{{ $bride->order_text ?? '' }}" placeholder="Contoh: Putri pertama dari">
                         </div>
                         <div class="form-group">
                             <label class="form-label">Username Instagram</label>
@@ -539,8 +586,36 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">URL Foto Mempelai Wanita (Opsional)</label>
-                        <input type="url" name="bride_photo_url" class="form-control" value="{{ $bride->photo_url ?? '' }}" placeholder="https://... atau /templates/asmaraloka/bride.jpg">
+                        <label class="form-label">Foto Mempelai Wanita (Opsional)</label>
+                        @php $bridePhoto = $bride->photo_url ?? ''; @endphp
+                        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;border:1px solid #f0ebe8;border-radius:16px;background:#faf8f7;">
+                            <div style="width:76px;height:76px;border-radius:14px;overflow:hidden;border:1px solid #e4e4e7;background:#ffffff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <img id="bridePhotoPreview" src="{{ $bridePhoto }}" alt="Preview Foto Mempelai Wanita"
+                                     style="width:100%;height:100%;object-fit:cover;display:{{ $bridePhoto ? 'block' : 'none' }};">
+                                <i id="bridePhotoPlaceholder" data-lucide="image" style="width:24px;height:24px;color:#a1a1aa;display:{{ $bridePhoto ? 'none' : 'block' }};"></i>
+                            </div>
+                            <div style="flex:1;min-width:210px;">
+                                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                                    <label for="bridePhotoFile" class="btn btn-mint btn-sm" style="cursor:pointer;margin:0;">
+                                        <i data-lucide="upload" style="width:14px;height:14px;"></i>
+                                        <span>Upload Foto</span>
+                                    </label>
+                                    <input type="file" id="bridePhotoFile" name="bride_photo_file" accept="image/jpeg,image/png,image/webp"
+                                           style="display:none;" onchange="previewCouplePhoto('bride', this)">
+                                    <button type="button" id="bridePhotoRemoveBtn" class="btn btn-ghost btn-sm"
+                                            style="display:{{ $bridePhoto ? 'inline-flex' : 'none' }};color:#dc2626;"
+                                            onclick="clearCouplePhoto('bride')">
+                                        <i data-lucide="trash-2" style="width:13px;height:13px;"></i> Hapus
+                                    </button>
+                                    <span style="font-size:0.72rem;color:#71717a;">JPG/PNG/WEBP, maks. 3 MB</span>
+                                </div>
+                                <input type="hidden" name="remove_bride_photo" id="removeBridePhoto" value="0">
+                                <input type="text" name="bride_photo_url" id="bridePhotoUrlInput" class="form-control"
+                                       value="{{ $bridePhoto }}" placeholder="Atau tempel URL foto (opsional)"
+                                       oninput="syncCouplePhotoUrl('bride', this.value)"
+                                       style="font-size:0.78rem;padding:7px 10px;background:#ffffff;">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -552,12 +627,12 @@
                     </h3>
                     <div class="form-grid-2">
                         <div class="form-group">
-                            <label class="form-label">Nama Lengkap & Gelar *</label>
-                            <input type="text" name="groom_full_name" class="form-control" value="{{ $groom->full_name ?? 'Kaesang Pangarep, B.Sc.' }}" required>
+                            <label class="form-label">Nama Lengkap & Gelar</label>
+                            <input type="text" name="groom_full_name" class="form-control" value="{{ $groom->full_name ?? '' }}" placeholder="Nama lengkap mempelai pria">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Nama Panggilan *</label>
-                            <input type="text" name="groom_call_name" class="form-control" value="{{ $groom->call_name ?? 'Kaesang' }}" required>
+                            <label class="form-label">Nama Panggilan</label>
+                            <input type="text" name="groom_call_name" class="form-control" value="{{ $groom->call_name ?? '' }}" placeholder="Nama panggilan pria">
                         </div>
                     </div>
                     <div class="form-grid-2">
@@ -573,7 +648,7 @@
                     <div class="form-grid-2">
                         <div class="form-group">
                             <label class="form-label">Keterangan Urutan Anak</label>
-                            <input type="text" name="groom_order_text" class="form-control" value="{{ $groom->order_text ?? 'Putra bungsu dari' }}" placeholder="Contoh: Putra bungsu dari">
+                            <input type="text" name="groom_order_text" class="form-control" value="{{ $groom->order_text ?? '' }}" placeholder="Contoh: Putra bungsu dari">
                         </div>
                         <div class="form-group">
                             <label class="form-label">Username Instagram</label>
@@ -581,8 +656,36 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">URL Foto Mempelai Pria (Opsional)</label>
-                        <input type="url" name="groom_photo_url" class="form-control" value="{{ $groom->photo_url ?? '' }}" placeholder="https://... atau /templates/asmaraloka/groom.jpg">
+                        <label class="form-label">Foto Mempelai Pria (Opsional)</label>
+                        @php $groomPhoto = $groom->photo_url ?? ''; @endphp
+                        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;border:1px solid #f0ebe8;border-radius:16px;background:#faf8f7;">
+                            <div style="width:76px;height:76px;border-radius:14px;overflow:hidden;border:1px solid #e4e4e7;background:#ffffff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <img id="groomPhotoPreview" src="{{ $groomPhoto }}" alt="Preview Foto Mempelai Pria"
+                                     style="width:100%;height:100%;object-fit:cover;display:{{ $groomPhoto ? 'block' : 'none' }};">
+                                <i id="groomPhotoPlaceholder" data-lucide="image" style="width:24px;height:24px;color:#a1a1aa;display:{{ $groomPhoto ? 'none' : 'block' }};"></i>
+                            </div>
+                            <div style="flex:1;min-width:210px;">
+                                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                                    <label for="groomPhotoFile" class="btn btn-mint btn-sm" style="cursor:pointer;margin:0;">
+                                        <i data-lucide="upload" style="width:14px;height:14px;"></i>
+                                        <span>Upload Foto</span>
+                                    </label>
+                                    <input type="file" id="groomPhotoFile" name="groom_photo_file" accept="image/jpeg,image/png,image/webp"
+                                           style="display:none;" onchange="previewCouplePhoto('groom', this)">
+                                    <button type="button" id="groomPhotoRemoveBtn" class="btn btn-ghost btn-sm"
+                                            style="display:{{ $groomPhoto ? 'inline-flex' : 'none' }};color:#dc2626;"
+                                            onclick="clearCouplePhoto('groom')">
+                                        <i data-lucide="trash-2" style="width:13px;height:13px;"></i> Hapus
+                                    </button>
+                                    <span style="font-size:0.72rem;color:#71717a;">JPG/PNG/WEBP, maks. 3 MB</span>
+                                </div>
+                                <input type="hidden" name="remove_groom_photo" id="removeGroomPhoto" value="0">
+                                <input type="text" name="groom_photo_url" id="groomPhotoUrlInput" class="form-control"
+                                       value="{{ $groomPhoto }}" placeholder="Atau tempel URL foto (opsional)"
+                                       oninput="syncCouplePhotoUrl('groom', this.value)"
+                                       style="font-size:0.78rem;padding:7px 10px;background:#ffffff;">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -707,8 +810,13 @@
                 @forelse($galleries as $gl)
                 <div class="item-list-row" id="galleryRow{{ $gl->id }}">
                     <div style="display: flex; align-items: center; gap: 14px;">
-                        @if($gl->media_type === 'photo')
-                        <img src="{{ $gl->media_url }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;" alt="Gallery">
+                        @if(in_array($gl->media_type, ['photo', 'image']))
+                        @php
+                            $glSrc = (str_starts_with($gl->media_url, 'http://') || str_starts_with($gl->media_url, 'https://') || str_starts_with($gl->media_url, '/'))
+                                ? $gl->media_url
+                                : '/storage/' . ltrim($gl->media_url, '/');
+                        @endphp
+                        <img src="{{ $glSrc }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;" alt="Gallery">
                         @else
                         <div style="width: 50px; height: 50px; border-radius: 8px; background: #fee2e2; color: #ea580c; display: grid; place-items: center;">
                             <i data-lucide="play" style="width: 20px; height: 20px;"></i>
@@ -797,34 +905,47 @@
                 Tambah Tamu
             </button>
         </div>
-        <div class="card-body" style="padding: 0;">
+        <div class="card-body" style="padding: 18px 20px;">
+            <x-wa-message-composer :invitation="$invitation" :save-url="route('customer.invitations.wa-template', $invitation)" />
+        </div>
+        <div class="card-body" style="padding: 0; border-top: 1px solid #f3ece9;">
             <div id="guestsListContainer">
                 @forelse($guests as $gu)
                 @php
-                    $guestUrl = url('/u/' . $invitation->slug . '?code=' . $gu->code);
-                    $waText = urlencode("Halo {$gu->name}, kami bermaksud mengundang Anda untuk menghadiri pernikahan kami. Buka undangan digital melalui tautan berikut:\n{$guestUrl}\n\nTerima kasih.");
+                    $guestUrl = url('/u/' . $invitation->slug . '?to=' . $gu->code);
                 @endphp
                 <div class="item-list-row" id="guestRow{{ $gu->id }}">
                     <div>
-                        <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                             <strong style="color: #18181b; font-size: 0.88rem;">{{ $gu->name }}</strong>
                             <span class="inv-status status-published" style="font-size: 0.68rem;">{{ $gu->category ?: 'Tamu' }}</span>
                             <span style="font-size: 0.72rem; color: #71717a;">({{ $gu->max_seats }} Kursi)</span>
                         </div>
-                        <div style="font-size: 0.75rem; color: #a1a1aa; margin-top: 3px;">
-                            Kode: <code>{{ $gu->code }}</code> • Status: {{ $gu->status ? ucfirst($gu->status) : 'Pending' }}
+                        <div style="font-size: 0.75rem; color: #71717a; margin-top: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                            <span>Kode: <code>{{ $gu->code }}</code></span>
+                            @if($gu->phone_number) <span>• WA: {{ $gu->phone_number }}</span> @endif
+                            @if($gu->status === 'opened')
+                                <span class="inv-status status-published" style="font-size: 0.68rem;">Sudah Dibuka</span>
+                            @elseif($gu->status === 'confirmed')
+                                <span class="inv-status status-published" style="font-size: 0.68rem;">Sudah Konfirmasi</span>
+                            @else
+                                <span class="inv-status status-draft" style="font-size: 0.68rem;">Belum Dibuka</span>
+                            @endif
                         </div>
                     </div>
-                    <div style="display: flex; gap: 8px; align-items: center;">
-                        <button type="button" class="btn btn-ghost btn-sm" onclick="copyGuestLink('{{ $guestUrl }}')" title="Salin Link Personal">
+                    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-ghost btn-sm"
+                                onclick='copyCustomGuestWaMessage(@json($gu->name), @json($guestUrl))'
+                                title="Salin Pesan WhatsApp">
                             <i data-lucide="copy" style="width: 13px; height: 13px;"></i>
-                            Salin Link
+                            Salin Pesan
                         </button>
-                        <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $gu->phone_number ?? '') }}?text={{ $waText }}"
-                           target="_blank" class="btn btn-mint btn-sm" title="Kirim via WhatsApp">
+                        <button type="button" class="btn btn-mint btn-sm"
+                                onclick='openCustomGuestWa(@json($gu->name), @json($gu->phone_number ?? ""), @json($guestUrl))'
+                                title="Kirim via WhatsApp">
                             <i data-lucide="send" style="width: 13px; height: 13px;"></i>
-                            WA
-                        </a>
+                            Kirim WA
+                        </button>
                         <button type="button" class="btn btn-peach btn-sm" onclick="deleteGuestAjax({{ $gu->id }})">
                             <i data-lucide="trash-2"></i>
                         </button>
@@ -1002,19 +1123,33 @@
             <h3 class="modal-title">Tambah Media Galeri</h3>
             <button type="button" style="background: none; border: none; font-size: 1.2rem; cursor: pointer;" onclick="closeModal('galleryModal')">✕</button>
         </div>
-        <form id="formGalleryModal" onsubmit="submitGalleryAjax(event)">
+        <form id="formGalleryModal" onsubmit="submitGalleryAjax(event)" enctype="multipart/form-data">
             <div class="modal-body">
                 <div class="form-group">
                     <label class="form-label">Jenis Media *</label>
-                    <select name="media_type" id="galleryType" class="form-control" required>
-                        <option value="photo">Foto</option>
-                        <option value="video">Video</option>
-                        <option value="youtube">YouTube Embed URL</option>
+                    <select name="media_type" id="galleryType" class="form-control" required onchange="toggleGalleryInputMode()">
+                        <option value="photo">Foto Prewedding (Upload / URL)</option>
+                        <option value="youtube">Video YouTube Embed URL</option>
                     </select>
                 </div>
+
+                <div class="form-group" id="galleryUploadGroup">
+                    <label class="form-label">Upload Foto (Bisa pilih banyak sekaligus)</label>
+                    <div style="border:1.5px dashed #d4d4d8;border-radius:14px;background:#faf8f7;padding:14px;text-align:center;">
+                        <label for="galleryMediaFiles" class="btn btn-mint btn-sm" style="cursor:pointer;margin:0;">
+                            <i data-lucide="upload" style="width:14px;height:14px;"></i>
+                            <span>Pilih Foto dari Perangkat</span>
+                        </label>
+                        <input type="file" id="galleryMediaFiles" name="media_files[]" accept="image/jpeg,image/png,image/webp"
+                               multiple style="display:none;" onchange="previewGalleryFiles(this)">
+                        <div style="font-size:0.72rem;color:#71717a;margin-top:6px;">JPG/PNG/WEBP, maks. 3 MB per foto (maks. 10 foto sekali upload)</div>
+                        <div id="galleryFilesPreview" style="display:none;margin-top:10px;gap:8px;flex-wrap:wrap;justify-content:center;"></div>
+                    </div>
+                </div>
+
                 <div class="form-group">
-                    <label class="form-label">URL Berkas / Tautan Media *</label>
-                    <input type="url" name="media_url" id="galleryUrl" class="form-control" placeholder="https://..." required>
+                    <label class="form-label" id="galleryUrlLabel">Atau Tempel URL Foto (Opsional jika upload)</label>
+                    <input type="text" name="media_url" id="galleryUrl" class="form-control" placeholder="https://...">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Keterangan / Caption</label>
@@ -1023,7 +1158,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-ghost" onclick="closeModal('galleryModal')">Batal</button>
-                <button type="submit" class="btn btn-primary">Simpan Media</button>
+                <button type="submit" class="btn btn-primary" id="btnSubmitGallery">Simpan Media</button>
             </div>
         </form>
     </div>
@@ -1196,7 +1331,45 @@
         }
     }
 
-    // ── 2. AJAX: Simpan Informasi Dasar ──────────────────────────────
+    // ── 2. Cover Preview & AJAX: Simpan Informasi Dasar ──────────────
+    function setCoverPreviewState(src) {
+        const img = document.getElementById('coverPhotoPreview');
+        const ph = document.getElementById('coverPhotoPlaceholder');
+        const rmBtn = document.getElementById('coverPhotoRemoveBtn');
+        if (!img || !ph || !rmBtn) return;
+
+        if (src) {
+            img.src = src;
+            img.style.display = 'block';
+            ph.style.display = 'none';
+            rmBtn.style.display = 'inline-flex';
+        } else {
+            img.removeAttribute('src');
+            img.style.display = 'none';
+            ph.style.display = 'block';
+            rmBtn.style.display = 'none';
+        }
+    }
+
+    function previewBasicCoverPhoto(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        document.getElementById('removeCoverPhoto').value = '0';
+        setCoverPreviewState(URL.createObjectURL(file));
+    }
+
+    function clearBasicCoverPhoto() {
+        document.getElementById('coverPhotoFile').value = '';
+        document.getElementById('coverPhotoUrlInput').value = '';
+        document.getElementById('removeCoverPhoto').value = '1';
+        setCoverPreviewState('');
+    }
+
+    function syncBasicCoverPhotoUrl(url) {
+        document.getElementById('removeCoverPhoto').value = '0';
+        setCoverPreviewState(url.trim());
+    }
+
     async function saveBasicInfo(e) {
         e.preventDefault();
         const btn = document.getElementById('btnSaveBasic');
@@ -1204,23 +1377,27 @@
 
         const form = document.getElementById('formBasicInfo');
         const formData = new FormData(form);
-        const data = Object.fromEntries(formData.entries());
 
         try {
             const res = await fetch('{{ route("customer.invitations.basic", $invitation) }}', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': CSRF_TOKEN,
                     'Accept': 'application/json'
                 },
-                body: JSON.stringify(data)
+                body: formData
             });
             const result = await res.json();
-            if (result.success) {
+            if (res.ok && result.success) {
+                const savedCover = result.cover_photo_url || '';
+                document.getElementById('coverPhotoUrlInput').value = savedCover;
+                document.getElementById('coverPhotoFile').value = '';
+                document.getElementById('removeCoverPhoto').value = '0';
+                setCoverPreviewState(savedCover);
                 showToast(result.message);
             } else {
-                showToast(result.message || 'Terjadi kesalahan.', true);
+                const firstErr = result?.errors ? Object.values(result.errors).flat()[0] : null;
+                showToast(firstErr || result.message || 'Terjadi kesalahan.', true);
             }
         } catch (err) {
             showToast('Gagal menyimpan informasi dasar.', true);
@@ -1254,7 +1431,50 @@
         }
     }
 
-    // ── 3. AJAX: Simpan Data Mempelai ────────────────────────────────
+    // ── 3. Upload Preview & AJAX: Simpan Data Mempelai ────────────────
+    function setCouplePreviewState(side, src) {
+        const cap = side === 'bride' ? 'Bride' : 'Groom';
+        const img = document.getElementById(`${side}PhotoPreview`);
+        const ph = document.getElementById(`${side}PhotoPlaceholder`);
+        const rmBtn = document.getElementById(`${side}PhotoRemoveBtn`);
+        if (!img || !ph || !rmBtn) return;
+
+        if (src) {
+            img.src = src;
+            img.style.display = 'block';
+            ph.style.display = 'none';
+            rmBtn.style.display = 'inline-flex';
+        } else {
+            img.removeAttribute('src');
+            img.style.display = 'none';
+            ph.style.display = 'block';
+            rmBtn.style.display = 'none';
+        }
+    }
+
+    function previewCouplePhoto(side, input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const cap = side === 'bride' ? 'Bride' : 'Groom';
+        document.getElementById(`remove${cap}Photo`).value = '0';
+        const objectUrl = URL.createObjectURL(file);
+        setCouplePreviewState(side, objectUrl);
+    }
+
+    function clearCouplePhoto(side) {
+        const cap = side === 'bride' ? 'Bride' : 'Groom';
+        document.getElementById(`${side}PhotoFile`).value = '';
+        document.getElementById(`${side}PhotoUrlInput`).value = '';
+        document.getElementById(`remove${cap}Photo`).value = '1';
+        setCouplePreviewState(side, '');
+    }
+
+    function syncCouplePhotoUrl(side, url) {
+        const cap = side === 'bride' ? 'Bride' : 'Groom';
+        document.getElementById(`remove${cap}Photo`).value = '0';
+        setCouplePreviewState(side, url.trim());
+    }
+
     async function saveCouples(e) {
         e.preventDefault();
         const btn = document.getElementById('btnSaveCouples');
@@ -1262,23 +1482,30 @@
 
         const form = document.getElementById('formCouples');
         const formData = new FormData(form);
-        const data = Object.fromEntries(formData.entries());
 
         try {
             const res = await fetch('{{ route("customer.invitations.couples", $invitation) }}', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': CSRF_TOKEN,
                     'Accept': 'application/json'
                 },
-                body: JSON.stringify(data)
+                body: formData
             });
             const result = await res.json();
-            if (result.success) {
+            if (res.ok && result.success) {
+                document.getElementById('bridePhotoUrlInput').value = result.bride_photo_url || '';
+                document.getElementById('groomPhotoUrlInput').value = result.groom_photo_url || '';
+                document.getElementById('bridePhotoFile').value = '';
+                document.getElementById('groomPhotoFile').value = '';
+                document.getElementById('removeBridePhoto').value = '0';
+                document.getElementById('removeGroomPhoto').value = '0';
+                setCouplePreviewState('bride', result.bride_photo_url || '');
+                setCouplePreviewState('groom', result.groom_photo_url || '');
                 showToast(result.message);
             } else {
-                showToast('Gagal menyimpan data mempelai.', true);
+                const firstErr = result?.errors ? Object.values(result.errors).flat()[0] : null;
+                showToast(firstErr || result.message || 'Gagal menyimpan data mempelai.', true);
             }
         } catch (err) {
             showToast('Terjadi kesalahan saat menyimpan.', true);
@@ -1418,34 +1645,93 @@
     }
 
     // ── 6. AJAX: CRUD Galeri ─────────────────────────────────────────
+    function toggleGalleryInputMode() {
+        const type = document.getElementById('galleryType')?.value || 'photo';
+        const uploadGroup = document.getElementById('galleryUploadGroup');
+        const urlLabel = document.getElementById('galleryUrlLabel');
+        const urlInput = document.getElementById('galleryUrl');
+        if (!uploadGroup || !urlLabel || !urlInput) return;
+
+        if (type === 'photo') {
+            uploadGroup.style.display = 'block';
+            urlLabel.textContent = 'Atau Tempel URL Foto (Opsional jika upload)';
+            urlInput.removeAttribute('required');
+        } else {
+            uploadGroup.style.display = 'none';
+            urlLabel.textContent = 'URL Video YouTube *';
+            urlInput.setAttribute('required', 'required');
+        }
+    }
+
+    function previewGalleryFiles(input) {
+        const preview = document.getElementById('galleryFilesPreview');
+        if (!preview) return;
+        preview.innerHTML = '';
+        const files = Array.from(input.files || []);
+        if (files.length === 0) {
+            preview.style.display = 'none';
+            return;
+        }
+        preview.style.display = 'flex';
+        files.slice(0, 10).forEach((file) => {
+            const img = document.createElement('img');
+            img.src = URL.createObjectURL(file);
+            img.style.cssText = 'width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid #d4d4d8;';
+            img.alt = file.name;
+            preview.appendChild(img);
+        });
+    }
+
     function openGalleryModal() {
         document.getElementById('formGalleryModal').reset();
+        const preview = document.getElementById('galleryFilesPreview');
+        if (preview) {
+            preview.innerHTML = '';
+            preview.style.display = 'none';
+        }
+        toggleGalleryInputMode();
         openModal('galleryModal');
     }
 
     async function submitGalleryAjax(e) {
         e.preventDefault();
         const form = document.getElementById('formGalleryModal');
-        const data = Object.fromEntries(new FormData(form).entries());
+        const type = document.getElementById('galleryType')?.value || 'photo';
+        const files = document.getElementById('galleryMediaFiles')?.files || [];
+        const urlVal = (document.getElementById('galleryUrl')?.value || '').trim();
+
+        if (type === 'photo' && files.length === 0 && !urlVal) {
+            showToast('Pilih minimal 1 foto untuk diunggah atau tempel URL foto.', true);
+            return;
+        }
+
+        const btn = document.getElementById('btnSubmitGallery');
+        if (btn) btn.disabled = true;
+
+        const formData = new FormData(form);
 
         try {
             const res = await fetch('{{ route("customer.invitations.galleries.save", $invitation) }}', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': CSRF_TOKEN,
                     'Accept': 'application/json'
                 },
-                body: JSON.stringify(data)
+                body: formData
             });
             const result = await res.json();
-            if (result.success) {
+            if (res.ok && result.success) {
                 showToast(result.message);
                 closeModal('galleryModal');
                 setTimeout(() => location.reload(), 800);
+            } else {
+                const firstErr = result?.errors ? Object.values(result.errors).flat()[0] : null;
+                showToast(firstErr || result.message || 'Gagal mengunggah media galeri.', true);
             }
         } catch (err) {
-            showToast('Gagal menyimpan media galeri.', true);
+            showToast('Terjadi kesalahan saat menyimpan media galeri.', true);
+        } finally {
+            if (btn) btn.disabled = false;
         }
     }
 

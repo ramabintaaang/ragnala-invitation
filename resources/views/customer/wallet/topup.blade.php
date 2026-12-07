@@ -25,7 +25,7 @@
                 </div>
                 <div style="font-size:0.87rem;color:var(--text-1);font-weight:600;margin-bottom:4px;">Bank BCA</div>
                 <div style="font-size:1rem;font-weight:800;color:var(--text-1);letter-spacing:.1em;margin-bottom:2px;">1234 5678 901</div>
-                <div style="font-size:0.82rem;color:var(--text-2);">a.n. Gempita Invitation Digital</div>
+                <div style="font-size:0.82rem;color:var(--text-2);">a.n. Ragnala Digital</div>
             </div>
 
             <form method="POST" action="{{ route('customer.wallet.topup.store') }}" enctype="multipart/form-data">

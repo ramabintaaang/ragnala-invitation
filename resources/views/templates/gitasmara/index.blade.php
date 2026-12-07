@@ -1,15 +1,38 @@
 @php
+    $isDemoMode = ! empty($isDemo) || empty($invitation->id) || request()->routeIs('template.demo');
+    $isDemo = $isDemoMode;
+
     $bride = $couple->firstWhere('gender', 'female') ?? $couple->first();
     $groom = $couple->firstWhere('gender', 'male') ?? $couple->last();
 
+    $brideCall   = $bride?->call_name ?: ($isDemoMode ? 'Erina' : '');
+    $brideFull   = ($bride?->full_name ?? $bride?->name) ?: ($isDemoMode ? 'Erina Sofia Gudono, B.A., M.P.A.' : '');
+    $brideOrder  = $bride?->order_text ?: ($isDemoMode ? 'Putri ketiga dari pasangan' : '');
+    $brideFather = $bride?->father_name ?: ($isDemoMode ? 'Alm. Prof. Dr. Mohammad Gudono, MBA.' : '');
+    $brideMother = $bride?->mother_name ?: ($isDemoMode ? 'Dra. Sofiatun Gudono, M.Si.' : '');
+    $brideParentsText = trim(implode(' & ', array_filter([$brideFather, $brideMother])));
+    $brideIg     = $bride?->instagram ?: ($isDemoMode ? 'erinagudono' : '');
+
+    $groomCall   = $groom?->call_name ?: ($isDemoMode ? 'Kaesang' : '');
+    $groomFull   = ($groom?->full_name ?? $groom?->name) ?: ($isDemoMode ? 'Kaesang Pangarep, B.Sc.' : '');
+    $groomOrder  = $groom?->order_text ?: ($isDemoMode ? 'Putra bungsu dari pasangan' : '');
+    $groomFather = $groom?->father_name ?: ($isDemoMode ? 'Ir. H. Joko Widodo' : '');
+    $groomMother = $groom?->mother_name ?: ($isDemoMode ? 'Hj. Iriana' : '');
+    $groomParentsText = trim(implode(' & ', array_filter([$groomFather, $groomMother])));
+    $groomIg     = $groom?->instagram ?: ($isDemoMode ? 'kaesangp' : '');
+
+    $coupleDisplayNames = trim(implode(' & ', array_filter([$groomCall, $brideCall])));
+    $quoteContentText = $invitation->quote_content ?: ($isDemoMode ? 'Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.' : '');
+    $quoteRefText     = $invitation->quote_title ?: ($isDemoMode ? 'QS. Ar-Rum: 21' : '');
+
     $firstEvent = $events->first();
-    $mainEventDate = $firstEvent ? $firstEvent->event_date->format('Y-m-d') : now()->addMonths(1)->format('Y-m-d');
-    $mainEventTime = $firstEvent ? $firstEvent->start_time : '09:00';
-    $targetDateIso = $mainEventDate . 'T' . $mainEventTime;
+    $mainEventDate = $firstEvent?->event_date ? \Carbon\Carbon::parse($firstEvent->event_date)->format('Y-m-d') : ($isDemoMode ? now()->addMonths(1)->format('Y-m-d') : '');
+    $mainEventTime = $firstEvent?->start_time ? $firstEvent->start_time : ($isDemoMode ? '09:00' : '08:00');
+    $targetDateIso = $mainEventDate !== '' ? ($mainEventDate . 'T' . $mainEventTime) : '';
 
     $bgMusic = $invitation->music_url ?? asset('templates/gitasmara/bg-sound.mp3');
-    $bridePhoto = $bride?->photo_url ?: asset('templates/gitasmara/bride.jpg');
-    $groomPhoto = $groom?->photo_url ?: asset('templates/gitasmara/groom.jpg');
+    $bridePhoto = $bride?->photo_url ?: ($isDemoMode ? asset('templates/gitasmara/bride.jpg') : '');
+    $groomPhoto = $groom?->photo_url ?: ($isDemoMode ? asset('templates/gitasmara/groom.jpg') : '');
     $defaultCover = asset('templates/gitasmara/prewedding-desktop.jpg');
     $coverPhoto = $invitation->cover_url ?: (
         $invitation->cover_photo 
@@ -18,14 +41,15 @@
     );
 
     $primaryEvent = $events->firstWhere('is_main_event', true) ?? $firstEvent;
-    $calendarTitle = urlencode("Pernikahan " . ($groom?->call_name ?? 'Kaesang') . " & " . ($bride?->call_name ?? 'Erina'));
-    $calendarLocation = urlencode(($primaryEvent?->location_name ?? '') . ', ' . ($primaryEvent?->location_address ?? ''));
-    $calStart = \Carbon\Carbon::parse($mainEventDate . ' ' . $mainEventTime);
-    $calEnd = $calStart->copy()->addHours(3);
-    $gcalLink = "https://calendar.google.com/calendar/render?action=TEMPLATE&text={$calendarTitle}&dates=" . $calStart->format('Ymd\THis') . "/" . $calEnd->format('Ymd\THis') . "&details=" . urlencode($invitation->title ?? 'Undangan Pernikahan Gitasmara') . "&location={$calendarLocation}";
+    $calendarTitle = urlencode($invitation->title ?: ($coupleDisplayNames ? "Pernikahan {$coupleDisplayNames}" : 'Undangan Pernikahan'));
+    $calendarLocation = urlencode(trim(($primaryEvent?->location_name ?? '') . ' ' . ($primaryEvent?->location_address ?? '')));
+    $calStart = $mainEventDate !== '' ? \Carbon\Carbon::parse($mainEventDate . ' ' . $mainEventTime) : null;
+    $calEnd = $calStart ? $calStart->copy()->addHours(3) : null;
+    $gcalLink = $calStart
+        ? ("https://calendar.google.com/calendar/render?action=TEMPLATE&text={$calendarTitle}&dates=" . $calStart->format('Ymd\THis') . "/" . $calEnd->format('Ymd\THis') . "&details=" . urlencode($invitation->title ?? 'Undangan Pernikahan') . "&location={$calendarLocation}")
+        : '#';
 
     $guestName = $guest->name ?? request('to', 'Tamu Kehormatan');
-    $isDemo = empty($invitation->id) || request()->routeIs('template.demo');
     $rsvpAction = $isDemo ? route('template.demo.rsvp', 'gitasmara') : route('invitation.rsvp', $invitation->slug);
     $wishAction = $isDemo ? route('template.demo.wish', 'gitasmara') : route('invitation.wish', $invitation->slug);
 @endphp
@@ -35,8 +59,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $invitation->title ?? 'The Wedding of Kaesang & Erina' }} — Gitasmara</title>
-    <meta name="description" content="Undangan Pernikahan Digital {{ $invitation->title ?? 'Kaesang & Erina' }} - Template Gitasmara (Classical Symphony & Romance)">
+    <title>{{ $invitation->title ?? ($isDemoMode ? 'The Wedding of Kaesang & Erina' : 'Undangan Pernikahan') }} — Gitasmara</title>
+    <meta name="description" content="Undangan Pernikahan Digital {{ $invitation->title ?? $coupleDisplayNames }}">
 
     {{-- Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1778,7 +1802,7 @@
 <body class="is-locked">
 
     {{-- AUDIO PLAYER --}}
-    <audio id="bgMusic" src="{{ $bgMusic }}" preload="auto" loop></audio>
+    <audio id="bgMusic" src="{{ $bgMusic }}" preload="none" loop></audio>
 
     {{-- DESKTOP EDITORIAL SHOWCASE (KOLOM KIRI FIXED - DILARANG IKUT TER-SCROLL) --}}
     <aside class="desktop-editorial-showcase" aria-label="Editorial Showcase Gitasmara">
@@ -1793,17 +1817,21 @@
             <h1 class="desktop-editorial-title">
                 The Wedding of
                 <span class="desktop-couple-names">
-                    <span data-live="groom-call">{{ $groom?->call_name ?? 'Kaesang' }}</span>
-                    <span class="desktop-ampersand">&amp;</span>
-                    <span data-live="bride-call">{{ $bride?->call_name ?? 'Erina' }}</span>
+                    <span data-live="groom-call">{{ $groomCall }}</span>
+                    @if($groomCall !== '' && $brideCall !== '')<span class="desktop-ampersand">&amp;</span>@endif
+                    <span data-live="bride-call">{{ $brideCall }}</span>
                 </span>
             </h1>
+            @if($quoteContentText !== '')
             <p class="desktop-editorial-quote" data-live="quote-text">
-                "Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang."
+                "{{ $quoteContentText }}"
             </p>
+            @endif
+            @if($quoteRefText !== '')
             <div style="font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; color: var(--git-gold-light); font-weight: 600;" data-live="quote-ref">
-                QS. Ar-Rum: 21
+                {{ $quoteRefText }}
             </div>
+            @endif
         </div>
 
         <div class="desktop-editorial-bottom">
@@ -1825,21 +1853,21 @@
         {{-- COVER GATE (SAMPUL PEMBUKA / VIRTUAL ENVELOPE - FIXED) --}}
         <section id="coverGate" class="cover-gate" aria-label="Layar Sampul Gitasmara">
             {{-- Top Floral Arches & Corner Branches --}}
-            <img src="{{ asset('templates/gitasmara/cover-top-left-branch.png') }}" class="cover-ornament cov-branch-left" alt="Floral branch">
-            <img src="{{ asset('templates/gitasmara/cover-top-right-branch.png') }}" class="cover-ornament cov-branch-right" alt="Floral branch">
-            <img src="{{ asset('templates/gitasmara/head-top-left.png') }}" class="cover-ornament cov-head-left" alt="Corner foliage">
-            <img src="{{ asset('templates/gitasmara/head-top-right.png') }}" class="cover-ornament cov-head-right" alt="Corner foliage">
-            <img src="{{ asset('templates/gitasmara/cover-rose-top-left.png') }}" class="cover-ornament cov-rose-top-left" alt="Vintage rose">
-            <img src="{{ asset('templates/gitasmara/cover-rose-top-right.png') }}" class="cover-ornament cov-rose-top-right" alt="Vintage rose">
-            <img src="{{ asset('templates/gitasmara/butterfly.png') }}" class="cover-ornament cov-butterfly" alt="Butterfly">
+            <img src="{{ asset('templates/gitasmara/cover-top-left-branch.webp') }}" class="cover-ornament cov-branch-left" alt="Floral branch">
+            <img src="{{ asset('templates/gitasmara/cover-top-right-branch.webp') }}" class="cover-ornament cov-branch-right" alt="Floral branch">
+            <img src="{{ asset('templates/gitasmara/head-top-left.webp') }}" class="cover-ornament cov-head-left" alt="Corner foliage">
+            <img src="{{ asset('templates/gitasmara/head-top-right.webp') }}" class="cover-ornament cov-head-right" alt="Corner foliage">
+            <img src="{{ asset('templates/gitasmara/cover-rose-top-left.webp') }}" class="cover-ornament cov-rose-top-left" alt="Vintage rose">
+            <img src="{{ asset('templates/gitasmara/cover-rose-top-right.webp') }}" class="cover-ornament cov-rose-top-right" alt="Vintage rose">
+            <img src="{{ asset('templates/gitasmara/butterfly.webp') }}" class="cover-ornament cov-butterfly" alt="Butterfly">
 
             {{-- Center Card Typography --}}
             <div class="cover-center-content">
                 <div class="cover-the-wedding">THE WEDDING OF</div>
                 <h2 class="cover-couple-names">
-                    <span data-live="groom-call">{{ $groom?->call_name ?? 'Kaesang' }}</span>
-                    <span class="cover-ampersand">&amp;</span>
-                    <span data-live="bride-call">{{ $bride?->call_name ?? 'Erina' }}</span>
+                    <span data-live="groom-call">{{ $groomCall }}</span>
+                    @if($groomCall !== '' && $brideCall !== '')<span class="cover-ampersand">&amp;</span>@endif
+                    <span data-live="bride-call">{{ $brideCall }}</span>
                 </h2>
 
                 <div class="cover-guest-card">
@@ -1855,29 +1883,29 @@
 
             {{-- Bottom Scene: Grand Piano, Violin, & Rose Bushes --}}
             <div class="cover-bottom-stage">
-                <img src="{{ asset('templates/gitasmara/cover-piano-bush.png') }}" class="cover-ornament cov-piano-bush" alt="Rose bush">
+                <img src="{{ asset('templates/gitasmara/cover-piano-bush.webp') }}" class="cover-ornament cov-piano-bush" alt="Rose bush">
                 <img src="{{ asset('templates/gitasmara/cover-piano.png') }}" class="cover-ornament cov-piano" alt="Grand Piano">
                 <img src="{{ asset('templates/gitasmara/cover-bow.png') }}" class="cover-ornament cov-bow" alt="Violin bow">
-                <img src="{{ asset('templates/gitasmara/cover-violin.png') }}" class="cover-ornament cov-violin" alt="Violin">
-                <img src="{{ asset('templates/gitasmara/cover-bottom-bush.png') }}" class="cover-ornament cov-foot-bush" alt="Botanical bush">
-                <img src="{{ asset('templates/gitasmara/foot-rose-1.png') }}" class="cover-ornament cov-foot-rose-1" alt="Roses">
-                <img src="{{ asset('templates/gitasmara/foot-rose-2.png') }}" class="cover-ornament cov-foot-rose-2" alt="Roses">
+                <img src="{{ asset('templates/gitasmara/cover-violin.webp') }}" class="cover-ornament cov-violin" alt="Violin">
+                <img src="{{ asset('templates/gitasmara/cover-bottom-bush.webp') }}" class="cover-ornament cov-foot-bush" alt="Botanical bush">
+                <img src="{{ asset('templates/gitasmara/foot-rose-1.webp') }}" class="cover-ornament cov-foot-rose-1" alt="Roses">
+                <img src="{{ asset('templates/gitasmara/foot-rose-2.webp') }}" class="cover-ornament cov-foot-rose-2" alt="Roses">
             </div>
         </section>
 
         {{-- STICKY BOTANICAL FRAMES (ACTIVE FROM SECTION 1 ONWARDS) --}}
         <div id="gitStickyTop" class="git-sticky-top-frame" aria-hidden="true">
             <div class="git-sticky-top-inner">
-                <img src="{{ asset('templates/gitasmara/head-top-left.png') }}" class="git-sticky-top-left" alt="">
-                <img src="{{ asset('templates/gitasmara/cover-rose-top-left.png') }}" class="git-sticky-top-rose-l" alt="">
-                <img src="{{ asset('templates/gitasmara/cover-rose-top-right.png') }}" class="git-sticky-top-rose-r" alt="">
-                <img src="{{ asset('templates/gitasmara/head-top-right.png') }}" class="git-sticky-top-right" alt="">
+                <img src="{{ asset('templates/gitasmara/head-top-left.webp') }}" class="git-sticky-top-left" alt="">
+                <img src="{{ asset('templates/gitasmara/cover-rose-top-left.webp') }}" class="git-sticky-top-rose-l" alt="">
+                <img src="{{ asset('templates/gitasmara/cover-rose-top-right.webp') }}" class="git-sticky-top-rose-r" alt="">
+                <img src="{{ asset('templates/gitasmara/head-top-right.webp') }}" class="git-sticky-top-right" alt="">
             </div>
         </div>
         <div id="gitStickyBottom" class="git-sticky-bottom-frame" aria-hidden="true">
             <div class="git-sticky-bottom-inner">
-                <img src="{{ asset('templates/gitasmara/foot-rose-1.png') }}" class="git-sticky-bot-left" alt="">
-                <img src="{{ asset('templates/gitasmara/foot-rose-2.png') }}" class="git-sticky-bot-right" alt="">
+                <img src="{{ asset('templates/gitasmara/foot-rose-1.webp') }}" class="git-sticky-bot-left" alt="">
+                <img src="{{ asset('templates/gitasmara/foot-rose-2.webp') }}" class="git-sticky-bot-right" alt="">
             </div>
         </div>
 
@@ -1930,69 +1958,98 @@
             <section class="inv-section" style="padding-top: 15px;">
                 <div class="section-header-tag">The Wedding Celebration</div>
                 <h2 class="section-header-title">
-                    <span data-live="groom-call">{{ $groom?->call_name ?? 'Kaesang' }}</span> &amp; <span data-live="bride-call">{{ $bride?->call_name ?? 'Erina' }}</span>
+                    <span data-live="groom-call">{{ $groomCall }}</span>@if($groomCall !== '' && $brideCall !== '') &amp; @endif<span data-live="bride-call">{{ $brideCall }}</span>
                 </h2>
                 <div class="section-header-divider"></div>
 
+                @if($invitation->isSectionVisible('quote') && ($quoteContentText !== '' || $quoteRefText !== ''))
                 <div class="quote-box">
                     <div class="quote-ornament-icon">
                         <svg width="28" height="28" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                     </div>
+                    @if($quoteContentText !== '')
                     <p class="quote-text" data-live="quote-text">
-                        "Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang."
+                        "{{ $quoteContentText }}"
                     </p>
-                    <div class="quote-ref" data-live="quote-ref">{{ $invitation->quote_title ?? 'QS. Ar-Rum: 21' }}</div>
+                    @endif
+                    @if($quoteRefText !== '')
+                    <div class="quote-ref" data-live="quote-ref">{{ $quoteRefText }}</div>
+                    @endif
                 </div>
+                @endif
             </section>
 
             {{-- SECTION 3: THE LOVING COUPLE (PROFIL MEMPELAI) --}}
+            @if($invitation->isSectionVisible('couple') && ($groomCall !== '' || $groomFull !== '' || $brideCall !== '' || $brideFull !== '' || $isDemoMode))
             <section class="inv-section">
                 <div class="section-header-tag">Mempelai Pengantin</div>
                 <h2 class="section-header-title">The Loving Couple</h2>
                 <div class="section-header-divider"></div>
 
                 {{-- Groom Card --}}
+                @if($groomCall !== '' || $groomFull !== '' || $groomPhoto !== '' || $isDemoMode)
                 <div class="couple-card">
+                    @if($groomPhoto !== '')
                     <div class="couple-photo-wrapper">
                         <div class="couple-photo-frame">
-                            <img src="{{ $groomPhoto }}" data-live-src="groom-photo" alt="Mempelai Pria">
+                            <img src="{{ $groomPhoto }}" data-live-src="groom-photo" alt="{{ $groomCall ?: 'Mempelai Pria' }}">
                         </div>
-                        <img src="{{ asset('templates/gitasmara/foot-rose-4.png') }}" class="couple-ornament-rose" alt="Rose ornament">
+                        <img src="{{ asset('templates/gitasmara/foot-rose-4.webp') }}" class="couple-ornament-rose" alt="Rose ornament">
                     </div>
+                    @endif
                     <div class="couple-role-tag">THE GROOM</div>
-                    <h3 class="couple-full-name" data-live="groom-full">{{ $groom?->name ?? 'Kaesang Pangarep, B.Sc.' }}</h3>
+                    @if($groomFull !== '')<h3 class="couple-full-name" data-live="groom-full">{{ $groomFull }}</h3>@endif
+                    @if($groomOrder !== '' || $groomParentsText !== '')
                     <p class="couple-parents-desc" data-live="groom-parents">
-                        Putra bungsu dari pasangan<br>
-                        <strong>{{ $groom?->father_name ?? 'Ir. H. Joko Widodo' }}</strong> &amp; <strong>{{ $groom?->mother_name ?? 'Hj. Iriana' }}</strong>
+                        @if($groomOrder !== ''){{ $groomOrder }}<br>@endif
+                        @if($groomFather !== '')<strong>{{ $groomFather }}</strong>@endif
+                        @if($groomFather !== '' && $groomMother !== '') &amp; @endif
+                        @if($groomMother !== '')<strong>{{ $groomMother }}</strong>@endif
                     </p>
-                    <a href="https://instagram.com/{{ ltrim($groom?->instagram ?? 'kaesangp', '@') }}" target="_blank" rel="noopener noreferrer" class="couple-social-link">
+                    @endif
+                    @if($groomIg !== '')
+                    <a href="https://instagram.com/{{ ltrim($groomIg, '@') }}" target="_blank" rel="noopener noreferrer" class="couple-social-link">
                         <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-                        {{ '@' . ltrim($groom?->instagram ?? 'kaesangp', '@') }}
+                        {{ '@' . ltrim($groomIg, '@') }}
                     </a>
+                    @endif
                 </div>
+                @endif
 
                 {{-- Bride Card --}}
+                @if($brideCall !== '' || $brideFull !== '' || $bridePhoto !== '' || $isDemoMode)
                 <div class="couple-card">
+                    @if($bridePhoto !== '')
                     <div class="couple-photo-wrapper">
                         <div class="couple-photo-frame">
-                            <img src="{{ $bridePhoto }}" data-live-src="bride-photo" alt="Mempelai Wanita">
+                            <img src="{{ $bridePhoto }}" data-live-src="bride-photo" alt="{{ $brideCall ?: 'Mempelai Wanita' }}">
                         </div>
-                        <img src="{{ asset('templates/gitasmara/foot-rose-5.png') }}" class="couple-ornament-rose" alt="Rose ornament">
+                        <img src="{{ asset('templates/gitasmara/foot-rose-5.webp') }}" class="couple-ornament-rose" alt="Rose ornament">
                     </div>
+                    @endif
                     <div class="couple-role-tag">THE BRIDE</div>
-                    <h3 class="couple-full-name" data-live="bride-full">{{ $bride?->name ?? 'Erina Sofia Gudono, B.A., M.P.A.' }}</h3>
+                    @if($brideFull !== '')<h3 class="couple-full-name" data-live="bride-full">{{ $brideFull }}</h3>@endif
+                    @if($brideOrder !== '' || $brideParentsText !== '')
                     <p class="couple-parents-desc" data-live="bride-parents">
-                        Putri ketiga dari pasangan<br>
-                        <strong>{{ $bride?->father_name ?? 'Alm. Prof. Dr. Mohammad Gudono, MBA.' }}</strong> &amp; <strong>{{ $bride?->mother_name ?? 'Dra. Sofiatun Gudono, M.Si.' }}</strong>
+                        @if($brideOrder !== ''){{ $brideOrder }}<br>@endif
+                        @if($brideFather !== '')<strong>{{ $brideFather }}</strong>@endif
+                        @if($brideFather !== '' && $brideMother !== '') &amp; @endif
+                        @if($brideMother !== '')<strong>{{ $brideMother }}</strong>@endif
                     </p>
-                    <a href="https://instagram.com/{{ ltrim($bride?->instagram ?? 'erinagudono', '@') }}" target="_blank" rel="noopener noreferrer" class="couple-social-link">
+                    @endif
+                    @if($brideIg !== '')
+                    <a href="https://instagram.com/{{ ltrim($brideIg, '@') }}" target="_blank" rel="noopener noreferrer" class="couple-social-link">
                         <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-                        {{ '@' . ltrim($bride?->instagram ?? 'erinagudono', '@') }}
+                        {{ '@' . ltrim($brideIg, '@') }}
                     </a>
+                    @endif
                 </div>
+                @endif
             </section>
+            @endif
 
             {{-- SECTION 4: SYMPHONY OF LOVE (TIMELINE / LOVE STORY) --}}
+            @if($invitation->isSectionVisible('love_story') && ($stories->isNotEmpty() || $isDemoMode))
             <section class="inv-section">
                 <div class="section-header-tag">Perjalanan Kasih</div>
                 <h2 class="section-header-title">Our Symphony</h2>
@@ -2044,14 +2101,17 @@
                     @endforelse
                 </div>
             </section>
+            @endif
 
             {{-- SECTION 5: SAVE THE DATE & ACARA --}}
+            @if($events->isNotEmpty() || $isDemoMode)
             <section class="inv-section">
                 <div class="section-header-tag">Waktu &amp; Tempat</div>
                 <h2 class="section-header-title">Save The Date</h2>
                 <div class="section-header-divider"></div>
 
                 {{-- Countdown Timer --}}
+                @if($invitation->isSectionVisible('countdown') && $targetDateIso !== '')
                 <div class="countdown-grid" id="countdownGrid" data-target="{{ $targetDateIso }}">
                     <div class="countdown-box">
                         <div class="countdown-val" id="cdDays">00</div>
@@ -2077,6 +2137,7 @@
                         Simpan ke Google Calendar
                     </a>
                 </div>
+                @endif
 
                 {{-- Events Cards --}}
                 @forelse($events as $event)
@@ -2140,20 +2201,30 @@
                     </div>
                 @endforelse
             </section>
+            @endif
 
             {{-- SECTION 6: CAPTURED MEMORIES (GALERI FOTO) --}}
+            @php
+                $gitImageGalleries = $galleries->filter(fn ($g) => in_array($g->media_type, ['image', 'photo']) || empty($g->media_type));
+            @endphp
+            @if($invitation->isSectionVisible('gallery') && ($gitImageGalleries->isNotEmpty() || $isDemoMode))
             <section class="inv-section">
                 <div class="section-header-tag">Dokumentasi</div>
                 <h2 class="section-header-title">Captured Memories</h2>
                 <div class="section-header-divider"></div>
 
                 <div class="gallery-grid">
-                    @forelse($galleries as $idx => $photo)
+                    @forelse($gitImageGalleries->values() as $idx => $photo)
                         @php
-                            $photoSrc = $photo->photo_url ?: ($photo->media_url ?: asset('templates/gitasmara/gallery-' . (($idx % 4) + 1) . '.jpg'));
+                            $rawSrc = $photo->photo_url ?: ($photo->media_url ?: '');
+                            $photoSrc = $rawSrc !== ''
+                                ? ((str_starts_with($rawSrc, 'http://') || str_starts_with($rawSrc, 'https://') || str_starts_with($rawSrc, '/'))
+                                    ? $rawSrc
+                                    : '/storage/' . ltrim($rawSrc, '/'))
+                                : asset('templates/gitasmara/gallery-' . (($idx % 4) + 1) . '.jpg');
                         @endphp
                         <div class="gallery-item {{ $idx === 0 ? 'span-2' : '' }}" onclick="openLightbox('{{ $photoSrc }}')">
-                            <img src="{{ $photoSrc }}" alt="{{ $photo->caption ?? 'Prewedding Kaesang & Erina ' . ($idx + 1) }}" loading="lazy">
+                            <img src="{{ $photoSrc }}" alt="{{ $photo->caption ?? 'Galeri ' . ($idx + 1) }}" loading="lazy">
                         </div>
                     @empty
                         <div class="gallery-item span-2" onclick="openLightbox('{{ asset('templates/gitasmara/prewedding-desktop.jpg') }}')">
@@ -2174,8 +2245,13 @@
                     @endforelse
                 </div>
             </section>
+            @endif
+
+            {{-- SECTION 6B: WEDDING PHOTOBOOTH (Toggleable) --}}
+            <x-wedding-photobooth theme="gitasmara" :invitation="$invitation" :couple="$couple" :events="$events" />
 
             {{-- SECTION 7: WEDDING GIFT (TANDA KASIH) --}}
+            @if($invitation->isSectionVisible('gift') && ($gifts->isNotEmpty() || $isDemoMode))
             <section class="inv-section">
                 <div class="section-header-tag">Tanda Kasih</div>
                 <h2 class="section-header-title">Wedding Gift</h2>
@@ -2186,10 +2262,10 @@
 
                 @forelse($gifts as $gift)
                     <div class="gift-card">
-                        <div class="gift-bank-name">{{ $gift->bank_name }}</div>
+                        <div class="gift-bank-name">{{ $gift->provider_name ?? $gift->bank_name }}</div>
                         <div class="gift-acc-number">{{ $gift->account_number }}</div>
-                        <div class="gift-acc-holder">a.n. {{ $gift->account_name }}</div>
-                        <button type="button" class="btn-copy-acc" onclick="copyToClipboard('{{ $gift->account_number }}', 'Nomor rekening {{ $gift->bank_name }} berhasil disalin!')">
+                        <div class="gift-acc-holder">a.n. {{ $gift->account_holder ?? $gift->account_name }}</div>
+                        <button type="button" class="btn-copy-acc" onclick="copyToClipboard('{{ $gift->account_number }}', 'Nomor rekening berhasil disalin!')">
                             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
                             Salin No. Rekening
                         </button>
@@ -2227,6 +2303,7 @@
                     </div>
                 @endforelse
             </section>
+            @endif
 
             {{-- SECTION 8: RSVP --}}
             <section class="inv-section">
@@ -2298,27 +2375,33 @@
                                 <div class="wish-time-ago">{{ $wish->created_at?->diffForHumans() ?? 'Baru saja' }}</div>
                             </div>
                         @empty
+                            @if($isDemoMode)
                             <div class="wish-item-card" id="emptyWishCard">
-                                <div class="wish-sender-name">Keluarga Besar Gempita</div>
+                                <div class="wish-sender-name">Keluarga Besar Ragnala</div>
                                 <p class="wish-message-body">Selamat berbahagia untuk Kaesang &amp; Erina! Semoga menjadi keluarga yang sakinah, mawaddah, warahmah, serta senantiasa dilimpahi keberkahan dan kebahagiaan abadi.</p>
                                 <div class="wish-time-ago">Doa Utama</div>
                             </div>
+                            @else
+                            <div class="wish-item-card" id="emptyWishCard" style="text-align:center;">
+                                <p class="wish-message-body">Jadilah yang pertama mengirimkan doa restu.</p>
+                            </div>
+                            @endif
                         @endforelse
                     </div>
                 </div>
             </section>
 
-            {{-- SECTION 10: PENUTUP & WATERMARK GEMPITA INVITATION --}}
+            {{-- SECTION 10: PENUTUP & WATERMARK INVITATION BY RAGNALA --}}
             <section class="inv-section" style="padding-bottom: 20px; text-align: center;">
                 <p style="font-size: 0.88rem; color: var(--git-muted); line-height: 1.6; margin-bottom: 20px;">
                     Atas kehadiran dan doa restu Bapak/Ibu/Saudara/i sekalian,<br>kami mengucapkan terima kasih yang sebesar-besarnya.
                 </p>
                 <div style="font-family: var(--git-font-script); font-size: 2.8rem; color: var(--git-primary); margin-bottom: 30px;">
-                    <span data-live="groom-call">{{ $groom?->call_name ?? 'Kaesang' }}</span> &amp; <span data-live="bride-call">{{ $bride?->call_name ?? 'Erina' }}</span>
+                    <span data-live="groom-call">{{ $groomCall }}</span>@if($groomCall !== '' && $brideCall !== '') &amp; @endif<span data-live="bride-call">{{ $brideCall }}</span>
                 </div>
 
-                {{-- Official Gempita Invitation Footer Component --}}
-                <x-invitation-footer brandName="Gempita Invitation" />
+                {{-- Official Invitation by Ragnala Footer Component --}}
+                <x-invitation-footer brandName="Invitation by Ragnala" />
             </section>
 
         </div>{{-- end .invitation-body-content --}}
@@ -2365,29 +2448,29 @@
                 <div class="kreasi-group-title">Mempelai Pria (Groom)</div>
                 <div class="kreasi-field">
                     <label for="skGroomCall" class="kreasi-label">Nama Panggilan Pria</label>
-                    <input type="text" id="skGroomCall" class="kreasi-input" value="{{ $groom?->call_name ?? 'Kaesang' }}">
+                    <input type="text" id="skGroomCall" class="kreasi-input" value="{{ $groomCall }}">
                 </div>
                 <div class="kreasi-field">
                     <label for="skGroomFull" class="kreasi-label">Nama Lengkap &amp; Gelar Pria</label>
-                    <input type="text" id="skGroomFull" class="kreasi-input" value="{{ $groom?->name ?? 'Kaesang Pangarep, B.Sc.' }}">
+                    <input type="text" id="skGroomFull" class="kreasi-input" value="{{ $groomFull }}">
                 </div>
                 <div class="kreasi-field">
                     <label for="skGroomParents" class="kreasi-label">Nama Orang Tua Pria</label>
-                    <input type="text" id="skGroomParents" class="kreasi-input" value="{{ ($groom?->father_name ?? 'Ir. H. Joko Widodo') . ' & ' . ($groom?->mother_name ?? 'Hj. Iriana') }}">
+                    <input type="text" id="skGroomParents" class="kreasi-input" value="{{ $groomParentsText }}">
                 </div>
 
                 <div class="kreasi-group-title" style="margin-top: 24px;">Mempelai Wanita (Bride)</div>
                 <div class="kreasi-field">
                     <label for="skBrideCall" class="kreasi-label">Nama Panggilan Wanita</label>
-                    <input type="text" id="skBrideCall" class="kreasi-input" value="{{ $bride?->call_name ?? 'Erina' }}">
+                    <input type="text" id="skBrideCall" class="kreasi-input" value="{{ $brideCall }}">
                 </div>
                 <div class="kreasi-field">
                     <label for="skBrideFull" class="kreasi-label">Nama Lengkap &amp; Gelar Wanita</label>
-                    <input type="text" id="skBrideFull" class="kreasi-input" value="{{ $bride?->name ?? 'Erina Sofia Gudono, B.A., M.P.A.' }}">
+                    <input type="text" id="skBrideFull" class="kreasi-input" value="{{ $brideFull }}">
                 </div>
                 <div class="kreasi-field">
                     <label for="skBrideParents" class="kreasi-label">Nama Orang Tua Wanita</label>
-                    <input type="text" id="skBrideParents" class="kreasi-input" value="{{ ($bride?->father_name ?? 'Alm. Prof. Dr. Mohammad Gudono, MBA.') . ' & ' . ($bride?->mother_name ?? 'Dra. Sofiatun Gudono, M.Si.') }}">
+                    <input type="text" id="skBrideParents" class="kreasi-input" value="{{ $brideParentsText }}">
                 </div>
             </div>
 
@@ -2425,12 +2508,12 @@
 
                 <div class="kreasi-field" style="margin-top: 20px;">
                     <label for="skQuoteText" class="kreasi-label">Kutipan Ayat / Doa</label>
-                    <textarea id="skQuoteText" rows="4" class="kreasi-input" style="height: auto; resize: vertical;">"Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang."</textarea>
+                    <textarea id="skQuoteText" rows="4" class="kreasi-input" style="height: auto; resize: vertical;">{{ $quoteContentText }}</textarea>
                 </div>
 
                 <div class="kreasi-field">
                     <label for="skQuoteRef" class="kreasi-label">Referensi Kutipan</label>
-                    <input type="text" id="skQuoteRef" class="kreasi-input" value="{{ $invitation->quote_title ?? 'QS. Ar-Rum: 21' }}">
+                    <input type="text" id="skQuoteRef" class="kreasi-input" value="{{ $quoteRefText }}">
                 </div>
             </div>
         </div>
@@ -2800,15 +2883,15 @@
             // Reset Kreasi
             if (btnResetKreasi) {
                 btnResetKreasi.addEventListener('click', function () {
-                    document.getElementById('skGroomCall').value = 'Kaesang';
-                    document.getElementById('skGroomFull').value = 'Kaesang Pangarep, B.Sc.';
-                    document.getElementById('skGroomParents').value = 'Ir. H. Joko Widodo & Hj. Iriana';
-                    document.getElementById('skBrideCall').value = 'Erina';
-                    document.getElementById('skBrideFull').value = 'Erina Sofia Gudono, B.A., M.P.A.';
-                    document.getElementById('skBrideParents').value = 'Alm. Prof. Dr. Mohammad Gudono, MBA. & Dra. Sofiatun Gudono, M.Si.';
-                    document.getElementById('skGuestName').value = '{{ $guestName }}';
-                    document.getElementById('skQuoteText').value = 'Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.';
-                    document.getElementById('skQuoteRef').value = 'QS. Ar-Rum: 21';
+                    document.getElementById('skGroomCall').value = @json($groomCall);
+                    document.getElementById('skGroomFull').value = @json($groomFull);
+                    document.getElementById('skGroomParents').value = @json($groomParentsText);
+                    document.getElementById('skBrideCall').value = @json($brideCall);
+                    document.getElementById('skBrideFull').value = @json($brideFull);
+                    document.getElementById('skBrideParents').value = @json($brideParentsText);
+                    document.getElementById('skGuestName').value = @json($guestName);
+                    document.getElementById('skQuoteText').value = @json($quoteContentText);
+                    document.getElementById('skQuoteRef').value = @json($quoteRefText);
 
                     // Re-trigger live updates
                     ['skGroomCall', 'skGroomFull', 'skGroomParents', 'skBrideCall', 'skBrideFull', 'skBrideParents', 'skGuestName', 'skQuoteText', 'skQuoteRef'].forEach(id => {
@@ -2817,10 +2900,10 @@
                     });
 
                     // Reset photos
-                    document.querySelectorAll('[data-live-src="groom-photo"]').forEach(img => img.src = '{{ $groomPhoto }}');
-                    document.querySelectorAll('[data-live-src="bride-photo"]').forEach(img => img.src = '{{ $bridePhoto }}');
+                    document.querySelectorAll('[data-live-src="groom-photo"]').forEach(img => img.src = @json($groomPhoto));
+                    document.querySelectorAll('[data-live-src="bride-photo"]').forEach(img => img.src = @json($bridePhoto));
 
-                    showToast('Data Studio Kreasi berhasil dikembalikan ke default resmi Kaesang & Erina.');
+                    showToast('Data Studio Kreasi dikembalikan ke setelan awal.');
                 });
             }
         });

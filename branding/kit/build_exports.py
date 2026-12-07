@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate complete production export pack for Gempita Invitation with 24K Royal Gold Foil.
+Generate complete production export pack for Invitation by Ragnala with 24K Royal Gold Foil.
 """
 
 import os
@@ -98,24 +98,24 @@ f16 = f"{EXPORT_DIR}/favicon-16.png"
 f32 = f"{EXPORT_DIR}/favicon-32.png"
 f48 = f"{EXPORT_DIR}/favicon-48.png"
 
-render_svg_to_png("branding/kit/gempita-symbol-gold.svg", f16, 16)
-render_svg_to_png("branding/kit/gempita-symbol-gold.svg", f32, 32)
-render_svg_to_png("branding/kit/gempita-symbol-gold.svg", f48, 48)
+render_svg_to_png("branding/kit/ragnala-symbol-gold.svg", f16, 16)
+render_svg_to_png("branding/kit/ragnala-symbol-gold.svg", f32, 32)
+render_svg_to_png("branding/kit/ragnala-symbol-gold.svg", f48, 48)
 
 # Make ICO
 make_ico([f16, f32, f48], f"{EXPORT_DIR}/favicon.ico")
 
 # 2. Touch Icon & PWA Icons
-render_svg_to_png("branding/kit/gempita-symbol-gold.svg", f"{EXPORT_DIR}/apple-touch-icon.png", 180, bg="#14171A")
-render_svg_to_png("branding/kit/gempita-symbol-gold.svg", f"{EXPORT_DIR}/icon-192.png", 192, bg="#14171A")
-render_svg_to_png("branding/kit/gempita-symbol-gold.svg", f"{EXPORT_DIR}/icon-512.png", 512, bg="#14171A")
+render_svg_to_png("branding/kit/ragnala-symbol-gold.svg", f"{EXPORT_DIR}/apple-touch-icon.png", 180, bg="#14171A")
+render_svg_to_png("branding/kit/ragnala-symbol-gold.svg", f"{EXPORT_DIR}/icon-192.png", 192, bg="#14171A")
+render_svg_to_png("branding/kit/ragnala-symbol-gold.svg", f"{EXPORT_DIR}/icon-512.png", 512, bg="#14171A")
 
 # 3. Copy favicon.svg
-with open("branding/kit/gempita-symbol-gold.svg", "r") as src, open(f"{EXPORT_DIR}/favicon.svg", "w") as dst:
+with open("branding/kit/ragnala-symbol-gold.svg", "r") as src, open(f"{EXPORT_DIR}/favicon.svg", "w") as dst:
     dst.write(src.read())
 
 # 4. Full ladders for gold symbol
 for s in [32, 64, 128, 256, 512, 1024]:
-    render_svg_to_png("branding/kit/gempita-symbol-gold.svg", f"{EXPORT_DIR}/gempita-symbol-gold-{s}.png", s)
+    render_svg_to_png("branding/kit/ragnala-symbol-gold.svg", f"{EXPORT_DIR}/ragnala-symbol-gold-{s}.png", s)
 
 print("Export build completed successfully.")

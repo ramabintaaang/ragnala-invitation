@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $pageTitle ?? 'Gempita Invitation — Setiap Kabar Bahagia Layak Dirayakan dengan Meriah' }}</title>
+    <title>{{ $pageTitle ?? 'Invitation by Ragnala — Setiap Kabar Bahagia Layak Dirayakan dengan Meriah' }}</title>
     <meta name="description" content="Kreasikan undangan digital pernikahan elegan dengan model one-time purchase, multi-template eksklusif, RSVP interaktif, dan kado digital.">
 
     <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -21,6 +21,7 @@
     @vite(['resources/css/app.css', 'resources/js/landing.jsx'])
 </head>
 <body class="bg-[#FAEDE8] text-[#3F3F46] font-sans antialiased selection:bg-[#FDECE7] selection:text-[#059669] min-h-screen">
+    <script id="landing-bootstrap-data" type="application/json">@json($landingPayload ?? ['templates' => [], 'categories' => [], 'settings' => []])</script>
     <div id="landing-root"
          data-auth="{{ auth()->check() ? 'true' : 'false' }}"
          data-user-name="{{ auth()->user()?->name ?? '' }}"

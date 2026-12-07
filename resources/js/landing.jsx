@@ -53,24 +53,74 @@ import {
     Search,
     Filter,
     ArrowUpRight,
-    Tag
+    Tag,
+    Camera
 } from 'lucide-react';
 
 /* ── DATA: KATEGORI & KOLEKSI TEMPLATE RESMI ──────────────────────── */
-const TEMPLATE_CATEGORIES = [
-    { id: 'all', label: 'Semua Koleksi' },
-    { id: 'adat', label: 'Adat & Budaya Nusantara' },
-    { id: 'botanical', label: 'Luxury Botanical' },
-    { id: 'classic', label: 'Romansa Klasik & Musik' },
-    { id: 'modern', label: 'Modern & Minimalis' },
+const LANDING_BOOTSTRAP = (() => {
+    try {
+        const el = document.getElementById('landing-bootstrap-data');
+        return el ? JSON.parse(el.textContent || '{}') : {};
+    } catch (e) {
+        return {};
+    }
+})();
+
+const LANDING_SETTINGS = {
+    whatsapp_number: '6281234567890',
+    concierge_price: 149000,
+    concierge_title: 'Paket Terima Jadi (Dibuatkan Admin)',
+    concierge_subtitle: 'Tidak sempat isi data sendiri? Kirim foto & detail acara via WhatsApp, tim kami buatkan sampai beres + akses Portal PIN untuk sebar WA & pantau RSVP.',
+    diy_title: 'Paket Mandiri (Buat Sendiri)',
+    diy_subtitle: 'Cocok untuk Anda yang ingin merangkai dan mengedit undangan secara mandiri lewat dashboard kapan saja.',
+    hero_kicker: 'Platform Undangan Pernikahan Digital Eksklusif',
+    ...(LANDING_BOOTSTRAP.settings || {}),
+};
+
+const formatRupiahNumber = (num) => Number(num || 0).toLocaleString('id-ID');
+
+const buildConciergeWaUrl = (templateName = null) => {
+    const wa = (LANDING_SETTINGS.whatsapp_number || '6281234567890').replace(/\D+/g, '');
+    const msg = templateName
+        ? `Halo Admin Invitation by Ragnala, saya tertarik pesan Paket Terima Jadi (Dibuatkan Admin) dengan template "${templateName}". Mohon info langkah selanjutnya ya!`
+        : 'Halo Admin Invitation by Ragnala, saya ingin pesan undangan Paket Terima Jadi (Dibuatkan Admin). Mohon dibantu info prosesnya ya!';
+    return `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
+};
+
+const DEFAULT_CATEGORY_TREE = [
+    {
+        id: 'wedding',
+        label: 'Wedding',
+        children: [
+            { id: 'wedding-adat', label: 'Adat & Budaya Nusantara' },
+            { id: 'luxury', label: 'Luxury & Premium' },
+            { id: 'wedding-modern', label: 'Modern & Minimalis' },
+        ],
+    },
+    {
+        id: 'syukuran',
+        label: 'Syukuran & Walimah',
+        children: [
+            { id: 'khitanan', label: 'Khitanan' },
+            { id: 'aqiqah', label: 'Aqiqah & Kelahiran' },
+        ],
+    },
 ];
 
-const TEMPLATES = [
+const CATEGORY_TREE = (Array.isArray(LANDING_BOOTSTRAP.categories) && LANDING_BOOTSTRAP.categories.length > 0)
+    ? LANDING_BOOTSTRAP.categories
+    : DEFAULT_CATEGORY_TREE;
+
+const DEFAULT_TEMPLATES = [
     {
         id: 'asmaraloka',
         name: 'Asmaraloka',
-        category: 'adat',
-        categoryLabel: 'Adat & Budaya Nusantara',
+        category: 'wedding-adat',
+        categoryName: 'Adat & Budaya Nusantara',
+        parentCategory: 'wedding',
+        parentCategoryName: 'Wedding',
+        categoryLabel: 'Wedding • Adat & Budaya Nusantara',
         series: 'Royal Javanese Heritage',
         tag: 'Klasik Jawa Keraton',
         description: 'Paduan keanggunan motif keraton Jawa, beludru hitam beraksen emas foil 24K, dan filosofi cinta sakral abadi.',
@@ -81,13 +131,16 @@ const TEMPLATES = [
         palette: ['#D6A850', '#1A1A1A', '#8E8F51'],
         price: 'Rp 99.000',
         demoUrl: '/demo/asmaraloka?to=Bpk.+Budi+Santoso',
-        features: ['Split-Screen Desktop', 'Musik Autoplay', 'Studio Kreasi', 'Amplop QRIS'],
+        features: ['Split-Screen Desktop', 'Musik Autoplay', 'Studio Kreasi', 'Wedding Photobooth'],
     },
     {
         id: 'arunika',
         name: 'Arunika',
-        category: 'adat',
-        categoryLabel: 'Adat & Budaya Nusantara',
+        category: 'wedding-adat',
+        categoryName: 'Adat & Budaya Nusantara',
+        parentCategory: 'wedding',
+        parentCategoryName: 'Wedding',
+        categoryLabel: 'Wedding • Adat & Budaya Nusantara',
         series: 'Heritage Royal Wayang',
         tag: 'Burgundy & Wayang Klasik',
         description: 'Romansa klasik pewayangan Rama & Shinta berbalut warna merah marun burgundy megah (#934b60), gunungan animasi, dan aksen emas keraton.',
@@ -98,13 +151,16 @@ const TEMPLATES = [
         palette: ['#934B60', '#E0AF34', '#FFF8ED'],
         price: 'Rp 99.000',
         demoUrl: '/demo/arunika?to=Bpk.+Budi+Santoso',
-        features: ['Split-Screen Desktop', 'Gunungan Animasi', 'Studio Kreasi', 'Kado Fisik'],
+        features: ['Split-Screen Desktop', 'Gunungan Animasi', 'Studio Kreasi', 'Wedding Photobooth'],
     },
     {
         id: 'renjana',
         name: 'Renjana',
-        category: 'botanical',
-        categoryLabel: 'Luxury Botanical',
+        category: 'luxury',
+        categoryName: 'Luxury & Premium',
+        parentCategory: 'wedding',
+        parentCategoryName: 'Wedding',
+        categoryLabel: 'Wedding • Luxury & Premium',
         series: 'Luxury Botanical Series',
         tag: 'Deep Emerald & Gold',
         description: 'Sentuhan kemewahan enchanted botanical garden dengan dominasi emerald teal mendalam, video gerbang istana, dan melodi romantis.',
@@ -115,13 +171,16 @@ const TEMPLATES = [
         palette: ['#1F6D71', '#5F726D', '#DFAC42'],
         price: 'Rp 99.000',
         demoUrl: '/demo/renjana?to=Bpk.+Budi+Santoso',
-        features: ['Split-Screen Desktop', 'Video Motion Gerbang', 'Studio Kreasi', 'Amplop QRIS'],
+        features: ['Split-Screen Desktop', 'Video Motion Gerbang', 'Studio Kreasi', 'Wedding Photobooth'],
     },
     {
         id: 'nilanjana',
         name: 'Nilanjana',
-        category: 'botanical',
-        categoryLabel: 'Luxury Botanical',
+        category: 'luxury',
+        categoryName: 'Luxury & Premium',
+        parentCategory: 'wedding',
+        parentCategoryName: 'Wedding',
+        categoryLabel: 'Wedding • Luxury & Premium',
         series: 'Lembayung Royal Blue',
         tag: 'Dusty Blue Serenity',
         description: 'Kemewahan dusty blue serenity berpadu ornamen air mancur klasik, bingkai lengkung agung, dan bunga sticky botanikal dari awal sampai akhir.',
@@ -132,13 +191,16 @@ const TEMPLATES = [
         palette: ['#687E96', '#9DB2C6', '#DFAC42'],
         price: 'Rp 99.000',
         demoUrl: '/demo/nilanjana?to=Bpk.+Budi+Santoso',
-        features: ['Split-Screen Desktop', 'Sticky Botanical', 'Studio Kreasi', 'RSVP Real-time'],
+        features: ['Split-Screen Desktop', 'Sticky Botanical', 'Wedding Photobooth', 'RSVP Real-time'],
     },
     {
         id: 'gitasmara',
         name: 'Gitasmara',
-        category: 'classic',
-        categoryLabel: 'Romansa Klasik & Musik',
+        category: 'luxury',
+        categoryName: 'Luxury & Premium',
+        parentCategory: 'wedding',
+        parentCategoryName: 'Wedding',
+        categoryLabel: 'Wedding • Luxury & Premium',
         series: 'Symphony of Romance',
         tag: 'Grand Piano & Dusty Rose',
         description: 'Harmoni musik klasik berbalut ilustrasi grand piano antik, biola, mawar vintage bernuansa dusty rose blush (#954557), dan aksen rose gold.',
@@ -149,13 +211,56 @@ const TEMPLATES = [
         palette: ['#954557', '#B86277', '#D8A48F'],
         price: 'Rp 99.000',
         demoUrl: '/demo/gitasmara?to=Bpk.+Budi+Santoso',
-        features: ['Split-Screen Desktop', 'Audio Klasik Syahdu', 'Studio Kreasi', 'Galeri HD Lightbox'],
+        features: ['Split-Screen Desktop', 'Audio Klasik Syahdu', 'Studio Kreasi', 'Wedding Photobooth'],
+    },
+    {
+        id: 'khitanan-1',
+        name: 'Khitanan 1',
+        category: 'khitanan',
+        categoryName: 'Khitanan',
+        parentCategory: 'syukuran',
+        parentCategoryName: 'Syukuran & Walimah',
+        categoryLabel: 'Syukuran & Walimah • Khitanan',
+        series: 'Islamic Nusantara Heritage',
+        tag: 'Khitanan Zamrud Emas',
+        description: 'Undangan Walimatul Khitan bernuansa hijau zamrud (Emerald Sanctuary) berpadu aksen emas & ivory hangat, doa anak sholeh, Split-Screen Desktop, dan Studio Kreasi.',
+        cover: '/images/templates/covers/khitanan-1.svg',
+        badgeBg: 'bg-[#E0F8EF]',
+        badgeText: 'text-[#065F46]',
+        accent: '#0B4F3F',
+        palette: ['#0B4F3F', '#D4A84B', '#FBF7EE'],
+        price: 'Rp 89.000',
+        demoUrl: '/demo/khitanan-1?to=Bpk.+Budi+Santoso',
+        features: ['Split-Screen Desktop', 'Doa Walimatul Khitan', 'Studio Kreasi', 'Photobooth Acara'],
+    },
+    {
+        id: 'khitanan-2',
+        name: 'Khitanan 2',
+        category: 'khitanan',
+        categoryName: 'Khitanan',
+        parentCategory: 'syukuran',
+        parentCategoryName: 'Syukuran & Walimah',
+        categoryLabel: 'Syukuran & Walimah • Khitanan',
+        series: 'Seri Lentera Langit',
+        tag: 'Royal Sapphire Gold',
+        description: 'Undangan Walimatul Khitan bernuansa Royal Sapphire (#122645) berpadu champagne gold & sky ivory dengan ornamen bintang segi delapan Islami.',
+        cover: '/images/templates/covers/khitanan-2.svg',
+        badgeBg: 'bg-[#EFF6FF]',
+        badgeText: 'text-[#1E3A8A]',
+        accent: '#122645',
+        palette: ['#122645', '#D4A553', '#F6F9FC'],
+        price: 'Rp 89.000',
+        demoUrl: '/demo/khitanan-2?to=Bpk.+Budi+Santoso',
+        features: ['Split-Screen Desktop', 'Sapphire Arch Gallery', 'Studio Kreasi', 'Photobooth Acara'],
     },
     {
         id: 'elegant-ivory',
         name: 'Elegant Ivory',
-        category: 'modern',
-        categoryLabel: 'Modern & Minimalis',
+        category: 'wedding-modern',
+        categoryName: 'Modern & Minimalis',
+        parentCategory: 'wedding',
+        parentCategoryName: 'Wedding',
+        categoryLabel: 'Wedding • Modern & Minimalis',
         series: 'Modern Minimalist Collection',
         tag: 'Clean Ivory & Black',
         description: 'Kesederhanaan mewah dengan palet warna ivory dan hitam, tipografi modern, dan estetika bersih kontemporer untuk pasangan modern.',
@@ -169,6 +274,10 @@ const TEMPLATES = [
         features: ['Split-Screen Desktop', 'Tipografi Minimalis', 'Studio Kreasi', 'Buku Doa Tamu'],
     },
 ];
+
+const TEMPLATES = (Array.isArray(LANDING_BOOTSTRAP.templates) && LANDING_BOOTSTRAP.templates.length > 0)
+    ? LANDING_BOOTSTRAP.templates
+    : DEFAULT_TEMPLATES;
 
 /* ── DATA: SURAT BAHAGIA / TESTIMONI (ENVELOPE) ───────────────────── */
 const TESTIMONIALS = [
@@ -201,24 +310,24 @@ const TESTIMONIALS = [
 /* ── DATA: FAQ TENTANG KAMI ───────────────────────────────────────── */
 const ABOUT_FAQS = [
     {
-        q: 'Mengapa dari Berkah Bahagia Invitation bertransformasi menjadi Gempita?',
-        a: 'Transformasi ini dilakukan untuk menandai lompatan teknologi generasi baru (seperti Studio Kreasi & Arsitektur Split-Screen) serta memperluas cakupan layanan. Nama "Gempita" mencerminkan spirit perayaan penuh sukacita, selaras dengan tagline kami: "Setiap kabar bahagia layak dirayakan dengan meriah."'
+        q: 'Mengapa bertransformasi menjadi Invitation by Ragnala?',
+        a: 'Transformasi ini menandai langkah besar kami masuk ke dalam ekosistem kreatif dan teknologi Ragnala (ragnala.com) bersama Photobooth by Ragnala dan Tech by Ragnala. Nama Ragnala membawa semangat kehangatan keluarga serta komitmen menghadirkan inovasi seperti Studio Kreasi, Wedding Photobooth, dan Arsitektur Split-Screen Editorial.'
     },
     {
-        q: 'Apakah data akun dan undangan yang dibuat saat masih Berkah Bahagia tetap aman?',
+        q: 'Apakah data akun dan undangan yang dibuat sebelumnya tetap aman?',
         a: 'Sangat aman dan utuh 100%. Seluruh database, riwayat transaksi saldo dompet, dan link undangan publik tetap aktif dan terhubung sempurna tanpa ada kendala migrasi.'
     },
     {
         q: 'Kapan platform ini pertama kali berdiri?',
-        a: 'Platform ini pertama kali dirintis pada tahun 2022 dengan nama Berkah Bahagia Invitation, berawal dari visi menghadirkan platform undangan pernikahan yang jujur dengan model pembelian sekali bayar (one-time purchase) tanpa biaya sewa bulanan.'
+        a: 'Platform ini pertama kali dirintis pada tahun 2022, berawal dari visi menghadirkan layanan undangan pernikahan digital yang jujur dengan model pembelian sekali bayar (one-time purchase) tanpa biaya sewa bulanan.'
     },
     {
-        q: 'Apa yang membedakan Gempita Invitation dari platform undangan digital lainnya?',
-        a: 'Tiga keunggulan mutlak kami: (1) Model sekali bayar aktif 365 hari penuh tanpa langganan paksa, (2) Tata letak Desktop Split-Screen Editorial yang berstandar majalah pernikahan mewah, dan (3) Fitur Studio Kreasi live sandbox di mana calon pengantin dapat menguji coba langsung sebelum membeli.'
+        q: 'Apa yang membedakan Invitation by Ragnala dari platform undangan digital lainnya?',
+        a: 'Empat keunggulan utama kami: (1) Model sekali bayar aktif 365 hari penuh tanpa langganan paksa, (2) Tata letak Desktop Split-Screen Editorial yang berstandar majalah pernikahan mewah, (3) Fitur Studio Kreasi live sandbox untuk uji coba langsung sebelum membeli, dan (4) Wedding Photobooth interaktif langsung di undangan dengan 5 filter warna & photostrip 3-pose bertema pengantin.'
     },
     {
-        q: 'Di mana basis operasional Gempita Invitation?',
-        a: 'Kami melayani pasangan pengantin di seluruh penjuru Indonesia dan mancanegara secara digital, dengan studio kreatif dan pusat operasional teknologi di Indonesia.'
+        q: 'Di mana basis operasional Invitation by Ragnala?',
+        a: 'Kami melayani pasangan pengantin di seluruh penjuru Indonesia dan mancanegara secara digital, dengan studio kreatif dan pusat operasional teknologi di Indonesia di bawah naungan Ragnala.'
     }
 ];
 
@@ -226,7 +335,7 @@ const ABOUT_FAQS = [
 const PRICING_FAQS = [
     {
         q: 'Apakah benar-benar tidak ada biaya langganan bulanan?',
-        a: 'Benar 100%. Di Gempita Invitation, kami menolak sistem langganan bulanan yang membebani calon pengantin. Anda hanya membayar satu kali saat membeli template, dan undangan Anda akan aktif penuh selama 1 tahun (365 hari) terhitung sejak tanggal transaksi.'
+        a: 'Benar 100%. Di Invitation by Ragnala, kami menolak sistem langganan bulanan yang membebani calon pengantin. Anda hanya membayar satu kali saat membeli template, dan undangan Anda akan aktif penuh selama 1 tahun (365 hari) terhitung sejak tanggal transaksi.'
     },
     {
         q: 'Bagaimana cara pembayaran dan pengisian saldo dompet (wallet)?',
@@ -468,8 +577,8 @@ function MainNavbar({ currentPath, navigate, isAuth }) {
                     onClick={() => navigate('/')} 
                     className="flex items-center gap-2.5 text-left border-0 bg-transparent cursor-pointer p-0 group">
                     <img 
-                        src="/images/branding/gempita-horizontal-gold.svg" 
-                        alt="Gempita Invitation" 
+                        src="/images/branding/ragnala-horizontal-gold.svg" 
+                        alt="Invitation by Ragnala" 
                         className={`${isScrolled ? 'h-7 sm:h-8' : 'h-8 sm:h-9'} w-auto transition-all duration-300 hover:opacity-95`} 
                     />
                 </button>
@@ -519,7 +628,7 @@ function MainNavbar({ currentPath, navigate, isAuth }) {
                                     <div className="flex items-center justify-between mb-5 pb-3 border-b border-[#F0EBE8]">
                                         <div className="flex items-center gap-2">
                                             <span className="text-[0.68rem] font-black uppercase tracking-wider text-[#991B1B] bg-[#FEF2EE] px-2.5 py-0.5 rounded-full">
-                                                Gempita Suite
+                                                Ragnala Suite
                                             </span>
                                             <span className="text-xs font-bold text-[#18181B]">Koleksi Solusi Undangan Pernikahan</span>
                                         </div>
@@ -543,7 +652,7 @@ function MainNavbar({ currentPath, navigate, isAuth }) {
                                                         Undangan Digital
                                                     </div>
                                                     <span className="text-[0.65rem] font-extrabold px-2 py-0.5 rounded-full bg-[#E1F8F0] text-[#065F46]">
-                                                        6 Desain
+                                                        {TEMPLATES.length} Desain
                                                     </span>
                                                 </div>
                                                 <p className="text-xs text-[#71717A] leading-relaxed">
@@ -621,7 +730,7 @@ function MainNavbar({ currentPath, navigate, isAuth }) {
                                             <span>Ingin paket bundling cetak + digital untuk pernikahanmu?</span>
                                         </div>
                                         <a 
-                                            href="https://wa.me/6281234567890?text=Halo%20Tim%20Gempita%2C%20saya%20ingin%20konsultasi%20mengenai%20layanan%20undangan%20pernikahan..." 
+                                            href="https://wa.me/6281234567890?text=Halo%20Tim%20Ragnala%2C%20saya%20ingin%20konsultasi%20mengenai%20layanan%20undangan%20pernikahan..." 
                                             target="_blank" 
                                             rel="noopener noreferrer"
                                             className="text-[#059669] font-bold hover:underline flex items-center gap-1">
@@ -697,7 +806,7 @@ function MainNavbar({ currentPath, navigate, isAuth }) {
                             <span className="text-[0.65rem] bg-[#E1F8F0] text-[#065F46] font-bold px-2 py-0.5 rounded-full">Filter Kategori</span>
                         </button>
                         <div className="border-t border-[#F0EBE8] pt-2">
-                            <div className="text-[0.7rem] uppercase font-bold text-[#71717A] px-3 mb-1">Layanan Gempita</div>
+                            <div className="text-[0.7rem] uppercase font-bold text-[#71717A] px-3 mb-1">Layanan Ragnala</div>
                             <button type="button" onClick={() => { setMobileMenuOpen(false); navigate('/template'); }} className="text-left w-full px-3 py-2 text-sm text-[#3F3F46] flex items-center justify-between">
                                 <span>Undangan Digital</span>
                                 <span className="text-[0.65rem] bg-[#E1F8F0] text-[#065F46] font-bold px-2 py-0.5 rounded-full">Katalog Penuh</span>
@@ -712,7 +821,7 @@ function MainNavbar({ currentPath, navigate, isAuth }) {
                             </button>
                         </div>
                         <div className="border-t border-[#F0EBE8] pt-2 flex flex-col gap-1">
-                            <button type="button" onClick={() => { setMobileMenuOpen(false); navigate('/tentang'); }} className="text-left px-3 py-2 text-sm font-semibold text-[#18181B]">Tentang Kami (Kisah Berkah Bahagia)</button>
+                            <button type="button" onClick={() => { setMobileMenuOpen(false); navigate('/tentang'); }} className="text-left px-3 py-2 text-sm font-semibold text-[#18181B]">Tentang Kami (Kisah Ragnala)</button>
                             <button type="button" onClick={() => { setMobileMenuOpen(false); navigate('/harga'); }} className="text-left px-3 py-2 text-sm font-semibold text-[#18181B]">Daftar Harga & Konsultasi</button>
                         </div>
                         <div className="border-t border-[#F0EBE8] pt-3 flex gap-2">
@@ -731,25 +840,28 @@ function MainFooter({ navigate }) {
     return (
         <footer className="relative bg-white pt-16 pb-12 sm:pb-20 px-6 sm:px-12 overflow-hidden border-t border-[#F0EBE8]">
             <div className="max-w-6xl mx-auto relative z-10">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-16">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 mb-16">
                     
                     {/* Col 1: Brand Info */}
-                    <div className="md:col-span-2">
+                    <div className="sm:col-span-2">
                         <button type="button" onClick={() => navigate('/')} className="inline-block mb-3 border-0 bg-transparent p-0 cursor-pointer">
                             <img 
-                                src="/images/branding/gempita-horizontal-gold.svg" 
-                                alt="Gempita Invitation" 
+                                src="/images/branding/ragnala-horizontal-gold.svg" 
+                                alt="Invitation by Ragnala" 
                                 className="h-9 sm:h-10 w-auto hover:opacity-90 transition-opacity" 
                             />
                         </button>
                         <div className="text-sm sm:text-base font-semibold text-[#18181B] italic mb-2 font-['Cormorant_Garamond',serif]">
                             "Setiap kabar bahagia layak dirayakan dengan meriah."
                         </div>
-                        <p className="text-xs sm:text-sm text-[#71717A] max-w-sm leading-relaxed mb-6">
-                            Platform undangan pernikahan digital multi-template terpercaya dengan model satu kali bayar (one-time purchase) tanpa langganan bulanan.
+                        <p className="text-xs sm:text-sm text-[#71717A] max-w-sm leading-relaxed mb-5">
+                            <strong>Invitation by Ragnala</strong> (<span className="font-medium text-[#3F3F46]">invitation.ragnala.com</span>) — platform undangan pernikahan digital multi-template dengan model satu kali bayar (one-time purchase) tanpa langganan bulanan.
                         </p>
                         <div className="text-xs text-[#A1A1AA]">
-                            © {new Date().getFullYear()} Gempita Invitation. Seluruh hak cipta dilindungi.
+                            © {new Date().getFullYear()} Invitation by Ragnala. Bagian dari ekosistem{' '}
+                            <a href="https://ragnala.com" target="_blank" rel="noopener noreferrer" className="text-[#71717A] font-semibold hover:text-[#18181B] underline decoration-[#EBDCD5]">
+                                ragnala.com
+                            </a>.
                         </div>
                     </div>
 
@@ -764,13 +876,44 @@ function MainFooter({ navigate }) {
                         </ul>
                     </div>
 
-                    {/* Col 3: Perusahaan & Bantuan */}
+                    {/* Col 3: Lini Ekosistem Ragnala */}
+                    <div>
+                        <div className="text-xs font-bold uppercase tracking-wider text-[#18181B] mb-4">Lini Ragnala</div>
+                        <ul className="space-y-2.5 text-sm text-[#71717A]">
+                            <li>
+                                <a href="https://ragnala.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#18181B] inline-flex items-center gap-1.5">
+                                    <span>Ragnala Hub</span>
+                                    <ExternalLink className="w-3 h-3 opacity-60" />
+                                </a>
+                            </li>
+                            <li>
+                                <a href="https://invitation.ragnala.com" target="_blank" rel="noopener noreferrer" className="text-[#059669] font-semibold hover:text-[#065F46] inline-flex items-center gap-1.5">
+                                    <span>Invitation by Ragnala</span>
+                                    <span className="text-[0.6rem] font-bold uppercase px-1.5 py-0.5 rounded-full bg-[#E1F8F0] text-[#065F46]">Aktif</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="https://photobooth.ragnala.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#18181B] inline-flex items-center gap-1.5">
+                                    <span>Photobooth by Ragnala</span>
+                                    <ExternalLink className="w-3 h-3 opacity-60" />
+                                </a>
+                            </li>
+                            <li>
+                                <a href="https://tech.ragnala.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#18181B] inline-flex items-center gap-1.5">
+                                    <span>Tech by Ragnala</span>
+                                    <ExternalLink className="w-3 h-3 opacity-60" />
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    {/* Col 4: Perusahaan & Bantuan */}
                     <div>
                         <div className="text-xs font-bold uppercase tracking-wider text-[#18181B] mb-4">Perusahaan</div>
                         <ul className="space-y-2.5 text-sm text-[#71717A]">
                             <li><button type="button" onClick={() => navigate('/tentang')} className="hover:text-[#18181B] border-0 bg-transparent p-0 cursor-pointer text-left">Tentang Kami</button></li>
                             <li><button type="button" onClick={() => navigate('/harga')} className="hover:text-[#18181B] border-0 bg-transparent p-0 cursor-pointer text-left">Daftar Harga & Paket</button></li>
-                            <li><a href="https://wa.me/6281234567890?text=Halo%20Tim%20Gempita%2C%20saya%20ingin%20konsultasi..." target="_blank" rel="noopener noreferrer" className="hover:text-[#18181B]">Konsultasi WhatsApp</a></li>
+                            <li><a href="https://wa.me/6281234567890?text=Halo%20Tim%20Ragnala%2C%20saya%20ingin%20konsultasi..." target="_blank" rel="noopener noreferrer" className="hover:text-[#18181B]">Konsultasi WhatsApp</a></li>
                             <li><a href="/login" className="hover:text-[#18181B]">Masuk Dashboard</a></li>
                         </ul>
                     </div>
@@ -780,8 +923,8 @@ function MainFooter({ navigate }) {
 
             {/* Giant Oversized Typographic Watermark (CoreShift Style) */}
             <div className="relative w-full flex justify-center pointer-events-none select-none overflow-hidden -mb-6 sm:-mb-10">
-                <div className="text-[14vw] sm:text-[13vw] font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-t from-[#F87171]/20 via-[#059669]/10 to-transparent blur-[1.5px] leading-none whitespace-nowrap">
-                    GempitaInvitation
+                <div className="text-[11vw] sm:text-[10.5vw] font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-t from-[#F87171]/20 via-[#059669]/10 to-transparent blur-[1.5px] leading-none whitespace-nowrap">
+                    RagnalaInvitation
                 </div>
             </div>
         </footer>
@@ -803,6 +946,8 @@ function HomePage({ navigate }) {
     const [activeDashboardTab, setActiveDashboardTab] = useState('guests');
     const [wishPinned, setWishPinned] = useState(true);
     const [selectedSong, setSelectedSong] = useState('Banda Neira — Sampai Jadi Debu');
+    const [pbPreviewMode, setPbPreviewMode] = useState('strip');
+    const [pbPreviewFilter, setPbPreviewFilter] = useState('royal_gold');
     const [sectionToggles, setSectionToggles] = useState({
         cover: true,
         couple: true,
@@ -815,7 +960,7 @@ function HomePage({ navigate }) {
     });
 
     const handleCopyLink = () => {
-        const url = `https://gempita.id/demo/asmaraloka?to=${encodeURIComponent(guestName)}`;
+        const url = `https://invitation.ragnala.com/demo/asmaraloka?to=${encodeURIComponent(guestName)}`;
         navigator.clipboard.writeText(url);
         setCopiedLink(true);
         setTimeout(() => setCopiedLink(false), 2500);
@@ -841,7 +986,7 @@ function HomePage({ navigate }) {
 
                 <div className="max-w-5xl mx-auto flex flex-col items-center text-center">
                     
-                    {/* React Bits Orbit Images with Gempita Value Propositions */}
+                    {/* React Bits Orbit Images with Ragnala Value Propositions */}
                     <div className="relative w-full max-w-[840px] mb-6 sm:mb-8 overflow-visible">
                         <OrbitImages
                             images={[
@@ -971,15 +1116,15 @@ function HomePage({ navigate }) {
                                     <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-[26px] bg-gradient-to-tr from-[#9E691A] via-[#DFAC42] to-[#FFF5C2] p-[2.5px] shadow-[0_16px_40px_rgba(223,172,66,0.38)] flex items-center justify-center">
                                         <div className="w-full h-full bg-white rounded-[23px] flex items-center justify-center p-3">
                                             <img 
-                                                src="/images/branding/gempita-symbol-gold.svg" 
-                                                alt="Gempita Gold Foil Symbol" 
+                                                src="/images/branding/ragnala-symbol-gold.svg" 
+                                                alt="Ragnala Gold Foil Symbol" 
                                                 className="w-12 h-12 sm:w-14 sm:h-14 object-contain filter drop-shadow-[0_4px_10px_rgba(223,172,66,0.3)]" 
                                             />
                                         </div>
                                     </div>
                                     <div className="mt-2.5 px-3 py-1 bg-white/95 backdrop-blur-md rounded-full border border-[#EBDCD5] shadow-sm flex items-center gap-1.5">
                                         <span className="w-2 h-2 rounded-full bg-[#059669] animate-pulse" />
-                                        <span className="text-[0.68rem] font-bold text-[#18181B] tracking-wide uppercase">Gempita Suite 2.0</span>
+                                        <span className="text-[0.68rem] font-bold text-[#18181B] tracking-wide uppercase">Ragnala Suite 2.0</span>
                                     </div>
                                 </div>
                             }
@@ -989,12 +1134,12 @@ function HomePage({ navigate }) {
                     {/* Brand Kicker Badge (Tagline tidak diulang di sini) */}
                     <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FEF2EE] border border-[#FDECE7] text-[#991B1B] text-xs font-semibold tracking-wide mb-5">
                         <Sparkles className="w-3.5 h-3.5 text-[#F87171]" />
-                        <span className="font-bold">Gempita Invitation</span>
+                        <span className="font-bold">Invitation by Ragnala</span>
                         <span className="text-[#DFAC42]">•</span>
-                        <span>Platform Undangan Pernikahan Digital Eksklusif</span>
+                        <span>{LANDING_SETTINGS.hero_kicker}</span>
                     </div>
 
-                    {/* Main Headline — Tagline Resmi Gempita Keluar Sekali secara Megah */}
+                    {/* Main Headline — Tagline Resmi Keluar Sekali secara Megah */}
                     <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#18181B] tracking-tight leading-[1.12] mb-6 max-w-4xl">
                         Setiap Kabar Bahagia Layak{' '}
                         <span className="bg-gradient-to-r from-[#DFAC42] via-[#F87171] to-[#059669] bg-clip-text text-transparent">
@@ -1003,18 +1148,22 @@ function HomePage({ navigate }) {
                     </h1>
 
                     <p className="text-base sm:text-lg text-[#71717A] max-w-2xl leading-relaxed mb-9">
-                        Platform undangan digital multi-template berkelas dengan format Split-Screen Desktop, model pembelian sekali bayar (one-time purchase), dan fitur Studio Kreasi live.
+                        Platform undangan digital multi-template berkelas dengan format Split-Screen Desktop, Studio Kreasi live, serta Wedding Photobooth interaktif. Bisa buat sendiri di dashboard atau pesan terima jadi lewat Admin!
                     </p>
 
-                    {/* Hero CTAs */}
-                    <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-                        <a href="/register" className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#059669] hover:bg-[#065F46] text-white font-semibold text-[0.95rem] px-8 py-4 rounded-full shadow-[0_6px_20px_rgba(5,150,105,0.3)] hover:shadow-[0_8px_26px_rgba(5,150,105,0.4)] transition-all">
-                            <span>Mulai Buat Undangan</span>
+                    {/* Hero CTAs (Buat Sendiri vs Pesan Terima Jadi) */}
+                    <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3.5 w-full sm:w-auto">
+                        <a href="/register" className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#059669] hover:bg-[#065F46] text-white font-semibold text-[0.95rem] px-7 py-4 rounded-full shadow-[0_6px_20px_rgba(5,150,105,0.3)] hover:shadow-[0_8px_26px_rgba(5,150,105,0.4)] transition-all">
+                            <span>Buat Sendiri (DIY)</span>
                             <ArrowRight className="w-4 h-4" />
                         </a>
-                        <a href="#template" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#FAF8F7] hover:bg-[#F3ECE9] text-[#18181B] font-semibold text-[0.95rem] px-8 py-4 rounded-full border border-[#EBDCD5] transition-all">
+                        <a href={buildConciergeWaUrl()} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#FEF2EE] hover:bg-[#FDECE7] text-[#991B1B] font-semibold text-[0.95rem] px-7 py-4 rounded-full border border-[#FECACA] transition-all">
+                            <MessageCircle className="w-4 h-4 text-[#F87171]" />
+                            <span>Pesan Terima Jadi (WA)</span>
+                        </a>
+                        <a href="#template" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#FAF8F7] hover:bg-[#F3ECE9] text-[#18181B] font-semibold text-[0.95rem] px-7 py-4 rounded-full border border-[#EBDCD5] transition-all">
                             <Eye className="w-4 h-4 text-[#71717A]" />
-                            <span>Lihat Pilihan Template</span>
+                            <span>Lihat Template</span>
                         </a>
                     </div>
 
@@ -1031,6 +1180,10 @@ function HomePage({ navigate }) {
                         <div className="flex items-center gap-2">
                             <CheckCircle2 className="w-4 h-4 text-[#059669]" />
                             <span>Split-Screen Desktop & Mobile Ready</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <CheckCircle2 className="w-4 h-4 text-[#059669]" />
+                            <span>Wedding Photobooth & 5 Filter Foto</span>
                         </div>
                     </div>
 
@@ -1146,7 +1299,7 @@ function HomePage({ navigate }) {
                     {/* Header */}
                     <div className="text-center max-w-3xl mx-auto mb-14">
                         <span className="text-xs font-bold uppercase tracking-wider text-[#059669] bg-[#E1F8F0] px-4 py-1.5 rounded-full mb-3.5 inline-block">
-                            Eksplorasi Fitur Dashboard Gempita
+                            Eksplorasi Fitur Dashboard Ragnala
                         </span>
                         <h2 className="text-3xl sm:text-5xl font-black text-[#18181B] tracking-tight mb-4">
                             Pusat Kendali Pengantin:{' '}
@@ -1169,6 +1322,7 @@ function HomePage({ navigate }) {
                             { id: 'couples', label: 'Profil Mempelai', icon: Heart, badge: 'Editorial' },
                             { id: 'stories', label: 'Cerita Cinta', icon: BookOpen, badge: 'Romantis' },
                             { id: 'galleries', label: 'Galeri & Video', icon: Image, badge: 'HD Lightbox' },
+                            { id: 'photobooth', label: 'Wedding Photobooth', icon: Camera, badge: 'Unggulan' },
                             { id: 'basic', label: 'Pengaturan & Audio', icon: Settings2, badge: '1-Klik' },
                         ].map((tab) => {
                             const IconComponent = tab.icon;
@@ -1211,7 +1365,7 @@ function HomePage({ navigate }) {
                                             Personalisasi Nama Tamu & Kirim WhatsApp Tanpa Batas
                                         </h3>
                                         <p className="text-sm text-[#71717A] leading-relaxed mb-6">
-                                            Tamu merasa sangat dihormati saat namanya tercantum jelas di sampul undangan. Cukup ketik nama atau impor daftar tamu, Gempita otomatis menghasilkan link personal dan format pesan santun siap kirim.
+                                            Tamu merasa sangat dihormati saat namanya tercantum jelas di sampul undangan. Cukup ketik nama atau impor daftar tamu, sistem kami otomatis menghasilkan link personal dan format pesan santun siap kirim.
                                         </p>
                                     </div>
                                     <ul className="space-y-2.5 text-xs sm:text-sm text-[#3F3F46]">
@@ -1258,7 +1412,7 @@ function HomePage({ navigate }) {
                                         <div className="bg-white border border-[#EBDCD5] rounded-2xl p-4">
                                             <div className="text-[0.7rem] uppercase font-bold text-[#71717A] mb-1">Tautan Personalisasi Tamu:</div>
                                             <div className="font-mono text-xs text-[#059669] font-bold break-all bg-[#FAF8F7] p-2.5 rounded-lg border border-[#EBDCD5]">
-                                                https://gempita.id/u/arya-clarissa?to={encodeURIComponent(guestName || 'Tamu')}
+                                                https://invitation.ragnala.com/u/arya-clarissa?to={encodeURIComponent(guestName || 'Tamu')}
                                             </div>
                                         </div>
 
@@ -1268,7 +1422,7 @@ function HomePage({ navigate }) {
                                                 <span>Pratinjau Pesan WhatsApp Otomatis:</span>
                                             </div>
                                             <p className="italic">
-                                                "Kepada Yth. {guestName || 'Bapak/Ibu/Saudara/i'},\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Anda untuk hadir pada pernikahan kami: Arya & Clarissa.\n\nDetail undangan dapat dibuka melalui tautan:\nhttps://gempita.id/u/arya-clarissa?to={encodeURIComponent(guestName || 'Tamu')}\n\nMerupakan suatu kehormatan atas kehadiran dan doa restu Anda."
+                                                "Kepada Yth. {guestName || 'Bapak/Ibu/Saudara/i'},\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Anda untuk hadir pada pernikahan kami: Arya & Clarissa.\n\nDetail undangan dapat dibuka melalui tautan:\nhttps://invitation.ragnala.com/u/arya-clarissa?to={encodeURIComponent(guestName || 'Tamu')}\n\nMerupakan suatu kehormatan atas kehadiran dan doa restu Anda."
                                             </p>
                                         </div>
 
@@ -1282,7 +1436,7 @@ function HomePage({ navigate }) {
                                             </button>
 
                                             <a 
-                                                href={`https://wa.me/?text=${encodeURIComponent(`Kepada Yth. ${guestName || 'Bapak/Ibu/Saudara/i'},\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Anda pada pernikahan kami:\nhttps://gempita.id/u/arya-clarissa?to=${encodeURIComponent(guestName || 'Tamu')}`)}`}
+                                                href={`https://wa.me/?text=${encodeURIComponent(`Kepada Yth. ${guestName || 'Bapak/Ibu/Saudara/i'},\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Anda pada pernikahan kami:\nhttps://invitation.ragnala.com/u/arya-clarissa?to=${encodeURIComponent(guestName || 'Tamu')}`)}`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="py-3 px-4 rounded-xl bg-[#059669] hover:bg-[#065F46] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-[0_4px_14px_rgba(5,150,105,0.25)]">
@@ -1308,7 +1462,7 @@ function HomePage({ navigate }) {
                                             Rekapitulasi Kehadiran & Doa Restu Tanpa Spreadsheet
                                         </h3>
                                         <p className="text-sm text-[#71717A] leading-relaxed mb-6">
-                                            Tamu dapat langsung mengonfirmasi kehadiran (Hadir, Ragu-ragu, atau Berhalangan) dan menuliskan doa restu. Dashboard Gempita menyajikan grafik persentase serta fitur Pin Doa Terfavorit.
+                                            Tamu dapat langsung mengonfirmasi kehadiran (Hadir, Ragu-ragu, atau Berhalangan) dan menuliskan doa restu. Dashboard Ragnala menyajikan grafik persentase serta fitur Pin Doa Terfavorit.
                                         </p>
                                     </div>
                                     <ul className="space-y-2.5 text-xs sm:text-sm text-[#3F3F46]">
@@ -1770,6 +1924,148 @@ function HomePage({ navigate }) {
                             </div>
                         )}
 
+                        {/* TAB 7B: WEDDING PHOTOBOOTH INTERAKTIF */}
+                        {activeDashboardTab === 'photobooth' && (
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                                <div className="lg:col-span-5 flex flex-col justify-between">
+                                    <div>
+                                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FEF2EE] text-[#991B1B] text-xs font-bold mb-3">
+                                            <Camera className="w-3.5 h-3.5" />
+                                            <span>MODUL 08 • WEDDING PHOTOBOOTH &amp; FILTER FOTO</span>
+                                        </div>
+                                        <h3 className="text-2xl sm:text-3xl font-black text-[#18181B] tracking-tight mb-3">
+                                            Tamu Bisa Foto &amp; Photostrip Langsung di Undangan
+                                        </h3>
+                                        <p className="text-sm text-[#71717A] leading-relaxed mb-6">
+                                            Tingkatkan keseruan tamu undangan dengan fitur Photobooth virtual bawaan. Tamu dapat berfoto langsung dari kamera HP atau mengunggah foto dari galeri dengan 5 filter estetik dan bingkai bertema pernikahan Anda, lalu simpan sebagai PNG siap share ke IG Story.
+                                        </p>
+                                    </div>
+                                    <ul className="space-y-2.5 text-xs sm:text-sm text-[#3F3F46] mb-6">
+                                        <li className="flex items-center gap-2">
+                                            <CheckCircle2 className="w-4 h-4 text-[#059669] flex-shrink-0" />
+                                            <span><strong>2 Format Populer:</strong> Mode <em>Photostrip (3 Pose)</em> dengan timer 3-2-1 dan <em>Single Frame (4:5)</em>.</span>
+                                        </li>
+                                        <li className="flex items-center gap-2">
+                                            <CheckCircle2 className="w-4 h-4 text-[#059669] flex-shrink-0" />
+                                            <span><strong>5 Filter Warna &amp; Nama Otomatis:</strong> Original, Royal Gold, Vintage Film, Classic B&amp;W, dan Soft Cream.</span>
+                                        </li>
+                                        <li className="flex items-center gap-2">
+                                            <CheckCircle2 className="w-4 h-4 text-[#059669] flex-shrink-0" />
+                                            <span><strong>Kontrol On/Off &amp; Ringan 100% Client-Side:</strong> Pengantin bebas aktifkan/matikan dari dashboard tanpa membebani server.</span>
+                                        </li>
+                                    </ul>
+                                    <a
+                                        href="/demo/asmaraloka?to=Bpk.+Budi+Santoso"
+                                        className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#059669] hover:bg-[#065F46] text-white text-xs sm:text-sm font-bold shadow-[0_6px_18px_rgba(5,150,105,0.28)] transition-all w-fit">
+                                        <Camera className="w-4 h-4" />
+                                        <span>Coba Photobooth di Demo Asmaraloka</span>
+                                        <ArrowUpRight className="w-4 h-4" />
+                                    </a>
+                                </div>
+
+                                <div className="lg:col-span-7 bg-[#FAF8F7] border border-[#EBDCD5] rounded-3xl p-5 sm:p-7">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBDCD5] pb-3 mb-4">
+                                        <div className="text-xs font-bold uppercase tracking-wider text-[#18181B] flex items-center gap-2">
+                                            <Sparkles className="w-4 h-4 text-[#D97706]" />
+                                            <span>Simulator Hasil Wedding Photobooth</span>
+                                        </div>
+                                        <div className="inline-flex bg-white border border-[#EBDCD5] rounded-xl p-1 gap-1">
+                                            <button
+                                                type="button"
+                                                onClick={() => setPbPreviewMode('strip')}
+                                                className={`px-3 py-1 rounded-lg text-[0.7rem] font-bold transition-all cursor-pointer ${
+                                                    pbPreviewMode === 'strip' ? 'bg-[#059669] text-white' : 'text-[#52525B]'
+                                                }`}>
+                                                Photostrip 3-Pose
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => setPbPreviewMode('single')}
+                                                className={`px-3 py-1 rounded-lg text-[0.7rem] font-bold transition-all cursor-pointer ${
+                                                    pbPreviewMode === 'single' ? 'bg-[#059669] text-white' : 'text-[#52525B]'
+                                                }`}>
+                                                Single Frame
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex flex-col sm:flex-row items-center gap-6">
+                                        <div className="bg-[#56583c] border-2 border-[#d8c29d] rounded-2xl p-3.5 shadow-lg w-48 flex-shrink-0 text-center">
+                                            <div className="text-[0.55rem] uppercase tracking-[0.18em] text-[#e8d4ad] font-semibold">The Wedding Of</div>
+                                            <div className="text-sm font-serif font-bold text-[#fff8ec] mb-2">Kaesang &amp; Erina</div>
+                                            {pbPreviewMode === 'strip' ? (
+                                                <div className="space-y-1.5">
+                                                    {['/templates/asmaraloka/gallery-2.jpg', '/templates/asmaraloka/gallery-3.jpg', '/templates/asmaraloka/gallery-4.jpg'].map((src, i) => (
+                                                        <img
+                                                            key={i}
+                                                            src={src}
+                                                            alt={`Pose ${i + 1}`}
+                                                            className="w-full h-16 object-cover rounded-lg border border-[#d8c29d]/60 transition-all"
+                                                            style={{
+                                                                filter: pbPreviewFilter === 'royal_gold'
+                                                                    ? 'sepia(0.28) saturate(1.24) contrast(1.06)'
+                                                                    : pbPreviewFilter === 'classic_bw'
+                                                                        ? 'grayscale(1) contrast(1.18)'
+                                                                        : pbPreviewFilter === 'vintage_film'
+                                                                            ? 'sepia(0.36) contrast(0.94) saturate(0.84)'
+                                                                            : 'none',
+                                                            }}
+                                                        />
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <img
+                                                    src="/templates/asmaraloka/gallery-1.jpg"
+                                                    alt="Single Frame"
+                                                    className="w-full h-44 object-cover rounded-xl border border-[#d8c29d]/60 transition-all"
+                                                    style={{
+                                                        filter: pbPreviewFilter === 'royal_gold'
+                                                            ? 'sepia(0.28) saturate(1.24) contrast(1.06)'
+                                                            : pbPreviewFilter === 'classic_bw'
+                                                                ? 'grayscale(1) contrast(1.18)'
+                                                                : pbPreviewFilter === 'vintage_film'
+                                                                    ? 'sepia(0.36) contrast(0.94) saturate(0.84)'
+                                                                    : 'none',
+                                                    }}
+                                                />
+                                            )}
+                                            <div className="mt-2.5 inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-[0.52rem] tracking-widest uppercase font-bold text-[#f5e6c8]">
+                                                ✦ Invitation by Ragnala
+                                            </div>
+                                        </div>
+
+                                        <div className="flex-1 space-y-3 w-full">
+                                            <div className="text-xs font-bold text-[#18181B]">Pilih Filter Warna Live:</div>
+                                            <div className="flex flex-wrap gap-2">
+                                                {[
+                                                    { key: 'original', label: 'Original', color: '#f3efe6' },
+                                                    { key: 'royal_gold', label: 'Royal Gold', color: '#e5b963' },
+                                                    { key: 'vintage_film', label: 'Vintage Film', color: '#c59b76' },
+                                                    { key: 'classic_bw', label: 'Classic B&W', color: '#27272A' },
+                                                ].map((f) => (
+                                                    <button
+                                                        key={f.key}
+                                                        type="button"
+                                                        onClick={() => setPbPreviewFilter(f.key)}
+                                                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer transition-all ${
+                                                            pbPreviewFilter === f.key
+                                                                ? 'bg-[#059669] text-white border-[#059669]'
+                                                                : 'bg-white text-[#3F3F46] border-[#EBDCD5] hover:bg-[#FAF8F7]'
+                                                        }`}>
+                                                        <span className="w-2.5 h-2.5 rounded-full border border-black/15" style={{ background: f.color }} />
+                                                        <span>{f.label}</span>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            <div className="bg-white border border-[#EBDCD5] rounded-2xl p-3.5 text-xs text-[#52525B] leading-relaxed">
+                                                Tersedia di seluruh template eksklusif Ragnala dengan pilihan tema bingkai serasi, kamera depan/belakang, dan fallback unggah foto galeri untuk browser WhatsApp/IG.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
                         {/* TAB 8: BASIC & AUDIO MP3 */}
                         {activeDashboardTab === 'basic' && (
                             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -1789,7 +2085,7 @@ function HomePage({ navigate }) {
                                     <ul className="space-y-2.5 text-xs sm:text-sm text-[#3F3F46]">
                                         <li className="flex items-center gap-2">
                                             <CheckCircle2 className="w-4 h-4 text-[#059669] flex-shrink-0" />
-                                            <span><strong>Slug Eksklusif:</strong> Bebas tentukan nama link <code>gempita.id/u/nama-anda</code>.</span>
+                                            <span><strong>Slug Eksklusif:</strong> Bebas tentukan nama link <code>invitation.ragnala.com/u/nama-anda</code>.</span>
                                         </li>
                                         <li className="flex items-center gap-2">
                                             <CheckCircle2 className="w-4 h-4 text-[#059669] flex-shrink-0" />
@@ -1809,7 +2105,7 @@ function HomePage({ navigate }) {
                                             <span className="text-[0.68rem] bg-[#E1F8F0] text-[#065F46] font-bold px-2 py-0.5 rounded-full">Tersedia & Aktif</span>
                                         </div>
                                         <div className="flex items-center bg-[#FAF8F7] border border-[#EBDCD5] rounded-xl px-3 py-2 text-xs font-mono">
-                                            <span className="text-[#71717A]">https://gempita.id/u/</span>
+                                            <span className="text-[#71717A]">https://invitation.ragnala.com/u/</span>
                                             <span className="text-[#059669] font-bold">arya-clarissa</span>
                                         </div>
                                     </div>
@@ -1857,6 +2153,10 @@ function HomePage({ navigate }) {
                                                 <span className="text-[#3F3F46]">Peta Google Maps</span>
                                                 <span className="text-[#059669] font-bold">AKTIF</span>
                                             </div>
+                                            <div className="flex items-center justify-between p-2 rounded-lg bg-[#FAF8F7] border border-[#EBDCD5] col-span-2">
+                                                <span className="text-[#3F3F46]">Wedding Photobooth</span>
+                                                <span className="text-[#059669] font-bold">AKTIF</span>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -1865,7 +2165,7 @@ function HomePage({ navigate }) {
 
                     </div>
 
-                    {/* 4 Pillars of Gempita Guarantee */}
+                    {/* 4 Pillars of Ragnala Guarantee */}
                     <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                         <div className="bg-white p-5 rounded-2xl border border-[#EBDCD5] shadow-sm flex items-start gap-3.5">
                             <div className="w-9 h-9 rounded-xl bg-[#E1F8F0] text-[#065F46] flex items-center justify-center flex-shrink-0">
@@ -1978,30 +2278,44 @@ function HomePage({ navigate }) {
                     </div>
 
                     {/* Active Template Controls */}
-                    <div className="mt-8 text-center max-w-lg mx-auto">
-                        <h3 className="text-xl font-bold text-[#18181B] mb-2">
-                            {TEMPLATES[activeTemplateIdx].name} — <span className="text-[#059669]">{TEMPLATES[activeTemplateIdx].tag}</span>
-                        </h3>
-                        <p className="text-sm text-[#71717A] leading-relaxed mb-6">
-                            {TEMPLATES[activeTemplateIdx].description}
-                        </p>
-                        <div className="flex items-center justify-center gap-3">
-                            <a 
-                                href={TEMPLATES[activeTemplateIdx].demoUrl} 
-                                target="_blank" 
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2 bg-[#059669] hover:bg-[#065F46] text-white text-sm font-semibold px-6 py-3 rounded-full shadow-[0_4px_14px_rgba(5,150,105,0.25)] transition-all">
-                                <Eye className="w-4 h-4" />
-                                <span>Buka Live Demo</span>
-                            </a>
-                            <a 
-                                href="/register" 
-                                className="inline-flex items-center gap-2 bg-white hover:bg-[#FAF8F7] text-[#18181B] text-sm font-semibold px-6 py-3 rounded-full border border-[#EBDCD5] shadow-sm transition-all">
-                                <span>Gunakan Template Ini</span>
-                                <ArrowRight className="w-4 h-4" />
-                            </a>
-                        </div>
-                    </div>
+                    {(() => {
+                        const safeIdx = Math.min(activeTemplateIdx, Math.max(TEMPLATES.length - 1, 0));
+                        const currentTpl = TEMPLATES[safeIdx] || TEMPLATES[0];
+                        return (
+                            <div className="mt-8 text-center max-w-xl mx-auto">
+                                <h3 className="text-xl font-bold text-[#18181B] mb-2">
+                                    {currentTpl.name} — <span className="text-[#059669]">{currentTpl.tag}</span>
+                                </h3>
+                                <p className="text-sm text-[#71717A] leading-relaxed mb-6">
+                                    {currentTpl.description}
+                                </p>
+                                <div className="flex flex-wrap items-center justify-center gap-3">
+                                    <a 
+                                        href={currentTpl.demoUrl} 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-2 bg-[#059669] hover:bg-[#065F46] text-white text-sm font-semibold px-5 py-3 rounded-full shadow-[0_4px_14px_rgba(5,150,105,0.25)] transition-all">
+                                        <Eye className="w-4 h-4" />
+                                        <span>Live Demo</span>
+                                    </a>
+                                    <a 
+                                        href="/register" 
+                                        className="inline-flex items-center gap-2 bg-white hover:bg-[#FAF8F7] text-[#18181B] text-sm font-semibold px-5 py-3 rounded-full border border-[#EBDCD5] shadow-sm transition-all">
+                                        <span>Buat Sendiri</span>
+                                        <ArrowRight className="w-4 h-4" />
+                                    </a>
+                                    <a 
+                                        href={buildConciergeWaUrl(currentTpl.name)} 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-2 bg-[#FEF2EE] hover:bg-[#FDECE7] text-[#991B1B] text-sm font-semibold px-5 py-3 rounded-full border border-[#FECACA] shadow-sm transition-all">
+                                        <MessageCircle className="w-4 h-4 text-[#F87171]" />
+                                        <span>Pesan Terima Jadi</span>
+                                    </a>
+                                </div>
+                            </div>
+                        );
+                    })()}
 
                     <div className="flex items-center gap-3 mt-8">
                         <button 
@@ -2052,7 +2366,7 @@ function HomePage({ navigate }) {
                             Kata Mereka
                         </h2>
                         <p className="text-[#71717A] text-sm sm:text-base leading-relaxed">
-                            Ribuan pasangan bahagia mempercayakan momen sakral pernikahan mereka bersama Gempita Invitation.
+                            Ribuan pasangan bahagia mempercayakan momen sakral pernikahan mereka bersama Invitation by Ragnala.
                         </p>
                     </div>
 
@@ -2190,7 +2504,7 @@ function HomePage({ navigate }) {
                             <ArrowRight className="w-4 h-4" />
                         </button>
                         <a 
-                            href="https://wa.me/6281234567890?text=Halo%20Tim%20Gempita%2C%20saya%20ingin%20konsultasi%20paket%20undangan..." 
+                            href="https://wa.me/6281234567890?text=Halo%20Tim%20Ragnala%2C%20saya%20ingin%20konsultasi%20paket%20undangan..." 
                             target="_blank" 
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-2 bg-white hover:bg-[#FAF8F7] text-[#18181B] font-semibold text-sm px-7 py-3.5 rounded-full border border-[#EBDCD5] shadow-sm transition-all">
@@ -2219,9 +2533,9 @@ function AboutPage({ navigate }) {
                         <span>Kisah & Perjalanan Kami</span>
                     </div>
                     <h1 className="text-3xl sm:text-5xl font-black text-[#18181B] tracking-tight leading-tight mb-5">
-                        Dari Berkah Bahagia Menjadi{' '}
+                        Perjalanan Menuju Ekosistem{' '}
                         <span className="bg-gradient-to-r from-[#DFAC42] via-[#F87171] to-[#059669] bg-clip-text text-transparent">
-                            Gempita Invitation
+                            Invitation by Ragnala
                         </span>
                     </h1>
                     <p className="text-base sm:text-lg text-[#71717A] max-w-2xl mx-auto leading-relaxed">
@@ -2270,13 +2584,13 @@ function AboutPage({ navigate }) {
                         <div className="relative">
                             <div className="absolute -left-[33px] sm:-left-[41px] top-0 w-6 h-6 rounded-full bg-white border-4 border-[#F87171] shadow-sm" />
                             <div className="text-xs font-extrabold uppercase tracking-wider text-[#991B1B] mb-1">
-                                Masa Kini • Transformasi Baru
+                                Masa Kini • Ekosistem Ragnala
                             </div>
                             <h3 className="text-lg font-bold text-[#18181B] mb-2">
-                                Transformasi Menjadi Gempita Invitation
+                                Transformasi Menjadi Invitation by Ragnala
                             </h3>
                             <p className="text-sm text-[#71717A] leading-relaxed">
-                                Dengan skala ribuan pasangan yang kian bertumbuh dan peluncuran fitur <strong>Studio Kreasi</strong> interaktif, kami resmi berganti nama menjadi <strong>Gempita Invitation</strong> dengan tagline: <em>"Setiap kabar bahagia layak dirayakan dengan meriah."</em> Nama baru ini menegaskan komitmen kami menghadirkan kemeriahan dan sentuhan berkelas di setiap lembar undangan.
+                                Seiring bertumbuhnya karya kami menuju ekosistem multi-produk <strong>Ragnala</strong> (<em>Invitation</em>, <em>Photobooth</em>, dan <em>Tech</em>), layanan undangan digital kami resmi hadir di <strong>invitation.ragnala.com</strong> sebagai <strong>Invitation by Ragnala</strong> dengan tagline: <em>"Setiap kabar bahagia layak dirayakan dengan meriah."</em>
                             </p>
                         </div>
 
@@ -2323,7 +2637,7 @@ function AboutPage({ navigate }) {
                             Tanya Jawab
                         </span>
                         <h2 className="text-2xl sm:text-3xl font-extrabold text-[#18181B]">
-                            FAQ Seputar Gempita & Transformasi Kami
+                            FAQ Seputar Invitation by Ragnala
                         </h2>
                     </div>
 
@@ -2349,8 +2663,9 @@ function PricingPage({ navigate }) {
     const [consultGuests, setConsultGuests] = useState('300 - 500 Tamu');
 
     const handleSendConsultation = () => {
-        const text = `Halo Tim Konsultan Gempita Invitation,\n\nSaya ${consultName || 'Calon Pengantin'} ingin konsultasi mengenai undangan pernikahan.\n• Konsep Acara: ${consultTheme}\n• Estimasi Tamu: ${consultGuests}\n\nMohon rekomendasi template dan paket terbaiknya. Terima kasih!`;
-        const url = `https://wa.me/6281234567890?text=${encodeURIComponent(text)}`;
+        const text = `Halo Tim Konsultan Invitation by Ragnala,\n\nSaya ${consultName || 'Calon Pengantin'} ingin konsultasi mengenai undangan pernikahan.\n• Konsep Acara: ${consultTheme}\n• Estimasi Tamu: ${consultGuests}\n\nMohon rekomendasi template dan paket terbaiknya. Terima kasih!`;
+        const wa = (LANDING_SETTINGS.whatsapp_number || '6281234567890').replace(/\D+/g, '');
+        const url = `https://wa.me/${wa}?text=${encodeURIComponent(text)}`;
         window.open(url, '_blank');
     };
 
@@ -2378,21 +2693,24 @@ function PricingPage({ navigate }) {
                 {/* 2 Pricing Packages Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-20">
                     
-                    {/* Paket Standar */}
+                    {/* Paket Mandiri (Buat Sendiri / DIY) */}
                     <div className="bg-white border border-[#F0EBE8] rounded-3xl p-8 sm:p-10 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
                         <div>
                             <div className="flex items-center justify-between mb-4">
                                 <span className="text-xs font-bold uppercase tracking-wider text-[#71717A] bg-[#FAF8F7] px-3 py-1 rounded-full">
-                                    Paket Standar
+                                    {LANDING_SETTINGS.diy_title}
                                 </span>
                             </div>
                             <div className="flex items-baseline gap-1 mb-3">
+                                <span className="text-xs font-semibold text-[#71717A] mr-1">Mulai</span>
                                 <span className="text-2xl font-bold text-[#18181B]">Rp</span>
-                                <span className="text-5xl font-black text-[#18181B] tracking-tight">99.000</span>
+                                <span className="text-5xl font-black text-[#18181B] tracking-tight">
+                                    {formatRupiahNumber(Math.min(...TEMPLATES.map(t => Number(t.priceNumeric || 99000))))}
+                                </span>
                                 <span className="text-xs text-[#71717A]">/ undangan</span>
                             </div>
                             <p className="text-sm text-[#71717A] mb-8 leading-relaxed">
-                                Sangat pas untuk pernikahan intim atau resepsi semi-formal dengan kebutuhan esensial lengkap.
+                                {LANDING_SETTINGS.diy_subtitle}
                             </p>
 
                             <div className="space-y-3.5 text-xs sm:text-sm text-[#3F3F46] border-t border-[#F0EBE8] pt-6 mb-8">
@@ -2406,83 +2724,86 @@ function PricingPage({ navigate }) {
                                 </div>
                                 <div className="flex items-center gap-2.5">
                                     <Check className="w-4 h-4 text-[#059669] flex-shrink-0" />
-                                    <span>Pilihan Template Botanical Minimalis</span>
+                                    <span>Pilihan Semua Koleksi Template Aktif</span>
                                 </div>
                                 <div className="flex items-center gap-2.5">
                                     <Check className="w-4 h-4 text-[#059669] flex-shrink-0" />
-                                    <span>Manajemen RSVP & Buku Tamu Doa</span>
+                                    <span>Manajemen RSVP &amp; Buku Tamu Doa</span>
                                 </div>
                                 <div className="flex items-center gap-2.5">
                                     <Check className="w-4 h-4 text-[#059669] flex-shrink-0" />
-                                    <span>Amplop Digital & QRIS Instan</span>
+                                    <span>Amplop Digital &amp; QRIS Instan</span>
                                 </div>
                                 <div className="flex items-center gap-2.5">
                                     <Check className="w-4 h-4 text-[#059669] flex-shrink-0" />
                                     <span>Integrasi Google Maps Navigasi</span>
                                 </div>
+                                <div className="flex items-center gap-2.5">
+                                    <Check className="w-4 h-4 text-[#059669] flex-shrink-0" />
+                                    <span>Wedding Photobooth &amp; 5 Filter Foto Tamu</span>
+                                </div>
                             </div>
                         </div>
 
                         <a href="/register" className="w-full text-center py-3.5 rounded-full border border-[#EBDCD5] hover:bg-[#FAF8F7] text-sm font-semibold text-[#18181B] transition-colors">
-                            Pilih Paket Standar
+                            Buat Sendiri di Dashboard
                         </a>
                     </div>
 
-                    {/* Paket Royal / Signature (Featured) */}
+                    {/* Paket Terima Jadi (Concierge / Dibuatkan Admin) */}
                     <div className="bg-white border-2 border-[#059669] rounded-3xl p-8 sm:p-10 shadow-[0_20px_50px_rgba(5,150,105,0.12)] flex flex-col justify-between relative overflow-hidden">
                         <div className="absolute top-0 right-0 bg-[#059669] text-white text-[0.7rem] font-extrabold uppercase px-6 py-1.5 rounded-bl-2xl tracking-wider">
-                            Paling Populer
+                            Terima Beres
                         </div>
 
                         <div>
                             <div className="flex items-center justify-between mb-4">
                                 <span className="text-xs font-bold uppercase tracking-wider text-[#065F46] bg-[#E1F8F0] px-3 py-1 rounded-full">
-                                    Paket Royal Signature
+                                    {LANDING_SETTINGS.concierge_title}
                                 </span>
                             </div>
                             <div className="flex items-baseline gap-1 mb-3">
                                 <span className="text-2xl font-bold text-[#18181B]">Rp</span>
-                                <span className="text-5xl font-black text-[#18181B] tracking-tight">149.000</span>
+                                <span className="text-5xl font-black text-[#18181B] tracking-tight">
+                                    {formatRupiahNumber(LANDING_SETTINGS.concierge_price)}
+                                </span>
                                 <span className="text-xs text-[#71717A]">/ undangan</span>
                             </div>
                             <p className="text-sm text-[#71717A] mb-8 leading-relaxed">
-                                Solusi terlengkap untuk pengalaman editorial megah, adat sakral keraton, dan fitur Studio Kreasi penuh.
+                                {LANDING_SETTINGS.concierge_subtitle}
                             </p>
 
                             <div className="space-y-3.5 text-xs sm:text-sm text-[#3F3F46] border-t border-[#F0EBE8] pt-6 mb-8">
                                 <div className="flex items-center gap-2.5 font-semibold text-[#18181B]">
                                     <Check className="w-4 h-4 text-[#059669] flex-shrink-0" />
-                                    <span>Semua Fitur Paket Standar</span>
+                                    <span>Semua Fitur Paket Mandiri</span>
                                 </div>
                                 <div className="flex items-center gap-2.5">
                                     <Check className="w-4 h-4 text-[#059669] flex-shrink-0" />
-                                    <span>Format Desktop Split-Screen Editorial</span>
+                                    <span>Tim Admin Isikan Foto, Acara &amp; Lagu Sampai Jadi</span>
                                 </div>
                                 <div className="flex items-center gap-2.5">
                                     <Check className="w-4 h-4 text-[#059669] flex-shrink-0" />
-                                    <span>Akses Seluruh Koleksi Template Eksklusif (Asmaraloka, dll.)</span>
+                                    <span>Dapat Link Portal &amp; PIN Khusus Pengantin</span>
                                 </div>
                                 <div className="flex items-center gap-2.5">
                                     <Check className="w-4 h-4 text-[#059669] flex-shrink-0" />
-                                    <span>Akses Penuh Fitur Studio Kreasi</span>
+                                    <span>Generator Kirim WhatsApp &amp; Pantau RSVP Sendiri</span>
                                 </div>
                                 <div className="flex items-center gap-2.5">
                                     <Check className="w-4 h-4 text-[#059669] flex-shrink-0" />
-                                    <span>Musik Latar HD & Visualizer Gelombang Suara</span>
+                                    <span>Wedding Photobooth (Single &amp; Photostrip 3-Pose)</span>
                                 </div>
                                 <div className="flex items-center gap-2.5">
                                     <Check className="w-4 h-4 text-[#059669] flex-shrink-0" />
-                                    <span>Generator Link Tamu WhatsApp Tanpa Batas</span>
-                                </div>
-                                <div className="flex items-center gap-2.5">
-                                    <Check className="w-4 h-4 text-[#059669] flex-shrink-0" />
-                                    <span>Prioritas Dukungan Teknis dari Tim Gempita</span>
+                                    <span>Prioritas Dukungan &amp; Revisi via WhatsApp</span>
                                 </div>
                             </div>
                         </div>
 
-                        <a href="/register" className="w-full text-center py-4 rounded-full bg-[#059669] hover:bg-[#065F46] text-white text-sm font-semibold shadow-[0_4px_14px_rgba(5,150,105,0.28)] transition-all">
-                            Pilih Paket Royal Signature
+                        <a href={buildConciergeWaUrl()} target="_blank" rel="noopener noreferrer" className="w-full text-center py-4 rounded-full bg-[#059669] hover:bg-[#065F46] text-white text-sm font-semibold shadow-[0_4px_14px_rgba(5,150,105,0.28)] transition-all inline-flex items-center justify-center gap-2">
+                            <MessageCircle className="w-4 h-4" />
+                            <span>Pesan Terima Jadi via WhatsApp</span>
                         </a>
                     </div>
 
@@ -2616,7 +2937,7 @@ function PhysicalInvitationPage({ navigate }) {
                 </h1>
 
                 <p className="text-base sm:text-lg text-[#71717A] max-w-xl mx-auto leading-relaxed mb-12">
-                    Harmoni antara kemewahan sentuhan kertas bertekstur, cap lilin (wax seal), dan foil emas 24K dengan teknologi barcode QR yang langsung membuka undangan digital Gempita Anda.
+                    Harmoni antara kemewahan sentuhan kertas bertekstur, cap lilin (wax seal), dan foil emas 24K dengan teknologi barcode QR yang langsung membuka undangan digital Ragnala Anda.
                 </p>
 
                 {/* Preview Showcase Card */}
@@ -2687,7 +3008,7 @@ function PhysicalInvitationPage({ navigate }) {
                         onClick={() => navigate('/')} 
                         className="inline-flex items-center gap-2 text-sm font-semibold text-[#059669] hover:underline">
                         <ArrowRight className="w-4 h-4 rotate-180" />
-                        <span>Kembali ke Beranda Gempita</span>
+                        <span>Kembali ke Beranda</span>
                     </button>
                 </div>
 
@@ -2698,30 +3019,58 @@ function PhysicalInvitationPage({ navigate }) {
 
 /* ── COMPONENT: HALAMAN KATALOG TEMPLATE DENGAN FILTER KATEGORI ───── */
 function TemplateCatalogPage({ navigate }) {
-    const [selectedCategory, setSelectedCategory] = useState('all');
+    const [selectedParent, setSelectedParent] = useState('all');
+    const [selectedSub, setSelectedSub] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
 
-    // Filter templates based on category and search query
+    // Parent categories with dynamic count
+    const parentCategoriesWithCount = useMemo(() => {
+        const parents = CATEGORY_TREE.map((parent) => ({
+            ...parent,
+            count: TEMPLATES.filter(
+                (t) => t.parentCategory === parent.id || t.category === parent.id
+            ).length,
+            children: (parent.children || []).map((sub) => ({
+                ...sub,
+                count: TEMPLATES.filter((t) => t.category === sub.id).length,
+            })),
+        }));
+
+        return [
+            { id: 'all', label: 'Semua Koleksi', count: TEMPLATES.length, children: [] },
+            ...parents,
+        ];
+    }, []);
+
+    const activeParentObj = useMemo(() => {
+        if (selectedParent === 'all') return null;
+        return parentCategoriesWithCount.find((p) => p.id === selectedParent) || null;
+    }, [selectedParent, parentCategoriesWithCount]);
+
+    // Filter templates based on parent category, sub-category, and search query
     const filteredTemplates = useMemo(() => {
         return TEMPLATES.filter((tpl) => {
-            const matchCategory = selectedCategory === 'all' || tpl.category === selectedCategory;
+            const matchParent =
+                selectedParent === 'all' ||
+                tpl.parentCategory === selectedParent ||
+                tpl.category === selectedParent;
+            const matchSub =
+                selectedSub === 'all' || tpl.category === selectedSub;
             const query = searchQuery.trim().toLowerCase();
-            const matchSearch = query === '' || 
-                tpl.name.toLowerCase().includes(query) ||
-                tpl.series.toLowerCase().includes(query) ||
-                tpl.tag.toLowerCase().includes(query) ||
-                tpl.description.toLowerCase().includes(query);
-            return matchCategory && matchSearch;
+            const matchSearch = query === '' ||
+                (tpl.name || '').toLowerCase().includes(query) ||
+                (tpl.series || '').toLowerCase().includes(query) ||
+                (tpl.tag || '').toLowerCase().includes(query) ||
+                (tpl.categoryLabel || '').toLowerCase().includes(query) ||
+                (tpl.description || '').toLowerCase().includes(query);
+            return matchParent && matchSub && matchSearch;
         });
-    }, [selectedCategory, searchQuery]);
+    }, [selectedParent, selectedSub, searchQuery]);
 
-    // Categories with dynamic count
-    const categoriesWithCount = useMemo(() => {
-        return TEMPLATE_CATEGORIES.map(cat => ({
-            ...cat,
-            count: cat.id === 'all' ? TEMPLATES.length : TEMPLATES.filter(t => t.category === cat.id).length
-        }));
-    }, []);
+    const handleSelectParent = (parentId) => {
+        setSelectedParent(parentId);
+        setSelectedSub('all');
+    };
 
     return (
         <div className="py-12 sm:py-20 px-4 sm:px-8">
@@ -2731,16 +3080,16 @@ function TemplateCatalogPage({ navigate }) {
                 <div className="text-center mb-12 sm:mb-16 max-w-3xl mx-auto">
                     <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FEF2EE] border border-[#FDECE7] text-[#991B1B] text-xs font-semibold tracking-wide mb-4">
                         <Sparkles className="w-3.5 h-3.5 text-[#F87171]" />
-                        <span>Koleksi Masterpiece Gempita</span>
+                        <span>Koleksi Masterpiece Ragnala</span>
                     </div>
                     <h1 className="text-3xl sm:text-5xl font-black text-[#18181B] tracking-tight leading-tight mb-5">
                         Katalog Desain Template{' '}
                         <span className="bg-gradient-to-r from-[#DFAC42] via-[#F87171] to-[#059669] bg-clip-text text-transparent">
-                            Pernikahan Istimewa
+                            Undangan Digital
                         </span>
                     </h1>
                     <p className="text-base sm:text-lg text-[#71717A] leading-relaxed">
-                        Seluruh template visual dibangun dengan standar arsitektur <em>Split-Screen Editorial Desktop</em>, alunan musik kenangan otomatis, dan fitur Studio Kreasi.
+                        Pilih kategori acara — mulai dari pernikahan adat hingga syukuran keluarga seperti khitanan dan aqiqah — dengan standar <em>Split-Screen Editorial Desktop</em>, Studio Kreasi, dan Photobooth interaktif.
                     </p>
                 </div>
 
@@ -2748,15 +3097,15 @@ function TemplateCatalogPage({ navigate }) {
                 <div className="bg-[#FAF8F7] border border-[#EBDCD5] rounded-3xl p-4 sm:p-6 mb-10 shadow-sm">
                     <div className="flex flex-col lg:flex-row items-center justify-between gap-4">
                         
-                        {/* Category Pills */}
+                        {/* Parent Category Pills */}
                         <div className="flex items-center gap-2 overflow-x-auto w-full lg:w-auto pb-2 lg:pb-0 scrollbar-none">
-                            {categoriesWithCount.map((cat) => {
-                                const isActive = selectedCategory === cat.id;
+                            {parentCategoriesWithCount.map((cat) => {
+                                const isActive = selectedParent === cat.id;
                                 return (
                                     <button
                                         key={cat.id}
                                         type="button"
-                                        onClick={() => setSelectedCategory(cat.id)}
+                                        onClick={() => handleSelectParent(cat.id)}
                                         className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer border flex items-center gap-1.5 ${
                                             isActive
                                                 ? 'bg-[#059669] text-white border-[#059669] shadow-[0_4px_14px_rgba(5,150,105,0.25)]'
@@ -2780,7 +3129,7 @@ function TemplateCatalogPage({ navigate }) {
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Cari nama tema atau warna..."
+                                placeholder="Cari nama tema atau kategori..."
                                 className="w-full pl-10 pr-8 py-2 text-xs sm:text-sm bg-white border border-[#EBDCD5] rounded-2xl text-[#18181B] placeholder-[#A1A1AA] outline-none focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/20"
                             />
                             {searchQuery && (
@@ -2795,15 +3144,60 @@ function TemplateCatalogPage({ navigate }) {
 
                     </div>
 
+                    {/* Sub-Category Pills (tampil saat kategori induk memiliki sub-kategori) */}
+                    {activeParentObj && activeParentObj.children && activeParentObj.children.length > 0 && (
+                        <div className="mt-3 pt-3 border-t border-[#EBDCD5]/70 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+                            <span className="text-[0.7rem] font-bold uppercase tracking-wider text-[#71717A] mr-1 whitespace-nowrap">
+                                Sub-kategori:
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => setSelectedSub('all')}
+                                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap cursor-pointer border flex items-center gap-1.5 ${
+                                    selectedSub === 'all'
+                                        ? 'bg-[#18181B] text-white border-[#18181B]'
+                                        : 'bg-white text-[#52525B] hover:text-[#18181B] border-[#EBDCD5]'
+                                }`}>
+                                <span>Semua {activeParentObj.label}</span>
+                                <span className={`text-[0.62rem] font-bold px-1.5 rounded-full ${
+                                    selectedSub === 'all' ? 'bg-white/20 text-white' : 'bg-[#FAF8F7] text-[#52525B]'
+                                }`}>
+                                    {activeParentObj.count}
+                                </span>
+                            </button>
+                            {activeParentObj.children.map((sub) => {
+                                const isSubActive = selectedSub === sub.id;
+                                return (
+                                    <button
+                                        key={sub.id}
+                                        type="button"
+                                        onClick={() => setSelectedSub(sub.id)}
+                                        className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap cursor-pointer border flex items-center gap-1.5 ${
+                                            isSubActive
+                                                ? 'bg-[#18181B] text-white border-[#18181B]'
+                                                : 'bg-white text-[#52525B] hover:text-[#18181B] border-[#EBDCD5]'
+                                        }`}>
+                                        <span>{sub.label}</span>
+                                        <span className={`text-[0.62rem] font-bold px-1.5 rounded-full ${
+                                            isSubActive ? 'bg-white/20 text-white' : 'bg-[#E1F8F0] text-[#065F46]'
+                                        }`}>
+                                            {sub.count}
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    )}
+
                     {/* Filter Status Bar */}
                     <div className="mt-4 pt-3 border-t border-[#EBDCD5]/60 flex items-center justify-between text-xs text-[#71717A]">
                         <div>
                             Menampilkan <strong className="text-[#18181B]">{filteredTemplates.length}</strong> template dari total {TEMPLATES.length} karya resmi.
                         </div>
-                        {(selectedCategory !== 'all' || searchQuery) && (
+                        {(selectedParent !== 'all' || selectedSub !== 'all' || searchQuery) && (
                             <button
                                 type="button"
-                                onClick={() => { setSelectedCategory('all'); setSearchQuery(''); }}
+                                onClick={() => { setSelectedParent('all'); setSelectedSub('all'); setSearchQuery(''); }}
                                 className="text-[#059669] font-bold hover:underline border-0 bg-transparent cursor-pointer p-0">
                                 Reset Filter
                             </button>
@@ -2860,12 +3254,17 @@ function TemplateCatalogPage({ navigate }) {
                                 {/* Card Body */}
                                 <div className="p-6 flex-1 flex flex-col justify-between">
                                     <div>
-                                        <div className="text-[0.72rem] uppercase font-bold text-[#71717A] tracking-wider mb-1">
-                                            {tpl.series}
+                                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                                            <span className="text-[0.68rem] font-bold uppercase tracking-wider text-[#059669]">
+                                                {tpl.categoryLabel || tpl.series}
+                                            </span>
                                         </div>
-                                        <h3 className="text-xl font-bold text-[#18181B] group-hover:text-[#059669] transition-colors mb-2">
+                                        <h3 className="text-xl font-bold text-[#18181B] group-hover:text-[#059669] transition-colors mb-0.5">
                                             {tpl.name}
                                         </h3>
+                                        <div className="text-[0.7rem] font-medium text-[#71717A] mb-2.5">
+                                            {tpl.series}
+                                        </div>
                                         <p className="text-xs sm:text-sm text-[#71717A] leading-relaxed mb-4">
                                             {tpl.description}
                                         </p>
@@ -2881,21 +3280,31 @@ function TemplateCatalogPage({ navigate }) {
                                     </div>
 
                                     {/* Card Action Buttons */}
-                                    <div className="pt-4 border-t border-[#F0EBE8] flex items-center gap-2">
-                                        <a 
-                                            href={tpl.demoUrl} 
-                                            target="_blank" 
-                                            rel="noopener noreferrer"
-                                            className="flex-1 py-2.5 px-3 rounded-xl bg-[#FAF8F7] hover:bg-[#F3ECE9] text-xs font-bold text-[#18181B] border border-[#EBDCD5] text-center flex items-center justify-center gap-1.5 transition-all">
-                                            <span>Live Demo</span>
-                                            <ArrowUpRight className="w-3.5 h-3.5 text-[#71717A]" />
-                                        </a>
+                                    <div className="pt-4 border-t border-[#F0EBE8] flex flex-col gap-2">
+                                        <div className="flex items-center gap-2">
+                                            <a
+                                                href={tpl.demoUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="flex-1 py-2.5 px-3 rounded-xl bg-[#FAF8F7] hover:bg-[#F3ECE9] text-xs font-bold text-[#18181B] border border-[#EBDCD5] text-center flex items-center justify-center gap-1.5 transition-all">
+                                                <span>Live Demo</span>
+                                                <ArrowUpRight className="w-3.5 h-3.5 text-[#71717A]" />
+                                            </a>
 
-                                        <a 
-                                            href="/register"
-                                            className="flex-1 py-2.5 px-3 rounded-xl bg-[#059669] hover:bg-[#065F46] text-white text-xs font-bold text-center flex items-center justify-center gap-1.5 transition-all shadow-[0_4px_12px_rgba(5,150,105,0.2)]">
-                                            <span>Pilih Desain</span>
-                                            <ArrowRight className="w-3.5 h-3.5" />
+                                            <a
+                                                href="/register"
+                                                className="flex-1 py-2.5 px-3 rounded-xl bg-[#059669] hover:bg-[#065F46] text-white text-xs font-bold text-center flex items-center justify-center gap-1.5 transition-all shadow-[0_4px_12px_rgba(5,150,105,0.2)]">
+                                                <span>Buat Sendiri</span>
+                                                <ArrowRight className="w-3.5 h-3.5" />
+                                            </a>
+                                        </div>
+                                        <a
+                                            href={buildConciergeWaUrl(tpl.name)}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="w-full py-2 px-3 rounded-xl bg-[#FEF2EE] hover:bg-[#FDECE7] text-[#991B1B] border border-[#FECACA] text-xs font-bold text-center flex items-center justify-center gap-1.5 transition-all">
+                                            <MessageCircle className="w-3.5 h-3.5 text-[#F87171]" />
+                                            <span>Pesan Terima Jadi via WhatsApp</span>
                                         </a>
                                     </div>
                                 </div>
@@ -2915,7 +3324,7 @@ function TemplateCatalogPage({ navigate }) {
                         </p>
                         <button
                             type="button"
-                            onClick={() => { setSelectedCategory('all'); setSearchQuery(''); }}
+                            onClick={() => { setSelectedParent('all'); setSelectedSub('all'); setSearchQuery(''); }}
                             className="px-6 py-2.5 bg-[#059669] text-white rounded-full text-xs font-bold shadow-md hover:bg-[#065F46] transition-all cursor-pointer">
                             Tampilkan Semua Template
                         </button>
@@ -2932,11 +3341,11 @@ function TemplateCatalogPage({ navigate }) {
                             Punya Konsep Adat Tertentu atau Ingin Kustom Khusus?
                         </h3>
                         <p className="text-sm text-[#71717A] leading-relaxed">
-                            Tim desainer dan wedding consultant Gempita siap membantu mewujudkan tema impian Anda—mulai dari adat Batak, Minang, Sunda, Bugis, hingga konsep Modern Luxury International.
+                            Tim desainer dan wedding consultant Ragnala siap membantu mewujudkan tema impian Anda—mulai dari adat Batak, Minang, Sunda, Bugis, hingga konsep Modern Luxury International.
                         </p>
                     </div>
                     <a 
-                        href="https://wa.me/6281234567890?text=Halo%20Tim%20Desain%20Gempita%2C%20saya%20tertarik%20dengan%20katalog%20template%20dan%20ingin%20konsultasi%20desain%20khusus..."
+                        href="https://wa.me/6281234567890?text=Halo%20Tim%20Desain%20Ragnala%2C%20saya%20tertarik%20dengan%20katalog%20template%20dan%20ingin%20konsultasi%20desain%20khusus..."
                         target="_blank" 
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 bg-[#059669] hover:bg-[#065F46] text-white font-bold text-sm px-8 py-3.5 rounded-full shadow-[0_6px_20px_rgba(5,150,105,0.28)] hover:shadow-[0_8px_25px_rgba(5,150,105,0.38)] transition-all whitespace-nowrap">

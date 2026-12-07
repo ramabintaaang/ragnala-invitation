@@ -112,7 +112,7 @@ html_content = """<!DOCTYPE html>
 
 <div class="header">
   <h1>Eksplorasi Emas Mengkilau (Shimmering & Lustrous Gold)</h1>
-  <p>Pilihan efek kilau emas foil mewah, pendaran permata, dan pantulan cahaya logam mulia untuk <strong>Gempita Invitation</strong></p>
+  <p>Pilihan efek kilau emas foil mewah, pendaran permata, dan pantulan cahaya logam mulia untuk <strong>Invitation by Ragnala</strong></p>
 </div>
 
 <div class="grid">
@@ -305,7 +305,7 @@ html_content = """<!DOCTYPE html>
       <span class="card-badge">Kontras Ikonik Tinggi</span>
     </div>
     <p class="card-desc">
-      Pita simpul tetap menggunakan warna Obsidian pekat yang berwibawa, namun pusat pendaran (Sparkle/Gempita) diberi kilau emas berlian yang memancarkan pendaran cahaya (lens flare & aura bintang emas).
+      Pita simpul tetap menggunakan warna Obsidian pekat yang berwibawa, namun pusat pendaran (Sparkle) diberi kilau emas berlian yang memancarkan pendaran cahaya (lens flare & aura bintang emas).
     </p>
     <div class="previews">
       <div class="preview-box dark">

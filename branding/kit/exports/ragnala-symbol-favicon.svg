@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Invitation by Ragnala</title><g transform="translate(-16.51 -16.51) scale(1.129)">
+  
+  <g transform="translate(128, 128) scale(0.80) translate(-128, -128)">
+    <!-- Loop 1: Upper-Left Ribbon (Shifted -12, -12 for breathing room) -->
+    <path fill="#14171A" fill-rule="evenodd" d="
+      M 76,32
+      C 120,32 156,68 156,112
+      C 156,130 150,146 140,160
+      L 162,182
+      C 180,162 192,136 192,108
+      C 192,44 140,-8 76,-8
+      C 30,-8 -8,30 -8,76
+      C -8,104 4,130 24,150
+      L 46,128
+      C 36,114 30,98 30,80
+      C 30,54 50,32 76,32
+      Z
+    "/>
+    <!-- Loop 2: Lower-Right Ribbon (Shifted +12, +12) -->
+    <path fill="#14171A" fill-rule="evenodd" d="
+      M 180,224
+      C 136,224 100,188 100,144
+      C 100,126 106,110 116,96
+      L 94,74
+      C 76,94 64,120 64,148
+      C 64,212 116,264 180,264
+      C 226,264 264,226 264,180
+      C 264,152 252,126 232,106
+      L 210,128
+      C 220,142 226,158 226,176
+      C 226,202 206,224 180,224
+      Z
+    "/>
+    <!-- Center Celebration Sparkle (Diamond Star of Joy) -->
+    <path fill="#B3823E" d="
+      M 136,112
+      Q 136,128 120,128
+      Q 136,128 136,144
+      Q 136,128 152,128
+      Q 136,128 136,112
+      Z
+    "/>
+  </g>
+</g></svg>

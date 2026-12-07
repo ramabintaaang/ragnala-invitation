@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 550" width="100%" height="100%">
+  <defs>
+    <radialGradient id="khitanEmeraldBg" cx="50%" cy="38%" r="78%">
+      <stop offset="0%" stop-color="#116954" />
+      <stop offset="55%" stop-color="#0B4F3F" />
+      <stop offset="100%" stop-color="#052E24" />
+    </radialGradient>
+
+    <linearGradient id="khitanGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF7D6" />
+      <stop offset="40%" stop-color="#DFAC42" />
+      <stop offset="78%" stop-color="#9A6918" />
+      <stop offset="100%" stop-color="#F6DA8D" />
+    </linearGradient>
+
+    <linearGradient id="ivoryArch" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF8" />
+      <stop offset="100%" stop-color="#F4EAD5" />
+    </linearGradient>
+
+    <filter id="khitanGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="16" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+
+    <pattern id="islamicStarLattice" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 30 18 L 48 24 L 30 30 L 24 48 L 18 30 L 0 24 L 18 18 Z" fill="none" stroke="#DFAC42" stroke-width="0.6" stroke-opacity="0.18" />
+      <circle cx="24" cy="24" r="2" fill="#FFF7D6" fill-opacity="0.18" />
+    </pattern>
+  </defs>
+
+  <rect width="800" height="550" fill="url(#khitanEmeraldBg)" />
+  <rect width="800" height="550" fill="url(#islamicStarLattice)" />
+
+  <circle cx="400" cy="245" r="195" fill="#DFAC42" opacity="0.16" filter="url(#khitanGlow)" />
+  <circle cx="145" cy="135" r="115" fill="#34D399" opacity="0.12" filter="url(#khitanGlow)" />
+  <circle cx="655" cy="410" r="130" fill="#DFAC42" opacity="0.12" filter="url(#khitanGlow)" />
+
+  <rect x="26" y="26" width="748" height="498" rx="18" fill="none" stroke="url(#khitanGold)" stroke-width="2" stroke-opacity="0.55" />
+  <rect x="38" y="38" width="724" height="474" rx="12" fill="none" stroke="#DFAC42" stroke-width="0.8" stroke-dasharray="5,5" stroke-opacity="0.4" />
+
+  <!-- Center Islamic Pointed Arch Card -->
+  <path d="M 255 470 L 255 215 Q 255 120 400 82 Q 545 120 545 215 L 545 470 Z" fill="url(#ivoryArch)" stroke="url(#khitanGold)" stroke-width="3" />
+  <path d="M 270 456 L 270 220 Q 270 135 400 100 Q 530 135 530 220 L 530 456 Z" fill="none" stroke="#DFAC42" stroke-width="1" stroke-opacity="0.45" />
+
+  <!-- Crescent & Star Medallion -->
+  <g transform="translate(400, 168)">
+    <circle cx="0" cy="0" r="32" fill="#0B4F3F" stroke="url(#khitanGold)" stroke-width="2" />
+    <path d="M -4 -14 A 15 15 0 1 0 11 10 A 11 11 0 1 1 -4 -14 Z" fill="url(#khitanGold)" />
+    <polygon points="9,-10 11,-4 17,-4 12,0 14,6 9,2 4,6 6,0 1,-4 7,-4" fill="url(#khitanGold)" />
+  </g>
+
+  <!-- Hanging Lantern Left -->
+  <g transform="translate(132, 38)">
+    <line x1="0" y1="0" x2="0" y2="70" stroke="url(#khitanGold)" stroke-width="2" />
+    <path d="M -18 82 L 0 68 L 18 82 L 15 124 L 0 136 L -15 124 Z" fill="#06372C" stroke="url(#khitanGold)" stroke-width="2" />
+    <ellipse cx="0" cy="102" rx="7" ry="12" fill="#FDE68A" opacity="0.8" />
+  </g>
+
+  <!-- Hanging Lantern Right -->
+  <g transform="translate(668, 38)">
+    <line x1="0" y1="0" x2="0" y2="70" stroke="url(#khitanGold)" stroke-width="2" />
+    <path d="M -18 82 L 0 68 L 18 82 L 15 124 L 0 136 L -15 124 Z" fill="#06372C" stroke="url(#khitanGold)" stroke-width="2" />
+    <ellipse cx="0" cy="102" rx="7" ry="12" fill="#FDE68A" opacity="0.8" />
+  </g>
+
+  <!-- Typography inside Ivory Arch -->
+  <text x="400" y="236" text-anchor="middle" font-family="Georgia, serif" font-size="14" letter-spacing="4" fill="#0B4F3F" font-weight="bold">WALIMATUL KHITAN</text>
+  <text x="400" y="294" text-anchor="middle" font-family="Georgia, serif" font-size="38" font-style="italic" fill="#06372C" font-weight="bold">Khitanan 1</text>
+  <line x1="330" y1="318" x2="470" y2="318" stroke="url(#khitanGold)" stroke-width="1.5" />
+  <text x="400" y="350" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#475569">Ananda Sholeh &amp; Berbakti</text>
+  <rect x="330" y="382" width="140" height="32" rx="16" fill="#0B4F3F" />
+  <text x="400" y="402" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" letter-spacing="1.5" fill="#F6DA8D" font-weight="bold">EMERALD SANCTUARY</text>
+</svg>
+

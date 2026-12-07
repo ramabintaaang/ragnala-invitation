@@ -1,6 +1,6 @@
 {
     "$schema": "https://www.schemastore.org/package.json",
-    "name": "gempita-invitation",
+    "name": "ragnala-invitation",
     "private": true,
     "type": "module",
     "scripts": {

@@ -1,16 +1,16 @@
 @props([
     'theme' => 'renjana', // 'renjana'|'emerald', 'asmaraloka'|'gold', 'dark', 'ivory'
-    'brandName' => 'Gempita Invitation',
-    'websiteUrl' => 'https://gempitainvitation.com',
-    'instagramUrl' => 'https://www.instagram.com/gempita.invitation/',
+    'brandName' => 'Invitation by Ragnala',
+    'websiteUrl' => 'https://invitation.ragnala.com',
+    'instagramUrl' => 'https://www.instagram.com/ragnala.com/',
     'invitation' => null,
 ])
 
 @php
     // Normalize theme aliases
     $activeTheme = match($theme) {
-        'nilanjana', 'dusty-blue', 'blue' => 'nilanjana',
-        'renjana', 'emerald', 'emerald-light', 'light' => 'renjana',
+        'nilanjana', 'dusty-blue', 'blue', 'khitanan-2' => 'nilanjana',
+        'renjana', 'emerald', 'emerald-light', 'light', 'khitanan-1' => 'renjana',
         'asmaraloka', 'gold', 'gold-dark' => 'asmaraloka',
         'dark', 'slate' => 'dark',
         'ivory' => 'ivory',
@@ -191,7 +191,7 @@
                     color: {{ $config['badgeColor'] }};
                     letter-spacing: 1px;
                     text-transform: uppercase;
-                ">Invitations</span>
+                ">Official</span>
             </div>
             <p style="
                 font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -207,7 +207,7 @@
         {{-- Social Icons & Website Link --}}
         <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 2px;">
             {{-- Instagram Icon Button --}}
-            <a href="{{ $instagramUrl }}" target="_blank" rel="noopener noreferrer" title="Instagram: @gempita.invitation" aria-label="Instagram Gempita Invitation" style="
+            <a href="{{ $instagramUrl }}" target="_blank" rel="noopener noreferrer" title="Instagram: @ragnala.com" aria-label="Instagram Invitation by Ragnala" style="
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -229,7 +229,7 @@
             </a>
 
             {{-- Website Globe Icon Button --}}
-            <a href="{{ $websiteUrl }}" target="_blank" rel="noopener noreferrer" title="Website gempitainvitation.com" aria-label="Website Gempita Invitation" style="
+            <a href="{{ $websiteUrl }}" target="_blank" rel="noopener noreferrer" title="Website invitation.ragnala.com" aria-label="Website Invitation by Ragnala" style="
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -265,7 +265,7 @@
                 align-items: center;
                 gap: 4px;
             " onmouseover="this.style.opacity='0.75'; this.style.textDecoration='underline';" onmouseout="this.style.opacity='1'; this.style.textDecoration='none';">
-                <span>gempitainvitation.com</span>
+                <span>invitation.ragnala.com</span>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="7" y1="17" x2="17" y2="7"></line>
                     <polyline points="7 7 17 7 17 17"></polyline>
@@ -273,8 +273,72 @@
             </a>
         </div>
 
-        {{-- Divider Line --}}
-        <div style="width: 50px; height: 1px; background: {{ $config['border'] }}; margin: 4px 0 2px;"></div>
+        {{-- Lini Ekosistem Ragnala --}}
+        <div style="
+            margin-top: 4px;
+            padding-top: 12px;
+            border-top: 1px solid {{ $config['border'] }};
+            width: 100%;
+        ">
+            <div style="
+                font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+                font-size: 0.64rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 1.2px;
+                color: {{ $config['taglineColor'] }};
+                opacity: 0.85;
+                margin-bottom: 8px;
+            ">
+                Lini Ekosistem Ragnala
+            </div>
+            <div style="
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+                font-size: 0.7rem;
+            ">
+                <a href="https://ragnala.com" target="_blank" rel="noopener noreferrer" style="
+                    padding: 4px 10px;
+                    border-radius: 9999px;
+                    border: 1px solid {{ $config['border'] }};
+                    background: {{ $config['emblemBg'] }};
+                    color: {{ $config['taglineColor'] }};
+                    text-decoration: none;
+                    font-weight: 600;
+                ">ragnala.com</a>
+                <a href="https://invitation.ragnala.com" target="_blank" rel="noopener noreferrer" style="
+                    padding: 4px 10px;
+                    border-radius: 9999px;
+                    border: 1px solid {{ $config['emblemBorder'] }};
+                    background: {{ $config['badgeBg'] }};
+                    color: {{ $config['badgeColor'] }};
+                    text-decoration: none;
+                    font-weight: 700;
+                ">Invitation</a>
+                <a href="https://photobooth.ragnala.com" target="_blank" rel="noopener noreferrer" style="
+                    padding: 4px 10px;
+                    border-radius: 9999px;
+                    border: 1px solid {{ $config['border'] }};
+                    background: {{ $config['emblemBg'] }};
+                    color: {{ $config['taglineColor'] }};
+                    text-decoration: none;
+                    font-weight: 600;
+                ">Photobooth</a>
+                <a href="https://tech.ragnala.com" target="_blank" rel="noopener noreferrer" style="
+                    padding: 4px 10px;
+                    border-radius: 9999px;
+                    border: 1px solid {{ $config['border'] }};
+                    background: {{ $config['emblemBg'] }};
+                    color: {{ $config['taglineColor'] }};
+                    text-decoration: none;
+                    font-weight: 600;
+                ">Tech</a>
+            </div>
+        </div>
 
         {{-- Copyright --}}
         <div style="
@@ -283,8 +347,9 @@
             color: {{ $config['copyrightColor'] }};
             letter-spacing: 0.4px;
             opacity: 0.85;
+            margin-top: 2px;
         ">
-            &copy; {{ date('Y') }} Gempita Invitation. All Rights Reserved.
+            &copy; {{ date('Y') }} Invitation by Ragnala. All Rights Reserved.
         </div>
     </div>
 </footer>

@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """
-Master Kit Builder for Gempita Invitation Logo.
+Master Kit Builder for Invitation by Ragnala Logo.
 Builds the final approved design:
-Option C: 'Spaced Knot + Center Spark G' (Infinity Love Knot with Jeweled Core)
-With 24K Royal Gold Foil Metallic Gradient for genuine, gleaming luxury.
+Spaced Infinity Love Knot with 24K Royal Gold Foil Metallic Gradient for genuine, gleaming luxury.
 """
 
 import os
@@ -71,7 +70,7 @@ def get_symbol_svg(mode="duo"):
     <circle cx="136" cy="128" r="2.5" fill="#FFFFFF" />"""
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-  <title>Gempita Invitation - Brand Symbol</title>
+  <title>Invitation by Ragnala - Brand Symbol</title>
 {defs_markup}
   <g transform="translate(128, 128) scale(0.80) translate(-128, -128)">
     <!-- Loop 1: Upper-Left Ribbon (Shifted -12, -12 for breathing room) -->
@@ -158,13 +157,13 @@ def get_horizontal_lockup(mode="duo"):
     </g>"""
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 256" width="880" height="256">
-  <title>Gempita Invitation - Horizontal Lockup</title>
+  <title>Invitation by Ragnala - Horizontal Lockup</title>
 {defs_markup}
   <g transform="translate(16, 0)">
 {symbol_inner}
   </g>
-  <text x="270" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Playfair Display', serif, sans-serif" font-size="78" font-weight="800" letter-spacing="4" fill="{title_fill}">GEMPITA</text>
-  <text x="274" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="600" letter-spacing="14" fill="{sub_fill}">INVITATION</text>
+  <text x="270" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Playfair Display', serif, sans-serif" font-size="68" font-weight="800" letter-spacing="3" fill="{title_fill}">INVITATION</text>
+  <text x="274" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="600" letter-spacing="12" fill="{sub_fill}">BY RAGNALA</text>
 </svg>"""
 
 def get_stacked_lockup(mode="duo"):
@@ -211,13 +210,13 @@ def get_stacked_lockup(mode="duo"):
     </g>"""
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
-  <title>Gempita Invitation - Stacked Lockup</title>
+  <title>Invitation by Ragnala - Stacked Lockup</title>
 {defs_markup}
   <g transform="translate(72, 10)">
 {symbol_inner}
   </g>
-  <text x="200" y="310" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="46" font-weight="800" letter-spacing="4" fill="{title_fill}">GEMPITA</text>
-  <text x="200" y="348" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="600" letter-spacing="10" fill="{sub_fill}">INVITATION</text>
+  <text x="200" y="310" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="40" font-weight="800" letter-spacing="3" fill="{title_fill}">INVITATION</text>
+  <text x="200" y="348" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="600" letter-spacing="8" fill="{sub_fill}">BY RAGNALA</text>
 </svg>"""
 
 if __name__ == "__main__":
@@ -225,31 +224,31 @@ if __name__ == "__main__":
     os.makedirs(out_dir, exist_ok=True)
     
     # 1. Master Symbols
-    with open(f"{out_dir}/gempita-symbol.svg", "w") as f:
+    with open(f"{out_dir}/ragnala-symbol.svg", "w") as f:
         f.write(get_symbol_svg("duo"))
-    with open(f"{out_dir}/gempita-symbol-black.svg", "w") as f:
+    with open(f"{out_dir}/ragnala-symbol-black.svg", "w") as f:
         f.write(get_symbol_svg("mono-black"))
-    with open(f"{out_dir}/gempita-symbol-gold.svg", "w") as f:
+    with open(f"{out_dir}/ragnala-symbol-gold.svg", "w") as f:
         f.write(get_symbol_svg("gold"))
-    with open(f"{out_dir}/gempita-symbol-white.svg", "w") as f:
+    with open(f"{out_dir}/ragnala-symbol-white.svg", "w") as f:
         f.write(get_symbol_svg("white"))
         
     # 2. Horizontal Lockups
-    with open(f"{out_dir}/gempita-horizontal.svg", "w") as f:
+    with open(f"{out_dir}/ragnala-horizontal.svg", "w") as f:
         f.write(get_horizontal_lockup("duo"))
-    with open(f"{out_dir}/gempita-horizontal-black.svg", "w") as f:
+    with open(f"{out_dir}/ragnala-horizontal-black.svg", "w") as f:
         f.write(get_horizontal_lockup("mono-black"))
-    with open(f"{out_dir}/gempita-horizontal-gold.svg", "w") as f:
+    with open(f"{out_dir}/ragnala-horizontal-gold.svg", "w") as f:
         f.write(get_horizontal_lockup("gold"))
-    with open(f"{out_dir}/gempita-horizontal-white.svg", "w") as f:
+    with open(f"{out_dir}/ragnala-horizontal-white.svg", "w") as f:
         f.write(get_horizontal_lockup("white"))
 
     # 3. Stacked Lockups
-    with open(f"{out_dir}/gempita-stacked.svg", "w") as f:
+    with open(f"{out_dir}/ragnala-stacked.svg", "w") as f:
         f.write(get_stacked_lockup("duo"))
-    with open(f"{out_dir}/gempita-stacked-gold.svg", "w") as f:
+    with open(f"{out_dir}/ragnala-stacked-gold.svg", "w") as f:
         f.write(get_stacked_lockup("gold"))
-    with open(f"{out_dir}/gempita-stacked-white.svg", "w") as f:
+    with open(f"{out_dir}/ragnala-stacked-white.svg", "w") as f:
         f.write(get_stacked_lockup("white"))
 
     print("Master kit vector assets generated with 24K Royal Gold Foil.")

@@ -53,7 +53,7 @@
 
             <div class="profile-modal-content">
                 <p class="profile-modal-warning-text">
-                    Semua riwayat transaksi, katalog undangan yang sedang aktif, dan data profil akan dihapus secara permanen dari server Gempita Invitation. Masukkan kata sandi akun Anda untuk mengonfirmasi.
+                    Semua riwayat transaksi, katalog undangan yang sedang aktif, dan data profil akan dihapus secara permanen dari server Invitation by Ragnala. Masukkan kata sandi akun Anda untuk mengonfirmasi.
                 </p>
 
                 <form method="post" action="{{ route('profile.destroy') }}" id="delete-user-form">

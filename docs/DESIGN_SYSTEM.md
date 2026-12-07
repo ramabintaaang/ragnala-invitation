@@ -1,5 +1,5 @@
 # Spesifikasi Sistem Desain (Design System)
-## Platform Undangan Digital Multi-Template "Gempita Invitation"
+## Platform Undangan Digital Multi-Template "Invitation by Ragnala"
 > *Tagline: "Setiap kabar bahagia layak dirayakan dengan meriah."*
 
 **Versi Dokumen:** 1.2.0  

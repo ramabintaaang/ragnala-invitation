@@ -14,11 +14,13 @@ use App\Models\Template;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
 use App\Models\Wish;
+use App\Support\WhatsAppMessagePresets;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -212,10 +214,14 @@ class InvitationController extends Controller
             'quote_source'         => ['nullable', 'string', 'max:255'],
             'music_url'            => ['nullable', 'string', 'max:500'],
             'cover_photo'          => ['nullable', 'string', 'max:500'],
-            'cover_photo_file'     => ['nullable', 'image', 'max:3072'],
+            'cover_photo_file'     => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
             'prewedding_video_url' => ['nullable', 'string', 'max:500'],
             'livestream_url'       => ['nullable', 'string', 'max:500'],
             'highlight_video_url'  => ['nullable', 'string', 'max:500'],
+        ], [
+            'cover_photo_file.image' => 'Foto sampul harus berupa file gambar.',
+            'cover_photo_file.mimes' => 'Format foto sampul harus JPG, JPEG, PNG, atau WEBP.',
+            'cover_photo_file.max'   => 'Ukuran foto sampul maksimal 3 MB.',
         ]);
 
         $config = $invitation->custom_config ?? [];
@@ -229,10 +235,15 @@ class InvitationController extends Controller
             $config['highlight_video_url'] = $validated['highlight_video_url'];
         }
 
-        $coverPhoto = $validated['cover_photo'] ?? $invitation->cover_photo;
-        if ($request->hasFile('cover_photo_file')) {
-            $coverPhoto = $request->file('cover_photo_file')->store("invitations/{$invitation->id}", 'public');
-        }
+        $coverPhoto = $this->resolveUploadedPhotoUrl(
+            $request,
+            $invitation,
+            'cover',
+            'cover_photo_file',
+            'cover_photo',
+            'remove_cover_photo',
+            $invitation->cover_photo
+        );
 
         $invitation->update([
             'title'         => $validated['title'],
@@ -247,10 +258,11 @@ class InvitationController extends Controller
 
         if ($request->wantsJson()) {
             return response()->json([
-                'status'     => 'success',
-                'success'    => true,
-                'message'    => 'Informasi dasar berhasil disimpan!',
-                'invitation' => $invitation,
+                'status'          => 'success',
+                'success'         => true,
+                'message'         => 'Informasi dasar berhasil disimpan!',
+                'invitation'      => $invitation,
+                'cover_photo_url' => $coverPhoto,
             ]);
         }
 
@@ -294,21 +306,54 @@ class InvitationController extends Controller
     {
         $this->authorizeOwner($invitation);
 
-        $brideFullName  = $request->input('bride_full_name') ?? $request->input('bride_name') ?? 'Nama Mempelai Wanita';
-        $brideCallName  = $request->input('bride_call_name') ?? $request->input('bride_nickname') ?? $brideFullName;
+        $request->validate([
+            'bride_photo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'groom_photo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'bride_photo_url'  => ['nullable', 'string', 'max:500'],
+            'groom_photo_url'  => ['nullable', 'string', 'max:500'],
+        ], [
+            'bride_photo_file.image' => 'Foto mempelai wanita harus berupa file gambar.',
+            'bride_photo_file.mimes' => 'Format foto mempelai wanita harus JPG, JPEG, PNG, atau WEBP.',
+            'bride_photo_file.max'   => 'Ukuran foto mempelai wanita maksimal 3 MB.',
+            'groom_photo_file.image' => 'Foto mempelai pria harus berupa file gambar.',
+            'groom_photo_file.mimes' => 'Format foto mempelai pria harus JPG, JPEG, PNG, atau WEBP.',
+            'groom_photo_file.max'   => 'Ukuran foto mempelai pria maksimal 3 MB.',
+        ]);
+
+        $existingBride = BrideGroom::where('invitation_id', $invitation->id)->where('gender', 'female')->first();
+        $existingGroom = BrideGroom::where('invitation_id', $invitation->id)->where('gender', 'male')->first();
+
+        $brideFullName  = trim((string) ($request->input('bride_full_name') ?? $request->input('bride_name') ?? ''));
+        $brideCallName  = trim((string) ($request->input('bride_call_name') ?? $request->input('bride_nickname') ?? ''));
         $brideFather    = $request->input('bride_father_name') ?? $request->input('bride_father');
         $brideMother    = $request->input('bride_mother_name') ?? $request->input('bride_mother');
-        $brideOrderText = $request->input('bride_order_text') ?? $request->input('bride_bio') ?? 'Putri dari';
+        $brideOrderText = $request->input('bride_order_text') ?? $request->input('bride_bio');
         $brideInstagram = $request->input('bride_instagram');
-        $bridePhotoUrl  = $request->input('bride_photo_url');
+        $bridePhotoUrl  = $this->resolveUploadedPhotoUrl(
+            $request,
+            $invitation,
+            'couples',
+            'bride_photo_file',
+            'bride_photo_url',
+            'remove_bride_photo',
+            $existingBride?->photo_url
+        );
 
-        $groomFullName  = $request->input('groom_full_name') ?? $request->input('groom_name') ?? 'Nama Mempelai Pria';
-        $groomCallName  = $request->input('groom_call_name') ?? $request->input('groom_nickname') ?? $groomFullName;
+        $groomFullName  = trim((string) ($request->input('groom_full_name') ?? $request->input('groom_name') ?? ''));
+        $groomCallName  = trim((string) ($request->input('groom_call_name') ?? $request->input('groom_nickname') ?? ''));
         $groomFather    = $request->input('groom_father_name') ?? $request->input('groom_father');
         $groomMother    = $request->input('groom_mother_name') ?? $request->input('groom_mother');
-        $groomOrderText = $request->input('groom_order_text') ?? $request->input('groom_bio') ?? 'Putra dari';
+        $groomOrderText = $request->input('groom_order_text') ?? $request->input('groom_bio');
         $groomInstagram = $request->input('groom_instagram');
-        $groomPhotoUrl  = $request->input('groom_photo_url');
+        $groomPhotoUrl  = $this->resolveUploadedPhotoUrl(
+            $request,
+            $invitation,
+            'couples',
+            'groom_photo_file',
+            'groom_photo_url',
+            'remove_groom_photo',
+            $existingGroom?->photo_url
+        );
 
         // Bride (female)
         BrideGroom::updateOrCreate(
@@ -341,10 +386,69 @@ class InvitationController extends Controller
         );
 
         return response()->json([
-            'status'  => 'success',
-            'success' => true,
-            'message' => 'Data mempelai pengantin berhasil disimpan!',
+            'status'          => 'success',
+            'success'         => true,
+            'message'         => 'Data mempelai pengantin berhasil disimpan!',
+            'bride_photo_url' => $bridePhotoUrl,
+            'groom_photo_url' => $groomPhotoUrl,
         ]);
+    }
+
+    /**
+     * Resolve uploaded image file, removal flag, or fallback URL into organized per-module storage path.
+     */
+    private function resolveUploadedPhotoUrl(
+        Request $request,
+        Invitation $invitation,
+        string $subfolder,
+        string $fileField,
+        string $urlField,
+        string $removeField,
+        ?string $currentUrl
+    ): ?string {
+        if ($request->hasFile($fileField)) {
+            $this->deleteLocalPublicPhoto($currentUrl);
+
+            return $this->storeInvitationPhoto($request->file($fileField), $invitation, $subfolder);
+        }
+
+        if ($request->boolean($removeField)) {
+            $this->deleteLocalPublicPhoto($currentUrl);
+
+            return null;
+        }
+
+        if ($request->has($urlField)) {
+            $inputUrl = trim((string) $request->input($urlField));
+
+            return $inputUrl !== '' ? $inputUrl : null;
+        }
+
+        return $currentUrl;
+    }
+
+    private function storeInvitationPhoto(\Illuminate\Http\UploadedFile $file, Invitation $invitation, string $subfolder): string
+    {
+        $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'jpg');
+        $filename = Str::uuid() . '.' . $ext;
+        $path = $file->storeAs("invitations/{$invitation->id}/{$subfolder}", $filename, 'public');
+
+        return '/storage/' . $path;
+    }
+
+    /**
+     * Delete previously uploaded local invitation photo if stored under public/storage/invitations.
+     */
+    private function deleteLocalPublicPhoto(?string $url): void
+    {
+        if (! $url || ! str_starts_with($url, '/storage/')) {
+            return;
+        }
+
+        $relPath = substr($url, strlen('/storage/'));
+        if (str_starts_with($relPath, 'invitations/')) {
+            Storage::disk('public')->delete($relPath);
+        }
     }
 
     public function saveEvent(Request $request, Invitation $invitation): JsonResponse
@@ -454,11 +558,60 @@ class InvitationController extends Controller
         $this->authorizeOwner($invitation);
 
         $validated = $request->validate([
-            'id'         => ['nullable', 'exists:galleries,id'],
-            'media_type' => ['required', 'string', 'in:photo,image,video,youtube,youtube_video'],
-            'media_url'  => ['required', 'string', 'max:500'],
-            'caption'    => ['nullable', 'string', 'max:255'],
+            'id'            => ['nullable', 'exists:galleries,id'],
+            'media_type'    => ['required', 'string', 'in:photo,image,video,youtube,youtube_video'],
+            'media_url'     => ['nullable', 'string', 'max:500', 'required_without_all:media_file,media_files'],
+            'media_file'    => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'media_files'   => ['nullable', 'array', 'max:10'],
+            'media_files.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'caption'       => ['nullable', 'string', 'max:255'],
+        ], [
+            'media_url.required_without_all' => 'Silakan upload foto atau masukkan tautan media.',
+            'media_file.image'               => 'File galeri harus berupa gambar.',
+            'media_file.mimes'               => 'Format foto galeri harus JPG, JPEG, PNG, atau WEBP.',
+            'media_file.max'                 => 'Ukuran foto galeri maksimal 3 MB per foto.',
+            'media_files.max'                => 'Maksimal 10 foto sekaligus dalam sekali unggah.',
+            'media_files.*.image'            => 'Semua file galeri harus berupa gambar.',
+            'media_files.*.mimes'            => 'Format semua foto galeri harus JPG, JPEG, PNG, atau WEBP.',
+            'media_files.*.max'              => 'Ukuran setiap foto galeri maksimal 3 MB.',
         ]);
+
+        $uploadedFiles = [];
+        if ($request->hasFile('media_file')) {
+            $uploadedFiles[] = $request->file('media_file');
+        }
+        if ($request->hasFile('media_files')) {
+            foreach ($request->file('media_files') as $file) {
+                $uploadedFiles[] = $file;
+            }
+        }
+
+        if (! empty($uploadedFiles)) {
+            $nextSort = (int) $invitation->galleries()->max('sort_order');
+            $saved = [];
+
+            foreach ($uploadedFiles as $file) {
+                $nextSort++;
+                $storedUrl = $this->storeInvitationPhoto($file, $invitation, 'galleries');
+                $saved[] = Gallery::create([
+                    'invitation_id' => $invitation->id,
+                    'media_type'    => 'image',
+                    'media_url'     => $storedUrl,
+                    'caption'       => $validated['caption'] ?? null,
+                    'sort_order'    => $nextSort,
+                ]);
+            }
+
+            $count = count($saved);
+
+            return response()->json([
+                'status'    => 'success',
+                'success'   => true,
+                'message'   => $count > 1 ? "{$count} foto galeri berhasil diunggah!" : 'Foto galeri berhasil diunggah!',
+                'gallery'   => $saved[0],
+                'galleries' => $saved,
+            ]);
+        }
 
         $mediaType = in_array($validated['media_type'], ['youtube', 'youtube_video', 'video']) ? 'youtube_video' : 'image';
 
@@ -473,10 +626,11 @@ class InvitationController extends Controller
         );
 
         return response()->json([
-            'status'  => 'success',
-            'success' => true,
-            'message' => 'Media galeri berhasil disimpan!',
-            'gallery' => $gallery,
+            'status'    => 'success',
+            'success'   => true,
+            'message'   => 'Media galeri berhasil disimpan!',
+            'gallery'   => $gallery,
+            'galleries' => [$gallery],
         ]);
     }
 
@@ -486,6 +640,8 @@ class InvitationController extends Controller
         if ($gallery->invitation_id !== $invitation->id) {
             abort(403);
         }
+
+        $this->deleteLocalPublicPhoto($gallery->media_url);
         $gallery->delete();
 
         return response()->json([
@@ -595,6 +751,33 @@ class InvitationController extends Controller
         ]);
     }
 
+    public function updateWaTemplate(Request $request, Invitation $invitation): JsonResponse
+    {
+        $this->authorizeOwner($invitation);
+
+        $validated = $request->validate([
+            'wa_message_template' => ['required', 'string', 'min:10', 'max:2500'],
+            'wa_template_preset'  => ['nullable', 'string', 'max:40'],
+        ], [
+            'wa_message_template.required' => 'Format pesan WhatsApp tidak boleh kosong.',
+            'wa_message_template.min'      => 'Format pesan WhatsApp terlalu pendek (minimal 10 karakter).',
+        ]);
+
+        $saved = WhatsAppMessagePresets::saveForInvitation(
+            $invitation,
+            $validated['wa_message_template'],
+            $validated['wa_template_preset'] ?? null
+        );
+
+        return response()->json([
+            'status'              => 'success',
+            'success'             => true,
+            'message'             => 'Format pesan WhatsApp berhasil disimpan!',
+            'wa_message_template' => $saved['wa_message_template'],
+            'wa_template_preset'  => $saved['wa_template_preset'],
+        ]);
+    }
+
     public function toggleWishPin(Invitation $invitation, Wish $wish): JsonResponse
     {
         $this->authorizeOwner($invitation);
@@ -630,7 +813,8 @@ class InvitationController extends Controller
 
     private function authorizeOwner(Invitation $invitation): void
     {
-        if ($invitation->user_id !== Auth::id()) {
+        $user = Auth::user();
+        if (! $user || (! $user->isAdmin() && $invitation->user_id !== $user->id)) {
             abort(403, 'Anda tidak memiliki akses ke undangan ini.');
         }
     }
